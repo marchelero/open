@@ -1,6 +1,6 @@
 ---
 name: nestjs-patterns
-description: "Use when building or reviewing a NestJS backend — modules, providers, DTO validation, guards, or interceptors. NestJS architecture patterns for modules, controllers, providers, DTO validation, guards, interceptors, config, and production-grade TypeScript backends."
+description: "Use when building or reviewing a NestJS backend — modules, providers, DTO validation, guards, or interceptors."
 triggers: [nestjs, nest module, nest guard, nest interceptor, nest decorator, nestjs provider]
 origin: github.com/affaan-m/ECC
 ---

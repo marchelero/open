@@ -1,5 +1,5 @@
 ---
-description: "Initialize, refresh, or check the status of docs/PROJECT.md. Use when starting a new project in this codebase, when PROJECT.md is stale, or to verify project context before a non-trivial task."
+description: "Initialize, refresh, or check the status of docs/PROJECT.md."
 agent: build
 ---
 

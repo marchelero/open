@@ -1,5 +1,5 @@
 ---
-description: "On-demand rubric judge. Scores a target (artifact, diff, output, or report) against a rubric and emits a stable verdict using the session model. Never runs in dispatch, /verify, or as a CI gate; invoked via /eval."
+description: "On-demand rubric judge. Scores a target (artifact, diff, output, or report) against a rubric and emits a stable verdict using the session model."
 mode: subagent
 permission:
   read: allow

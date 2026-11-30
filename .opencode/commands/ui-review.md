@@ -1,5 +1,5 @@
 ---
-description: "Revisar UI/UX de archivos contra Web Interface Guidelines, accesibilidad, y mejores prácticas de diseño. Use cuando el usuario pida 'revisar mi UI', 'check accessibility', 'audit design', o 'check best practices'."
+description: "Revisar UI/UX de archivos contra Web Interface Guidelines, accesibilidad, y mejores prácticas de diseño."
 agent: code-reviewer
 ---
 

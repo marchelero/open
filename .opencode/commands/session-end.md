@@ -1,5 +1,5 @@
 ---
-description: "End a session by writing a snapshot to docs/sessions/. Captures status, decisions, files touched, open questions, next steps, and commits. Use when stopping work, switching projects, or before a context reset."
+description: "End a session by writing a snapshot to docs/sessions/. Captures status, decisions, files touched, open questions, next steps, and commits."
 agent: build
 ---
 

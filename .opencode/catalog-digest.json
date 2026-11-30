@@ -1,13 +1,13 @@
 {
   "version": 1,
   "count": 176,
-  "descriptionBytes": 27078,
+  "descriptionBytes": 20513,
   "entries": [
     {
       "name": "accessibility",
       "type": "skill",
       "path": ".agents/skills/accessibility/SKILL.md",
-      "summary": "Use when building or auditing UI for accessibility compliance, keyboard navigation, or screen-reader support. Design, implement, and audit accessible UI to WCAG 2.2 Level AA across Web, iOS, and",
+      "summary": "Use when building or auditing UI for accessibility compliance, keyboard navigation, or screen-reader support.",
       "triggers": [
         "accessibility",
         "a11y",
@@ -18,8 +18,8 @@
         "target size",
         "keyboard navigation"
       ],
-      "bytes": 338,
-      "hash": "6e39982bd17ac0dbb8a3acddabcaf90d4843ccac780ac7bbb53433435a33eaa2"
+      "bytes": 109,
+      "hash": "9bc1ab908c5c4491fc237b069e2483fc3c87c329574bc49d1cd8cc9105d53515"
     },
     {
       "name": "agent-evals",
@@ -127,7 +127,7 @@
       "name": "architecture-decision-records",
       "type": "skill",
       "path": ".agents/skills/architecture-decision-records/SKILL.md",
-      "summary": "Use when the user says 'record this decision' or 'ADR this', chooses between frameworks or databases, discusses trade-offs, or asks why the codebase is shaped this way. Capture architectural decisions",
+      "summary": "Use when the user says 'record this decision' or 'ADR this', chooses between frameworks or databases, discusses trade-offs, or asks why the codebase is shaped this way.",
       "triggers": [
         "adr",
         "architecture decision",
@@ -135,8 +135,8 @@
         "technical decision",
         "lightweight architecture"
       ],
-      "bytes": 318,
-      "hash": "f18c9d517d2119e095266aca62fa79ae574fb66d6b9181c3f87de0824a6d67f5"
+      "bytes": 168,
+      "hash": "807f764e5c683858b4d62b0e343951b8e44dae221da140047f410baa96f7bcc1"
     },
     {
       "name": "backend-patterns",
@@ -189,7 +189,7 @@
       "name": "changelog-automation",
       "type": "skill",
       "path": ".agents/skills/changelog-automation/SKILL.md",
-      "summary": "Use when setting up release workflows, generating release notes, or standardizing commit conventions. Automates changelog generation from commits, PRs, and releases following Keep a Changelog format.",
+      "summary": "Use when setting up release workflows, generating release notes, or standardizing commit conventions.",
       "triggers": [
         "changelog",
         "release notes",
@@ -202,8 +202,8 @@
         "conventional commits",
         "changelog automation"
       ],
-      "bytes": 199,
-      "hash": "d7159e710c4cfea13fe24a4ab2998890d153d1062d49825efb43e583ec29b6aa"
+      "bytes": 101,
+      "hash": "5953959e070e76eb887bcbd201cf9f05411117a0a26a269a04dec96cd5f2022c"
     },
     {
       "name": "clerk-auth",
@@ -228,7 +228,7 @@
       "name": "clickhouse-io",
       "type": "skill",
       "path": ".agents/skills/clickhouse-io/SKILL.md",
-      "summary": "Use when writing ClickHouse schemas or queries, or when an analytical query is too slow. ClickHouse database patterns, query optimization, analytics, and data engineering best practices for",
+      "summary": "Use when writing ClickHouse schemas or queries, or when an analytical query is too slow.",
       "triggers": [
         "clickhouse",
         "columnar",
@@ -237,8 +237,8 @@
         "distributed query",
         "time series analytics"
       ],
-      "bytes": 228,
-      "hash": "a57da456595bd88d32f63cf5bffbbc50f41f95fa4345d87667247cd407ce74d7"
+      "bytes": 88,
+      "hash": "50541a2e6c1199941006904bc53faf6489af3af3d69bec6c8ec37d50ed5eca0c"
     },
     {
       "name": "codebase-graph",
@@ -310,7 +310,7 @@
       "name": "contract-first",
       "type": "skill",
       "path": ".agents/skills/contract-first/SKILL.md",
-      "summary": "Use when parallel consumer and provider work must evolve an API or event schema without field drift, mock/production shape mismatch, or one side silently redefining the interface. Coordinate",
+      "summary": "Use when parallel consumer and provider work must evolve an API or event schema without field drift, mock/production shape mismatch, or one side silently redefining the interface.",
       "triggers": [
         "contract first",
         "openapi",
@@ -320,8 +320,8 @@
         "idl",
         "api definition"
       ],
-      "bytes": 407,
-      "hash": "90fcd298343142ec937ff53548173e016ada666d549d72527d6eb9948b4e1dfc"
+      "bytes": 179,
+      "hash": "eb8fbd92bc36e722eaa76a20cb698862cd9917aacc070f7581e5b2f89c28a2d9"
     },
     {
       "name": "convert-documents-to-markdown",
@@ -479,7 +479,7 @@
       "name": "deployment-patterns",
       "type": "skill",
       "path": ".agents/skills/deployment-patterns/SKILL.md",
-      "summary": "Use when setting up CI/CD, containerizing an app, or checking production readiness before a release. Deployment workflows, CI/CD pipeline patterns, Docker containerization, health checks, rollback",
+      "summary": "Use when setting up CI/CD, containerizing an app, or checking production readiness before a release.",
       "triggers": [
         "deployment",
         "blue green",
@@ -490,14 +490,14 @@
         "strangler fig",
         "feature flag rollout"
       ],
-      "bytes": 266,
-      "hash": "a52e32493dbef47bb6c3084e46e2e9a0e902933d768b53035a38f49b01b9b450"
+      "bytes": 100,
+      "hash": "664b725762a0810157549a399bab7a642a98c8c3e66177d5a0e5378c8a3a69ea"
     },
     {
       "name": "design-system",
       "type": "skill",
       "path": ".agents/skills/design-system/SKILL.md",
-      "summary": "Use when starting a design system, auditing visual consistency before a redesign, or reviewing a PR that touches styling. Generate a design system from an existing codebase or audit one for visual",
+      "summary": "Use when starting a design system, auditing visual consistency before a redesign, or reviewing a PR that touches styling.",
       "triggers": [
         "design system",
         "design tokens",
@@ -506,14 +506,14 @@
         "component library",
         "visual consistency"
       ],
-      "bytes": 433,
-      "hash": "c8ff0c3929a800284b5361db49d645874d8df703cb8ea9b82a1872841b331926"
+      "bytes": 121,
+      "hash": "28ea70fc10487ddddf4becdd9ca82cd42449e1d6ac712d09696dea81029c9bc9"
     },
     {
       "name": "django-patterns",
       "type": "skill",
       "path": ".agents/skills/django-patterns/SKILL.md",
-      "summary": "Use when building or reviewing Django apps, DRF APIs, ORM queries, or caching. Django architecture patterns, REST API design with DRF, ORM best practices, caching, signals, middleware, and",
+      "summary": "Use when building or reviewing Django apps, DRF APIs, ORM queries, or caching.",
       "triggers": [
         "django",
         "django orm",
@@ -523,8 +523,8 @@
         "django signal",
         "django middleware"
       ],
-      "bytes": 218,
-      "hash": "895d86569a6b4bbb478450dad50a1c33dd00eab42503b24c17ac1fe3ff689d57"
+      "bytes": 78,
+      "hash": "f087b18facaafde17fca14eba2fabcaa3551b82506b2ccdfbeada446f4d8410f"
     },
     {
       "name": "docker-patterns",
@@ -560,7 +560,7 @@
       "name": "documentation-lookup",
       "type": "skill",
       "path": ".agents/skills/documentation-lookup/SKILL.md",
-      "summary": "Use when you need up-to-date library and framework docs via Context7 MCP instead of training data — setup questions, API references, code examples, or when the user names a framework (e.g. React",
+      "summary": "Use when you need up-to-date library and framework docs via Context7 MCP instead of training data — setup questions, API references, or code examples.",
       "triggers": [
         "library",
         "framework",
@@ -570,8 +570,8 @@
         "Context7",
         "latest"
       ],
-      "bytes": 215,
-      "hash": "3dace1badcbdb56347390a40973071723bb4c833f532dd92f39479f866094a46"
+      "bytes": 152,
+      "hash": "c810b7725e9447e44e19230a3a85f7aee6067afb07b963e4be0c813a36b499f8"
     },
     {
       "name": "docx",
@@ -596,7 +596,7 @@
       "name": "dotnet-patterns",
       "type": "skill",
       "path": ".agents/skills/dotnet-patterns/SKILL.md",
-      "summary": "Use when writing or reviewing C# / .NET code — DI, async, or general conventions. Idiomatic C# and .NET patterns, conventions, dependency injection, async/await, and best practices for building",
+      "summary": "Use when writing or reviewing C# / .NET code — DI, async, or general conventions.",
       "triggers": [
         ".net",
         "dotnet",
@@ -605,8 +605,8 @@
         "dependency injection dotnet",
         "asp.net"
       ],
-      "bytes": 235,
-      "hash": "64a82c7be791d00757aeeb21d91d08c277049ac950457bd73046ff590cb493f2"
+      "bytes": 83,
+      "hash": "b5aa1a134815749a17a6da83ffb2a5f0c291c9871c3b71dbfd495681ec75c9e4"
     },
     {
       "name": "drizzle-patterns",
@@ -629,7 +629,7 @@
       "name": "e2e-testing",
       "type": "skill",
       "path": ".agents/skills/e2e-testing/SKILL.md",
-      "summary": "Use when writing Playwright tests, structuring page objects, or fixing flaky E2E runs in CI. Playwright E2E testing patterns, Page Object Model, configuration, CI/CD integration, artifact management",
+      "summary": "Use when writing Playwright tests, structuring page objects, or fixing flaky E2E runs in CI.",
       "triggers": [
         "e2e",
         "playwright",
@@ -640,14 +640,14 @@
         "browser test",
         "ci artifacts"
       ],
-      "bytes": 226,
-      "hash": "fe311a32c1118508d199742badf40d76315564f5f9b0df37a31d1f42659c2d7c"
+      "bytes": 92,
+      "hash": "a985a32a28e58d8f7c5d04426c15728c333a7f8adf8733a2bbc5c1ceda728340"
     },
     {
       "name": "edge-computing",
       "type": "skill",
       "path": ".agents/skills/edge-computing/SKILL.md",
-      "summary": "Use this skill when building for edge runtimes. Covers Cloudflare Workers, Vercel Edge Functions, Deno Deploy, and edge middleware patterns for low-latency, globally distributed applications.",
+      "summary": "Use this skill when building for edge runtimes.",
       "triggers": [
         "edge computing",
         "Cloudflare Workers",
@@ -658,8 +658,8 @@
         "serverless edge",
         "global edge"
       ],
-      "bytes": 191,
-      "hash": "5c8220b164e6339076f0912a6e2fbed1a843d0fa5911afbf59bdea2fe8f33325"
+      "bytes": 47,
+      "hash": "5ec793a28cd81cf4c89e3b6614eb5a622e1e2986901fa81e650b4c6425a95f10"
     },
     {
       "name": "environment-config",
@@ -691,7 +691,7 @@
       "name": "fastapi-patterns",
       "type": "skill",
       "path": ".agents/skills/fastapi-patterns/SKILL.md",
-      "summary": "Use when building or reviewing FastAPI apps — Pydantic schemas, dependencies, async handlers, auth, or tests. FastAPI best practices covering project structure, Pydantic v2 schemas, dependency",
+      "summary": "Use when building or reviewing FastAPI apps — Pydantic schemas, dependencies, async handlers, auth, or tests.",
       "triggers": [
         "fastapi",
         "pydantic",
@@ -700,14 +700,14 @@
         "response model",
         "fastapi router"
       ],
-      "bytes": 317,
-      "hash": "fcc2de604e2e6d3d132a8b18acd4704d50586a3ddceae9d0c0c2772d911549be"
+      "bytes": 111,
+      "hash": "354369b8a8e8fc72be2ce8584bc7f39affd436cdc4bc9010bd307d4c69159dad"
     },
     {
       "name": "feature-flags",
       "type": "skill",
       "path": ".agents/skills/feature-flags/SKILL.md",
-      "summary": "Use this skill when implementing feature flags, A/B testing, or gradual rollouts. Covers LaunchDarkly, Unleash, custom flag systems, kill switches, experiment tracking, and flag lifecycle management.",
+      "summary": "Use this skill when implementing feature flags, A/B testing, or gradual rollouts.",
       "triggers": [
         "feature flag",
         "feature toggle",
@@ -718,8 +718,8 @@
         "gradual release",
         "feature gate"
       ],
-      "bytes": 199,
-      "hash": "6f308f20aa553b91d3e216db899b482c626d50893c1e4341b43cb3257cad2c36"
+      "bytes": 81,
+      "hash": "b6dc92f94cc7da3d344a77fa7df085ede3ae76cfd15800f1dd010380067f1e6c"
     },
     {
       "name": "file-search",
@@ -769,7 +769,7 @@
       "name": "frontend-a11y",
       "type": "skill",
       "path": ".agents/skills/frontend-a11y/SKILL.md",
-      "summary": "Use when building or reviewing forms, modals, dropdowns, tooltips, or tabs, fixing a11y lint or code-review findings, or wiring up keyboard navigation and focus management. Accessibility patterns for",
+      "summary": "Use when building or reviewing forms, modals, dropdowns, tooltips, or tabs, fixing a11y lint or code-review findings, or wiring up keyboard navigation and focus management.",
       "triggers": [
         "frontend a11y",
         "aria",
@@ -780,8 +780,8 @@
         "reduced motion",
         "semantic html"
       ],
-      "bytes": 334,
-      "hash": "18dc575c2667fb1a1694efb32b4015ec4698ab1d77d7c1fa523290f727f726a7"
+      "bytes": 172,
+      "hash": "4c1fb22d9f80b62786e67286d98a1c4fdaf5f0ae1bb2b46b70e916fa787c8a89"
     },
     {
       "name": "frontend-patterns",
@@ -807,7 +807,7 @@
       "name": "git-hooks",
       "type": "skill",
       "path": ".agents/skills/git-hooks/SKILL.md",
-      "summary": "Use this skill when setting up Git hooks with Husky, lint-staged, or custom scripts. Covers pre-commit, pre-push, commit-msg hooks, linting, formatting, type-checking, and automated testing.",
+      "summary": "Use this skill when setting up Git hooks with Husky, lint-staged, or custom scripts.",
       "triggers": [
         "git hooks",
         "husky",
@@ -818,14 +818,14 @@
         "commit lint",
         "commitlint"
       ],
-      "bytes": 190,
-      "hash": "61e3a42a0538c24029612b3c59366a3076967c5b313708a668541e56d1ed6edc"
+      "bytes": 84,
+      "hash": "2deb22b7faaf597dd2dd127938682628d5c70c172b8f56a240489b7dd416e4ec"
     },
     {
       "name": "git-workflow",
       "type": "skill",
       "path": ".agents/skills/git-workflow/SKILL.md",
-      "summary": "Use this skill when creating branches, committing changes, opening PRs, resolving merge conflicts, or following branching/commit conventions. Covers Git workflow patterns for teams of all sizes.",
+      "summary": "Use this skill when creating branches, committing changes, opening PRs, resolving merge conflicts, or following branching/commit conventions.",
       "triggers": [
         "commit",
         "branch",
@@ -837,8 +837,8 @@
         "cherry-pick",
         "stash"
       ],
-      "bytes": 194,
-      "hash": "250563b237d7f15556c5d079d9323b70e069e8d992816ef581c9c9d5b50ddf61"
+      "bytes": 141,
+      "hash": "f62aa1a7a0197a8136c58833d9e68ccaf50ffe26e2ff85bdbef34c6b0ffe3622"
     },
     {
       "name": "github-actions-efficiency",
@@ -866,7 +866,7 @@
       "name": "golang-patterns",
       "type": "skill",
       "path": ".agents/skills/golang-patterns/SKILL.md",
-      "summary": "Use when writing or reviewing Go code and idiomatic structure or conventions are in question. Idiomatic Go patterns, best practices, and conventions for building robust, efficient, and maintainable Go",
+      "summary": "Use when writing or reviewing Go code and idiomatic structure or conventions are in question.",
       "triggers": [
         "golang",
         "goroutine",
@@ -876,14 +876,14 @@
         "go error handling",
         "go patterns"
       ],
-      "bytes": 214,
-      "hash": "34785c02a64d52b56bb82b15e7381d154590cc99e053a391acf9909456c8ea90"
+      "bytes": 93,
+      "hash": "a2c5a4a10f90677da26f007038096ab2893c1f88c6aa7ae2a071e9d95cfb9000"
     },
     {
       "name": "golang-testing",
       "type": "skill",
       "path": ".agents/skills/golang-testing/SKILL.md",
-      "summary": "Use when writing Go tests — table-driven cases, subtests, benchmarks, fuzzing, or coverage. Go testing patterns including table-driven tests, subtests, benchmarks, fuzzing, and test coverage",
+      "summary": "Use when writing Go tests — table-driven cases, subtests, benchmarks, fuzzing, or coverage.",
       "triggers": [
         "go test",
         "golang testing",
@@ -893,8 +893,8 @@
         "go mock",
         "go coverage"
       ],
-      "bytes": 246,
-      "hash": "24b85f73f95f296ba07d94e1b57a28be68e16890439fb70da222a363fe454a24"
+      "bytes": 93,
+      "hash": "bd8ce0f0e3b7f3330e75aa2d429fd131740fb590e1db36f00d9fea81796b0cec"
     },
     {
       "name": "grill-me",
@@ -909,7 +909,7 @@
       "name": "hexagonal-architecture",
       "type": "skill",
       "path": ".agents/skills/hexagonal-architecture/SKILL.md",
-      "summary": "Use when introducing or refactoring toward Ports and Adapters, or when domain logic has become entangled with I/O. Design, implement, and refactor Ports & Adapters systems with clear domain",
+      "summary": "Use when introducing or refactoring toward Ports and Adapters, or when domain logic has become entangled with I/O.",
       "triggers": [
         "hexagonal",
         "ports and adapters",
@@ -919,8 +919,8 @@
         "adapter",
         "application layer"
       ],
-      "bytes": 309,
-      "hash": "71a6a419cf52bd9ca8a89dd5bfab78e8f3cafc3887b94a4901df64125ef53189"
+      "bytes": 114,
+      "hash": "75a7c52bd4cf85f25e2413cc2f154acfbfbc424e45a30cfc8973e1fd55b501b2"
     },
     {
       "name": "intent-driven-development",
@@ -943,7 +943,7 @@
       "name": "java-coding-standards",
       "type": "skill",
       "path": ".agents/skills/java-coding-standards/SKILL.md",
-      "summary": "Use when writing or reviewing Java in a Spring Boot or Quarkus service. Java coding standards for Spring Boot and Quarkus services: naming, immutability, Optional usage, streams, exceptions, generics",
+      "summary": "Use when writing or reviewing Java in a Spring Boot or Quarkus service.",
       "triggers": [
         "java",
         "effective java",
@@ -952,14 +952,14 @@
         "record java",
         "java style"
       ],
-      "bytes": 298,
-      "hash": "6e4b4c0d525d2e3f9eda6f1d6ee4feb5fb69ae9aafce934474994ab1103a92c9"
+      "bytes": 71,
+      "hash": "1bcbd90c56566d751267d814e88073f449bdfabf819d5101ca3376eef0f978b7"
     },
     {
       "name": "kotlin-patterns",
       "type": "skill",
       "path": ".agents/skills/kotlin-patterns/SKILL.md",
-      "summary": "Use when writing or reviewing Kotlin code and idiomatic structure or null safety is in question. Idiomatic Kotlin patterns, best practices, and conventions for building robust, efficient, and",
+      "summary": "Use when writing or reviewing Kotlin code and idiomatic structure or null safety is in question.",
       "triggers": [
         "kotlin",
         "coroutines",
@@ -968,8 +968,8 @@
         "null safety kotlin",
         "kotlin idioms"
       ],
-      "bytes": 272,
-      "hash": "79dbb17584915c69eddabf2e9f2e9db754194e536ae02a44a9f8d33c8e28309f"
+      "bytes": 96,
+      "hash": "54fa7c47817c780508ff9b996935497a7985c15b2c95702fc4934c17ae4f9dbf"
     },
     {
       "name": "kubernetes-specialist",
@@ -1021,7 +1021,7 @@
       "name": "make-interfaces-feel-better",
       "type": "skill",
       "path": ".agents/skills/make-interfaces-feel-better/SKILL.md",
-      "summary": "Use when reviewing or improving UI spacing, typography, borders, shadows, motion, hit areas, icons, text wrapping, and interaction states. Apply concrete design-engineering details that make",
+      "summary": "Use when reviewing or improving UI spacing, typography, borders, shadows, motion, hit areas, icons, text wrapping, and interaction states.",
       "triggers": [
         "polish ui",
         "micro interaction",
@@ -1030,14 +1030,14 @@
         "interface feel",
         "ui refinement"
       ],
-      "bytes": 216,
-      "hash": "1c02b57775102a809141691ce05d5300a1c5ba41e722f36e296e05d3a9f6d1d1"
+      "bytes": 138,
+      "hash": "1189ac715092a88bb5b27b6a64e715a6059cb7eff46a086daaca284a19835c10"
     },
     {
       "name": "mcp-server-patterns",
       "type": "skill",
       "path": ".agents/skills/mcp-server-patterns/SKILL.md",
-      "summary": "Use this skill when building MCP servers with Node/TypeScript SDK. Covers tools, resources, prompts, Zod validation, stdio vs Streamable HTTP. Use Context7 or official MCP docs for the latest API.",
+      "summary": "Use this skill when building MCP servers with Node/TypeScript SDK. Covers tools, resources, prompts, Zod validation, stdio vs Streamable HTTP.",
       "triggers": [
         "MCP",
         "model-context-protocol",
@@ -1047,8 +1047,8 @@
         "prompt",
         "stdio"
       ],
-      "bytes": 196,
-      "hash": "cf4bee321a0f34e8b1b5d89eb45ddc611025d5a63bac30c1112ed608be88de81"
+      "bytes": 142,
+      "hash": "9aaf4fd24aa0d14e95f9f62004a03f2219df629994e62a450f46d6137abc833c"
     },
     {
       "name": "message-queue-patterns",
@@ -1112,7 +1112,7 @@
       "name": "monorepo-patterns",
       "type": "skill",
       "path": ".agents/skills/monorepo-patterns/SKILL.md",
-      "summary": "Use this skill when working with monorepos. Covers Turborepo, Nx, pnpm workspaces, Lerna patterns for workspace boundaries, task orchestration, build caching, dependency management, and code sharing.",
+      "summary": "Use this skill when working with monorepos.",
       "triggers": [
         "monorepo",
         "turborepo",
@@ -1124,14 +1124,14 @@
         "build cache",
         "task graph"
       ],
-      "bytes": 199,
-      "hash": "5e1337061846a44d7945b1abad889417d3e5795b67aff9c12f7fcd59cb6faf59"
+      "bytes": 43,
+      "hash": "93d4903ae5cdcb99c9ca2dec8405691a9b41f68c7e17a038c914d4628f8bdda2"
     },
     {
       "name": "motion-foundations",
       "type": "skill",
       "path": ".agents/skills/motion-foundations/SKILL.md",
-      "summary": "Use when setting up motion tokens, spring presets, reduced-motion handling, or SSR-safe animation in React or Next.js. Motion tokens, spring presets, performance rules, device adaptation",
+      "summary": "Use when setting up motion tokens, spring presets, reduced-motion handling, or SSR-safe animation in React or Next.js.",
       "triggers": [
         "motion",
         "easing",
@@ -1140,14 +1140,14 @@
         "reduced motion",
         "choreography"
       ],
-      "bytes": 330,
-      "hash": "0fc32f15f583451ad045757c99d28bef9ab42d32aebd1c4a6de4208b9ed8eac2"
+      "bytes": 118,
+      "hash": "152f32addb0410ca4632b8ffeb23a86b7ae1869cc0d0295f927b514e4d128484"
     },
     {
       "name": "motion-patterns",
       "type": "skill",
       "path": ".agents/skills/motion-patterns/SKILL.md",
-      "summary": "Use when animating a specific UI element in React or Next.js — button, modal, toast, stagger, page transition, or scroll. Production-ready animation patterns for React / Next.js — button, modal",
+      "summary": "Use when animating a specific UI element in React or Next.js — button, modal, toast, stagger, page transition, or scroll.",
       "triggers": [
         "framer motion",
         "animation",
@@ -1156,14 +1156,14 @@
         "layout animation",
         "scroll animation"
       ],
-      "bytes": 320,
-      "hash": "39f3d84d02b05e038e53863eec90655a56732342eec382bc4274186394f3d34d"
+      "bytes": 123,
+      "hash": "e6046751e3345386738ea83c5998a018678b8729e675abf41bddeec1177e77e0"
     },
     {
       "name": "mysql-patterns",
       "type": "skill",
       "path": ".agents/skills/mysql-patterns/SKILL.md",
-      "summary": "Use when designing MySQL or MariaDB schemas and indexes, or when a query, transaction, or replica lags. MySQL and MariaDB schema, query, indexing, transaction, replication, and connection-pool",
+      "summary": "Use when designing MySQL or MariaDB schemas and indexes, or when a query, transaction, or replica lags.",
       "triggers": [
         "mysql",
         "innodb",
@@ -1172,14 +1172,14 @@
         "replication mysql",
         "query mysql"
       ],
-      "bytes": 226,
-      "hash": "99aefd0e0939f497d1dbb33012d74c6d69a42a477b54682e0b8aa9ee90e161b8"
+      "bytes": 103,
+      "hash": "ce9bd06ddc4e83c64c08995254c6f359331bb25a8dc5df6fad25c2ee34ecc564"
     },
     {
       "name": "nestjs-patterns",
       "type": "skill",
       "path": ".agents/skills/nestjs-patterns/SKILL.md",
-      "summary": "Use when building or reviewing a NestJS backend — modules, providers, DTO validation, guards, or interceptors. NestJS architecture patterns for modules, controllers, providers, DTO validation",
+      "summary": "Use when building or reviewing a NestJS backend — modules, providers, DTO validation, guards, or interceptors.",
       "triggers": [
         "nestjs",
         "nest module",
@@ -1188,8 +1188,8 @@
         "nest decorator",
         "nestjs provider"
       ],
-      "bytes": 266,
-      "hash": "b9326ce04135e41552acaa9890b6c1d67bec77e819f02396f4aa8876f9b41a07"
+      "bytes": 112,
+      "hash": "3335d6d941cf0ae94aae2524e9639e99607cb2f1d8f3e96f5308e06a8a9f9b23"
     },
     {
       "name": "observability",
@@ -1407,7 +1407,7 @@
       "name": "python-patterns",
       "type": "skill",
       "path": ".agents/skills/python-patterns/SKILL.md",
-      "summary": "Use when writing or reviewing Python code and idiomatic structure, typing, or PEP 8 is in question. Pythonic idioms, PEP 8 standards, type hints, and best practices for building robust, efficient, and",
+      "summary": "Use when writing or reviewing Python code and idiomatic structure, typing, or PEP 8 is in question.",
       "triggers": [
         "python",
         "pep 8",
@@ -1417,14 +1417,14 @@
         "context manager",
         "python idioms"
       ],
-      "bytes": 234,
-      "hash": "6d9c702aa2053a9ea578e3cade3d89164d8f52419771c704cdb331ca35da7a72"
+      "bytes": 99,
+      "hash": "daa7757d1d0a859d544aad86f918b4653cd175b43dcff20ba445e86cc0262a0a"
     },
     {
       "name": "python-testing",
       "type": "skill",
       "path": ".agents/skills/python-testing/SKILL.md",
-      "summary": "Use when writing pytest tests — fixtures, mocks, parametrization, or coverage. Python testing strategies using pytest, TDD methodology, fixtures, mocking, parametrization, and coverage requirements.",
+      "summary": "Use when writing pytest tests — fixtures, mocks, parametrization, or coverage.",
       "triggers": [
         "pytest",
         "python testing",
@@ -1434,8 +1434,8 @@
         "unittest",
         "python coverage"
       ],
-      "bytes": 200,
-      "hash": "c49116b39feb6c82a740ca58e570f4e8ea3a5bbd63dd6b9e9959705ae781a447"
+      "bytes": 80,
+      "hash": "59c6fb76f2c7422fe9585c6f7d249ade9bf06c8ffc592d63dfa627ce7c15274d"
     },
     {
       "name": "railway-deploy",
@@ -1476,7 +1476,7 @@
       "name": "redis-patterns",
       "type": "skill",
       "path": ".agents/skills/redis-patterns/SKILL.md",
-      "summary": "Use when adding caching, a distributed lock, rate limiting, or pub/sub with Redis, or when key design needs review. Redis data structure patterns, caching strategies, distributed locks, rate limiting",
+      "summary": "Use when adding caching, a distributed lock, rate limiting, or pub/sub with Redis, or when key design needs review.",
       "triggers": [
         "redis",
         "cache redis",
@@ -1485,8 +1485,8 @@
         "pubsub",
         "redis pipeline"
       ],
-      "bytes": 264,
-      "hash": "f34a96976c35505e88afecc4aaeff5f53414099593543464e1e0c78f63d958c7"
+      "bytes": 115,
+      "hash": "80c84aba060913fc62bccc91dad81af7c4b99f90cbe588c849d2bbd6fedddc71"
     },
     {
       "name": "refactoring-patterns",
@@ -1577,7 +1577,6 @@
         "list",
         "lista",
         "describe",
-        "describe",
         "estructura",
         "structure",
         "overview",
@@ -1622,7 +1621,6 @@
         "this folder",
         "this project",
         "in this repo",
-        "puedo agregar",
         "me ayudas",
         "podes ayudarme",
         "como puedo",
@@ -1648,13 +1646,13 @@
         "knowledge"
       ],
       "bytes": 142,
-      "hash": "10d6d579cf10b5ef346ea1a56787806107e45f6f16eb21680e634eaa31458e14"
+      "hash": "e72699785616028b83b78469044681659f3431372257e23c31af969ddc95d43f"
     },
     {
       "name": "rust-patterns",
       "type": "skill",
       "path": ".agents/skills/rust-patterns/SKILL.md",
-      "summary": "Use when writing or reviewing Rust code and ownership, error handling, traits, or concurrency is in question. Idiomatic Rust patterns, ownership, error handling, traits, concurrency, and best",
+      "summary": "Use when writing or reviewing Rust code and ownership, error handling, traits, or concurrency is in question.",
       "triggers": [
         "rust",
         "ownership",
@@ -1664,14 +1662,14 @@
         "async rust",
         "rust error handling"
       ],
-      "bytes": 245,
-      "hash": "d2f22bf40923ba8911dff3a638142a1c2d53f367f9db59adf909c466f097f93d"
+      "bytes": 109,
+      "hash": "29e13b91dff428fc5fca008ab93dd94813a87a437a1d010f780726fe9e11024d"
     },
     {
       "name": "rust-testing",
       "type": "skill",
       "path": ".agents/skills/rust-testing/SKILL.md",
-      "summary": "Use when writing Rust tests — unit, integration, async, property-based, or coverage. Rust testing patterns including unit tests, integration tests, async testing, property-based testing, mocking",
+      "summary": "Use when writing Rust tests — unit, integration, async, property-based, or coverage.",
       "triggers": [
         "rust test",
         "cargo test",
@@ -1680,14 +1678,14 @@
         "integration test rust",
         "criterion"
       ],
-      "bytes": 236,
-      "hash": "db793d3803f7690a1ff1c196b980d900644335874ff8261aee8333c0e2e480ec"
+      "bytes": 86,
+      "hash": "847c0996b55e639721481557f90ae409a596da2c4f75a29f68ce5453ce67440f"
     },
     {
       "name": "security-review",
       "type": "skill",
       "path": ".agents/skills/security-review/SKILL.md",
-      "summary": "Use this skill when adding authentication, handling user input, working with secrets, creating API endpoints, or implementing payment/sensitive features. Provides comprehensive security checklist and",
+      "summary": "Use this skill when adding authentication, handling user input, working with secrets, creating API endpoints, or implementing payment/sensitive features.",
       "triggers": [
         "auth",
         "password",
@@ -1700,8 +1698,8 @@
         "OWASP",
         "vulnerability"
       ],
-      "bytes": 209,
-      "hash": "e805a5cf2a5fdd09e9b9c6eec9b65443c39605aac8123752f9c729eaa6c8c458"
+      "bytes": 153,
+      "hash": "c8fc85f89cc39f2dfcdb33b93f464c859fd5ed33029bc4fc012b365c4f4fef3a"
     },
     {
       "name": "self-improving",
@@ -1725,7 +1723,7 @@
       "name": "springboot-patterns",
       "type": "skill",
       "path": ".agents/skills/springboot-patterns/SKILL.md",
-      "summary": "Use when building or reviewing a Spring Boot backend — REST layer, services, data access, caching, or async work. Spring Boot architecture patterns, REST API design, layered services, data access",
+      "summary": "Use when building or reviewing a Spring Boot backend — REST layer, services, data access, caching, or async work.",
       "triggers": [
         "spring boot",
         "spring",
@@ -1734,8 +1732,8 @@
         "spring controller",
         "spring security"
       ],
-      "bytes": 277,
-      "hash": "02cf3c041a455f0cc291f0a1a0c1bb4c8200acb60ebcfcf076389f1f64ebe01a"
+      "bytes": 115,
+      "hash": "5b1c512ea43fac7a0cd654e735659f9f7cb07af82559729dd82e4c034c95e14f"
     },
     {
       "name": "stripe-integration",
@@ -1796,7 +1794,7 @@
       "name": "tdd-workflow",
       "type": "skill",
       "path": ".agents/skills/tdd-workflow/SKILL.md",
-      "summary": "Use when writing a new feature, fixing a bug, refactoring, or when told to write failing tests first. Test-driven development workflow: write a failing test first, watch it fail, implement the",
+      "summary": "Use when writing a new feature, fixing a bug, refactoring, or when told to write failing tests first.",
       "triggers": [
         "tdd",
         "red green refactor",
@@ -1805,8 +1803,8 @@
         "test plan",
         "unit test workflow"
       ],
-      "bytes": 292,
-      "hash": "7f7d8a050606b69457906f3320fce23e115199e4bdb6e02f3ec252c50086bb1d"
+      "bytes": 101,
+      "hash": "c9653a3307cceb59e0303173f9ed26ab4bb015889218598995fb0dd1a0f19eee"
     },
     {
       "name": "testing",
@@ -1873,7 +1871,7 @@
       "name": "typescript-advanced-patterns",
       "type": "skill",
       "path": ".agents/skills/typescript-advanced-patterns/SKILL.md",
-      "summary": "Use this skill when working with advanced TypeScript patterns. Covers Zod schemas, tRPC, type-safe APIs, branded types, discriminated unions, template literals, error handling, and runtime validation.",
+      "summary": "Use this skill when working with advanced TypeScript patterns.",
       "triggers": [
         "typescript",
         "typescript patterns",
@@ -1884,8 +1882,8 @@
         "discriminated unions",
         "runtime validation"
       ],
-      "bytes": 200,
-      "hash": "7de4e191d149b92ab82a173ff3614f65e13b3acee4fcb4580cf5597520f33dc7"
+      "bytes": 62,
+      "hash": "7da6867caa601e65a36c4c35529fe436246a3e4f8fc8eb721bf5d7fd5e198439"
     },
     {
       "name": "ui-design-systems",
@@ -1949,10 +1947,10 @@
       "name": "vercel-composition-patterns",
       "type": "skill",
       "path": ".agents/skills/vercel-composition-patterns/SKILL.md",
-      "summary": "Use this skill when building or refactoring React components. Covers compound components, render props, context providers, and scalable component architecture from Vercel's best practices.",
+      "summary": "Use this skill when building or refactoring React components.",
       "triggers": [],
-      "bytes": 188,
-      "hash": "087aea17c0378e72d0aeafc0f75b98770ecdec5d0d6213cfc9dd1d941747e579"
+      "bytes": 61,
+      "hash": "1e235e926ef2b313ffbff611d33b455d3d025e6abb8f54cadfda5baccc5da44d"
     },
     {
       "name": "vercel-deploy",
@@ -2009,7 +2007,7 @@
       "name": "webassembly-patterns",
       "type": "skill",
       "path": ".agents/skills/webassembly-patterns/SKILL.md",
-      "summary": "Use this skill when integrating WebAssembly into applications. Covers WASM compilation, memory management, interop with JavaScript/TypeScript, and performance optimization for compute-intensive tasks.",
+      "summary": "Use this skill when integrating WebAssembly into applications.",
       "triggers": [
         "WebAssembly",
         "WASM",
@@ -2020,8 +2018,8 @@
         "performance optimization",
         "native code in browser"
       ],
-      "bytes": 200,
-      "hash": "a75bae27572e0af43068a6338e6a5aa7d11db2ff0a54c8d0d238a8a37d3659c1"
+      "bytes": 62,
+      "hash": "2802519c612ccb747279aae0928aad2671002be28f7204976cf5e1b26c3d13ab"
     },
     {
       "name": "xlsx",
@@ -2154,10 +2152,10 @@
       "name": "code-reviewer",
       "type": "agent",
       "path": ".opencode/agents/code-reviewer.md",
-      "summary": "Expert code review specialist. Proactively reviews code for quality, security, and maintainability. Use immediately after writing or modifying code. MUST BE USED for all code changes.",
+      "summary": "Expert code review specialist. Proactively reviews code for quality, security, and maintainability. Use immediately after writing or modifying code.",
       "triggers": [],
-      "bytes": 183,
-      "hash": "a4dcc5e7ab446b6d009651a38b4fbb4a7cdbad1a38720b3eda9f6ba27ba25ca6"
+      "bytes": 148,
+      "hash": "cb6cba6097ec913b6bac3cbe2cff8b3a500ff43f603e0ce38f8a695b7bdd6286"
     },
     {
       "name": "cpp-build-resolver",
@@ -2181,10 +2179,10 @@
       "name": "csharp-reviewer",
       "type": "agent",
       "path": ".opencode/agents/csharp-reviewer.md",
-      "summary": "Expert C# code reviewer specializing in .NET conventions, async patterns, security, nullable reference types, and performance. Use for all C# code changes. MUST BE USED for C# projects.",
+      "summary": "Expert C# code reviewer specializing in .NET conventions, async patterns, security, nullable reference types, and performance. Use for all C# code changes.",
       "triggers": [],
-      "bytes": 185,
-      "hash": "9fc80f2eeb7c2f051a9c940d7ee9bc521bad5ad9ac0af6ee6cb104c435a7f452"
+      "bytes": 155,
+      "hash": "dc0301ff16cb10999a11aee56efc9e0efaddf281d820e84e9229fe1af770f19d"
     },
     {
       "name": "dart-build-resolver",
@@ -2226,10 +2224,10 @@
       "name": "doc-updater",
       "type": "agent",
       "path": ".opencode/agents/doc-updater.md",
-      "summary": "Documentation and codemap specialist. Use PROACTIVELY for updating codemaps and documentation. Runs /update-codemaps and /update-docs, generates docs/CODEMAPS/*, updates READMEs and guides.",
+      "summary": "Documentation and codemap specialist. Use PROACTIVELY for updating codemaps and documentation.",
       "triggers": [],
-      "bytes": 189,
-      "hash": "7f0ae9021f9ee8a921c3212f4d5744a07561389e3bc82e0bb5aa520222e22ba3"
+      "bytes": 94,
+      "hash": "b934f7f4805b3b81242a2dec2ad8d0c4a2068014ee798995559c978ff39c9639"
     },
     {
       "name": "docker-reviewer",
@@ -2379,19 +2377,19 @@
       "name": "kotlin-build-resolver",
       "type": "agent",
       "path": ".opencode/agents/kotlin-build-resolver.md",
-      "summary": "Kotlin/Gradle build, compilation, and dependency error resolution specialist. Fixes build errors, Kotlin compiler errors, and Gradle issues with minimal changes. Use when Kotlin builds fail.",
+      "summary": "Kotlin/Gradle build, compilation, and dependency error resolution specialist. Fixes build errors, Kotlin compiler errors, and Gradle issues with minimal changes.",
       "triggers": [],
-      "bytes": 190,
-      "hash": "995db673824516fb23e7db6af7b3e608f6d41e1c0071369f0b999c0ec233c0ae"
+      "bytes": 161,
+      "hash": "246b774f0e225629f03c876c0f6dab4850ffe0b872ed761c5cc3bc0f1958e955"
     },
     {
       "name": "kotlin-reviewer",
       "type": "agent",
       "path": ".opencode/agents/kotlin-reviewer.md",
-      "summary": "Kotlin and Android/KMP code reviewer. Reviews Kotlin code for idiomatic patterns, coroutine safety, Compose best practices, clean architecture violations, and common Android pitfalls.",
+      "summary": "Kotlin and Android/KMP code reviewer.",
       "triggers": [],
-      "bytes": 183,
-      "hash": "586a4f62619ebc0734b22042a24c4ca0aaa9b631f172dffd35f09f44e128eb4e"
+      "bytes": 37,
+      "hash": "d95fb18c026b31b1be37273ae6e5ec4861ff6a2f023559e29032dcc64e9952ea"
     },
     {
       "name": "legacy-modernizer",
@@ -2460,10 +2458,10 @@
       "name": "php-reviewer",
       "type": "agent",
       "path": ".opencode/agents/php-reviewer.md",
-      "summary": "Expert PHP code reviewer specializing in PSR-12 compliance, PHP type system, Eloquent ORM patterns, security, and performance. Use for all PHP code changes. MUST BE USED for PHP projects.",
+      "summary": "Expert PHP code reviewer specializing in PSR-12 compliance, PHP type system, Eloquent ORM patterns, security, and performance. Use for all PHP code changes.",
       "triggers": [],
-      "bytes": 187,
-      "hash": "d95591a3670bf8664b2bb459df80eecb4024d54346b68ba092fabf97520d23bd"
+      "bytes": 156,
+      "hash": "15251598388f530e8a7a71103da6596032025ebe2dee545f83daa9f574667eee"
     },
     {
       "name": "planner",
@@ -2496,10 +2494,10 @@
       "name": "python-reviewer",
       "type": "agent",
       "path": ".opencode/agents/python-reviewer.md",
-      "summary": "Expert Python code reviewer specializing in PEP 8 compliance, Pythonic idioms, type hints, security, and performance. Use for all Python code changes. MUST BE USED for Python projects.",
+      "summary": "Expert Python code reviewer specializing in PEP 8 compliance, Pythonic idioms, type hints, security, and performance. Use for all Python code changes.",
       "triggers": [],
-      "bytes": 184,
-      "hash": "84eff652b8c86628147154fa875368f3b86a202101367c0326422f5d5976bca6"
+      "bytes": 150,
+      "hash": "1e569b55d29f11188047e859746b79dfe5fbac1456c4288d35bc3c480398b86f"
     },
     {
       "name": "pytorch-build-resolver",
@@ -2514,10 +2512,10 @@
       "name": "quality-judge",
       "type": "agent",
       "path": ".opencode/agents/quality-judge.md",
-      "summary": "On-demand rubric judge. Scores a target (artifact, diff, output, or report) against a rubric and emits a stable verdict using the session model. Never runs in dispatch, /verify, or as a CI gate",
+      "summary": "On-demand rubric judge. Scores a target (artifact, diff, output, or report) against a rubric and emits a stable verdict using the session model.",
       "triggers": [],
-      "bytes": 213,
-      "hash": "e7ea4f29c1b3df9e57cb91554058d86ae3af533f0892e10fb72e6c5262d1b69d"
+      "bytes": 144,
+      "hash": "78fd06560aed22ee37e2f9a67c40f61fba1936c1a6018ce6bb526e4d8c3eba9f"
     },
     {
       "name": "react-build-resolver",
@@ -2559,10 +2557,10 @@
       "name": "rust-build-resolver",
       "type": "agent",
       "path": ".opencode/agents/rust-build-resolver.md",
-      "summary": "Rust build, compilation, and dependency error resolution specialist. Fixes cargo build errors, borrow checker issues, and Cargo.toml problems with minimal changes. Use when Rust builds fail.",
+      "summary": "Rust build, compilation, and dependency error resolution specialist. Fixes cargo build errors, borrow checker issues, and Cargo.toml problems with minimal changes.",
       "triggers": [],
-      "bytes": 190,
-      "hash": "610e08ce326f4ff64c5a1d1f74a3814767dd16e0916f8a4fd25a3f3dabdbf4a7"
+      "bytes": 163,
+      "hash": "02f502d4260fe9d16dbcf3c463b71ab454e1561b85b37fb3b156dd7915ae9e67"
     },
     {
       "name": "rust-reviewer",
@@ -2631,10 +2629,10 @@
       "name": "testing-auto",
       "type": "agent",
       "path": ".opencode/agents/testing-auto.md",
-      "summary": "Automated test generator that creates unit, integration, and E2E tests. Use PROACTIVELY when you need tests written automatically, when improving coverage, or when validating implementations.",
+      "summary": "Automated test generator that creates unit, integration, and E2E tests.",
       "triggers": [],
-      "bytes": 191,
-      "hash": "190384b0e7ad4de5ece129ee13d289851c8635e3f829e5a5abf354e4e4ad2cd9"
+      "bytes": 71,
+      "hash": "0262a231a2b407b027a3f5959e31d59376162929401a890f253a69f7e77ca2ef"
     },
     {
       "name": "typescript-reviewer",

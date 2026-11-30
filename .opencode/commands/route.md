@@ -1,5 +1,5 @@
 ---
-description: "Match a user request to the right command, agent, or skill. Use when you don't know what to invoke for a request, the user's intent is ambiguous, or you want to surface options before acting."
+description: "Match a user request to the right command, agent, or skill."
 agent: build
 ---
 

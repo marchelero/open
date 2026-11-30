@@ -1,6 +1,6 @@
 ---
 name: fastapi-patterns
-description: "Use when building or reviewing FastAPI apps — Pydantic schemas, dependencies, async handlers, auth, or tests. FastAPI best practices covering project structure, Pydantic v2 schemas, dependency injection, async handlers, authentication, authorization, transactional service layers, and testing with httpx and pytest."
+description: "Use when building or reviewing FastAPI apps — Pydantic schemas, dependencies, async handlers, auth, or tests."
 triggers: [fastapi, pydantic, fastapi dependency, async endpoint, response model, fastapi router]
 origin: github.com/affaan-m/ECC
 ---

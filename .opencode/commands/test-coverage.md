@@ -1,5 +1,5 @@
 ---
-description: "Analyze test coverage, identify gaps (unit/integration/E2E), y genera tests para uncovered code. Use when coverage bajo 80%, antes de un release, o cuando agregas funcionalidad nueva sin tests."
+description: "Analyze test coverage, identify gaps (unit/integration/E2E), y genera tests para uncovered code."
 agent: tdd-guide
 ---
 

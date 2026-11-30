@@ -1,6 +1,6 @@
 ---
 name: webassembly-patterns
-description: Use this skill when integrating WebAssembly into applications. Covers WASM compilation, memory management, interop with JavaScript/TypeScript, and performance optimization for compute-intensive tasks.
+description: "Use this skill when integrating WebAssembly into applications."
 triggers: [WebAssembly, WASM, wasm, AssemblyScript, Rust WASM, C++ WASM, performance optimization, native code in browser]
 origin: starter-pack
 ---

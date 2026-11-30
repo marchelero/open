@@ -1,6 +1,6 @@
 ---
 name: rust-testing
-description: "Use when writing Rust tests — unit, integration, async, property-based, or coverage. Rust testing patterns including unit tests, integration tests, async testing, property-based testing, mocking, and coverage. Follows TDD methodology."
+description: "Use when writing Rust tests — unit, integration, async, property-based, or coverage."
 triggers: [rust test, cargo test, proptest, rust mock, integration test rust, criterion]
 origin: github.com/affaan-m/ECC
 ---

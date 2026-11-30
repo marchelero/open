@@ -1,5 +1,5 @@
 ---
-description: "Generate API documentation from code. Supports OpenAPI/Swagger for REST, GraphQL schema export, and TypeScript type documentation. Use when documenting APIs, generating SDK specs, or creating API references."
+description: "Generate API documentation from code. Supports OpenAPI/Swagger for REST, GraphQL schema export, and TypeScript type documentation."
 agent: code-explorer
 ---
 

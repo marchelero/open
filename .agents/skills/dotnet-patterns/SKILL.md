@@ -1,6 +1,6 @@
 ---
 name: dotnet-patterns
-description: "Use when writing or reviewing C# / .NET code — DI, async, or general conventions. Idiomatic C# and .NET patterns, conventions, dependency injection, async/await, and best practices for building robust, maintainable .NET applications."
+description: "Use when writing or reviewing C# / .NET code — DI, async, or general conventions."
 triggers: [.net, dotnet, c#, entity framework, dependency injection dotnet, asp.net]
 origin: github.com/affaan-m/ECC
 ---

@@ -1,6 +1,6 @@
 ---
 name: deployment-patterns
-description: "Use when setting up CI/CD, containerizing an app, or checking production readiness before a release. Deployment workflows, CI/CD pipeline patterns, Docker containerization, health checks, rollback strategies, and production readiness checklists for web applications."
+description: "Use when setting up CI/CD, containerizing an app, or checking production readiness before a release."
 triggers: [deployment, blue green, canary, rolling update, release strategy, rollback, strangler fig, feature flag rollout]
 origin: github.com/affaan-m/ECC
 ---

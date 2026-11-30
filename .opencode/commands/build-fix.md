@@ -1,5 +1,5 @@
 ---
-description: "Detect the project build system and fix build/type errors with minimal changes. Use when `npm run build`, `tsc --noEmit`, `cargo build`, `go build`, `mvn compile` or similar fails, or when imports/resolve/type errors block the build."
+description: "Detect the project build system and fix build/type errors with minimal changes."
 agent: build-error-resolver
 ---
 

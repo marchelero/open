@@ -1,5 +1,5 @@
 ---
-description: "Audita dependencias vulnerables (npm audit, pip-audit, cargo audit, govulncheck). Identifica CVEs, versiones comprometidas, y sugiere fixes. Use antes de releases o cuando se reportan vulnerabilidades."
+description: "Audita dependencias vulnerables (npm audit, pip-audit, cargo audit, govulncheck). Identifica CVEs, versiones comprometidas, y sugiere fixes."
 agent: security-reviewer
 ---
 

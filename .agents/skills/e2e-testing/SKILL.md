@@ -1,6 +1,6 @@
 ---
 name: e2e-testing
-description: "Use when writing Playwright tests, structuring page objects, or fixing flaky E2E runs in CI. Playwright E2E testing patterns, Page Object Model, configuration, CI/CD integration, artifact management, and flaky test strategies."
+description: "Use when writing Playwright tests, structuring page objects, or fixing flaky E2E runs in CI."
 triggers: [e2e, playwright, cypress, page object, test id, flaky test, browser test, ci artifacts]
 origin: github.com/affaan-m/ECC
 ---

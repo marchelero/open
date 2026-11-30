@@ -1,5 +1,5 @@
 ---
-description: "Auto-reflexión post-tarea. Evalúa el propio trabajo, detecta errores, y guarda learnings en memoria persistente. Use cuando una tarea falle, el usuario te corrija, o descubras un mejor approach."
+description: "Auto-reflexión post-tarea. Evalúa el propio trabajo, detecta errores, y guarda learnings en memoria persistente."
 agent: build
 ---
 

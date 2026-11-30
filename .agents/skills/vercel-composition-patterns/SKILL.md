@@ -1,6 +1,6 @@
 ---
 name: vercel-composition-patterns
-description: Use this skill when building or refactoring React components. Covers compound components, render props, context providers, and scalable component architecture from Vercel's best practices.
+description: "Use this skill when building or refactoring React components."
 origin: vercel
 ---
 

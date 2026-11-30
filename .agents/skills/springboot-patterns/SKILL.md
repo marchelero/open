@@ -1,6 +1,6 @@
 ---
 name: springboot-patterns
-description: "Use when building or reviewing a Spring Boot backend — REST layer, services, data access, caching, or async work. Spring Boot architecture patterns, REST API design, layered services, data access, caching, async processing, and logging. Use for Java Spring Boot backend work."
+description: "Use when building or reviewing a Spring Boot backend — REST layer, services, data access, caching, or async work."
 triggers: [spring boot, spring, spring data jpa, spring bean, spring controller, spring security]
 origin: github.com/affaan-m/ECC
 ---

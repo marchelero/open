@@ -1,6 +1,6 @@
 ---
 name: clickhouse-io
-description: "Use when writing ClickHouse schemas or queries, or when an analytical query is too slow. ClickHouse database patterns, query optimization, analytics, and data engineering best practices for high-performance analytical workloads."
+description: "Use when writing ClickHouse schemas or queries, or when an analytical query is too slow."
 triggers: [clickhouse, columnar, olap, aggregation query, distributed query, time series analytics]
 origin: github.com/affaan-m/ECC
 ---

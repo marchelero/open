@@ -1,6 +1,6 @@
 ---
 name: architecture-decision-records
-description: "Use when the user says 'record this decision' or 'ADR this', chooses between frameworks or databases, discusses trade-offs, or asks why the codebase is shaped this way. Capture architectural decisions as numbered ADR markdown files in docs/adr/ with context, alternatives considered, consequences, and an index README."
+description: "Use when the user says 'record this decision' or 'ADR this', chooses between frameworks or databases, discusses trade-offs, or asks why the codebase is shaped this way."
 triggers: [adr, architecture decision, decision record, technical decision, lightweight architecture]
 origin: github.com/affaan-m/ECC
 ---

@@ -1,5 +1,5 @@
 ---
-description: "Show overview of the pack (commands, agents, skills, conventions) OR route a free-text request to the right tool. Use when you don't know what to invoke, want a quick orientation, or need a section drill-down (`/help agents`, `/help skills`, etc)."
+description: "Show overview of the pack (commands, agents, skills, conventions) OR route a free-text request to the right tool."
 agent: build
 ---
 

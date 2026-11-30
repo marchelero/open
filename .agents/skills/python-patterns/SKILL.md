@@ -1,6 +1,6 @@
 ---
 name: python-patterns
-description: "Use when writing or reviewing Python code and idiomatic structure, typing, or PEP 8 is in question. Pythonic idioms, PEP 8 standards, type hints, and best practices for building robust, efficient, and maintainable Python applications."
+description: "Use when writing or reviewing Python code and idiomatic structure, typing, or PEP 8 is in question."
 triggers: [python, pep 8, typing python, dataclass, async python, context manager, python idioms]
 origin: github.com/affaan-m/ECC
 ---

@@ -1,5 +1,5 @@
 ---
-description: "Refresh docs/PROJECT.md from current project state. Scans package.json/pubspec/pyproject/etc to detect stack, conventions, and directory layout. Use when project grows, new module added, or context feels stale."
+description: "Refresh docs/PROJECT.md from current project state. Scans package.json/pubspec/pyproject/etc to detect stack, conventions, and directory layout."
 agent: build
 ---
 

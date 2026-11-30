@@ -1,5 +1,5 @@
 ---
-description: "Go TDD workflow enforcing table-driven tests, interfaces-first, and RED→GREEN→REFACTOR. Use when implementing new Go functions, refactoring Go logic, o fix de bugs en Go con test-first."
+description: "Go TDD workflow enforcing table-driven tests, interfaces-first, and RED→GREEN→REFACTOR."
 agent: tdd-guide
 ---
 

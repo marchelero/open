@@ -1,5 +1,5 @@
 ---
-description: "Generar o revisar design system del proyecto. Carga ui-ux-pro-max para palettes, tipografía, estilos, y patrones de diseño. Use para nuevos proyectos, refactoring visual, o consistencia de UI."
+description: "Generar o revisar design system del proyecto. Carga ui-ux-pro-max para palettes, tipografía, estilos, y patrones de diseño."
 agent: code-reviewer
 ---
 

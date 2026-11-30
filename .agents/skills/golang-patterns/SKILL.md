@@ -1,6 +1,6 @@
 ---
 name: golang-patterns
-description: "Use when writing or reviewing Go code and idiomatic structure or conventions are in question. Idiomatic Go patterns, best practices, and conventions for building robust, efficient, and maintainable Go applications."
+description: "Use when writing or reviewing Go code and idiomatic structure or conventions are in question."
 triggers: [golang, goroutine, channel, go context, go interface, go error handling, go patterns]
 origin: github.com/affaan-m/ECC
 ---

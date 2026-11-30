@@ -1,6 +1,6 @@
 ---
 name: documentation-lookup
-description: "Use when you need up-to-date library and framework docs via Context7 MCP instead of training data — setup questions, API references, code examples, or when the user names a framework (e.g. React, Next.js, Prisma)."
+description: "Use when you need up-to-date library and framework docs via Context7 MCP instead of training data — setup questions, API references, or code examples."
 triggers: [library, framework, docs, API version, example, Context7, latest]
 origin: starter-pack
 ---

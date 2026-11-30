@@ -1,5 +1,5 @@
 ---
-description: "Audit CI/CD pipelines for security, performance, and reliability. Checks GitHub Actions, GitLab CI, Jenkins, and Travis CI configurations. Use when reviewing pipeline changes, setting up new pipelines, or optimizing build times."
+description: "Audit CI/CD pipelines for security, performance, and reliability. Checks GitHub Actions, GitLab CI, Jenkins, and Travis CI configurations."
 agent: ci-cd-reviewer
 ---
 

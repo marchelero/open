@@ -1,5 +1,5 @@
 ---
-description: "Switch communication density of the primary agent (caveman mode). `/tone lite` = professional but tight (default), `/tone full` = ultra-compressed caveman. Use when the user wants to control token consumption per turn."
+description: "Switch communication density of the primary agent (caveman mode). `/tone lite` = professional but tight (default), `/tone full` = ultra-compressed caveman."
 agent: build
 ---
 

@@ -1,6 +1,6 @@
 ---
 name: monorepo-patterns
-description: Use this skill when working with monorepos. Covers Turborepo, Nx, pnpm workspaces, Lerna patterns for workspace boundaries, task orchestration, build caching, dependency management, and code sharing.
+description: "Use this skill when working with monorepos."
 triggers: [monorepo, turborepo, nx, pnpm workspace, lerna, workspace, package, build cache, task graph]
 origin: starter-pack
 ---

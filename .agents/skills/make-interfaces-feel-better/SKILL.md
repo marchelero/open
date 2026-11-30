@@ -1,6 +1,6 @@
 ---
 name: make-interfaces-feel-better
-description: "Use when reviewing or improving UI spacing, typography, borders, shadows, motion, hit areas, icons, text wrapping, and interaction states. Apply concrete design-engineering details that make interfaces feel polished."
+description: "Use when reviewing or improving UI spacing, typography, borders, shadows, motion, hit areas, icons, text wrapping, and interaction states."
 triggers: [polish ui, micro interaction, spacing, visual hierarchy, interface feel, ui refinement]
 origin: github.com/affaan-m/ECC
 ---

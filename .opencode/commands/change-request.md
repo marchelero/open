@@ -1,5 +1,5 @@
 ---
-description: "Gestiona un cambio de spec a mitad de ciclo: evalua impacto sobre ACs/fases/archivos ya implementados, actualiza el PRD con revision numerada (CR-NN), propaga al plan y marca lo obsoleto. Use cuando el requisito cambia DESPUES de que el PRD fue aprobado."
+description: "Gestiona un cambio de spec a mitad de ciclo: evalua impacto sobre ACs/fases/archivos ya implementados, actualiza el PRD con revision numerada (CR-NN), propaga al plan y marca lo obsoleto."
 agent: prd-agent
 ---
 

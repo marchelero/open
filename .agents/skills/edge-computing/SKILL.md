@@ -1,6 +1,6 @@
 ---
 name: edge-computing
-description: Use this skill when building for edge runtimes. Covers Cloudflare Workers, Vercel Edge Functions, Deno Deploy, and edge middleware patterns for low-latency, globally distributed applications.
+description: "Use this skill when building for edge runtimes."
 triggers: [edge computing, Cloudflare Workers, Vercel Edge, Deno Deploy, edge functions, edge middleware, serverless edge, global edge]
 origin: starter-pack
 ---

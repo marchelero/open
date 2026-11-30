@@ -1,5 +1,5 @@
 ---
-description: "Enforce TDD workflow estricto (RED → GREEN → REFACTOR) con 80%+ coverage. Use when implementing new features, fixing non-trivial bugs, o refactoring critical logic — tests antes que codigo."
+description: "Enforce TDD workflow estricto (RED → GREEN → REFACTOR) con 80%+ coverage."
 agent: tdd-guide
 ---
 

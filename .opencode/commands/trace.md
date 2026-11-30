@@ -1,5 +1,5 @@
 ---
-description: "Trazabilidad bidireccional spec <-> codigo: dado un AC muestra sus tareas/tests/archivos, y dado un archivo muestra que ACs toca y si quedan sin cubrir. Matrix completa con /trace --matrix. Use para estimar impacto de un cambio o responder 'que se rompe si toco esto'."
+description: "Trazabilidad bidireccional spec <-> codigo: dado un AC muestra sus tareas/tests/archivos, y dado un archivo muestra que ACs toca y si quedan sin cubrir."
 agent: planner
 ---
 

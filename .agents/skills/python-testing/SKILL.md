@@ -1,6 +1,6 @@
 ---
 name: python-testing
-description: "Use when writing pytest tests — fixtures, mocks, parametrization, or coverage. Python testing strategies using pytest, TDD methodology, fixtures, mocking, parametrization, and coverage requirements."
+description: "Use when writing pytest tests — fixtures, mocks, parametrization, or coverage."
 triggers: [pytest, python testing, fixture, monkeypatch, parametrize, unittest, python coverage]
 origin: github.com/affaan-m/ECC
 ---

@@ -1,5 +1,5 @@
 ---
-description: "Gate unico de cierre: cruza /verify + /audit-report + /trace en UN solo veredicto PASS/NO-CLOSE con la lista exacta de lo que bloquea. Responde '¿esto esta listo para dar por terminado?' sin correr 3 comandos a mano. Use al final de un feature, antes de merge/commit grande, o cuando el user diga '¿ya esta listo?'"
+description: "Gate unico de cierre: cruza /verify + /audit-report + /trace en UN solo veredicto PASS/NO-CLOSE con la lista exacta de lo que bloquea."
 agent: report-auditor
 ---
 

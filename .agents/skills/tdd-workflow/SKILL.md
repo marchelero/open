@@ -1,6 +1,6 @@
 ---
 name: tdd-workflow
-description: "Use when writing a new feature, fixing a bug, refactoring, or when told to write failing tests first. Test-driven development workflow: write a failing test first, watch it fail, implement the smallest change to green, then refactor with 80%+ coverage across unit, integration, and E2E tests."
+description: "Use when writing a new feature, fixing a bug, refactoring, or when told to write failing tests first."
 triggers: [tdd, red green refactor, test first, test driven, test plan, unit test workflow]
 origin: github.com/affaan-m/ECC
 ---

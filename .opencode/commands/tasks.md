@@ -1,5 +1,5 @@
 ---
-description: "Desglosa un plan aprobado en tareas atomicas con estado (pending/in_progress/done), cada una ligada al AC que sirve y a los archivos que toca. Genera docs/tasks/{plan}.tasks.md reanudable. Use post-/plan y antes de implementar — nunca implementar sin tasks."
+description: "Desglosa un plan aprobado en tareas atomicas con estado (pending/in_progress/done), cada una ligada al AC que sirve y a los archivos que toca."
 agent: planner
 ---
 

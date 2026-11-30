@@ -1,5 +1,5 @@
 ---
-description: "Audit project dependencies for vulnerabilities, outdated packages, and unused dependencies. Runs npm audit, depcheck, and npm outdated. Use before releases, during security reviews, or for maintenance."
+description: "Audit project dependencies for vulnerabilities, outdated packages, and unused dependencies. Runs npm audit, depcheck, and npm outdated."
 agent: code-explorer
 ---
 

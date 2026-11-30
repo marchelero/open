@@ -1,6 +1,6 @@
 ---
 name: git-hooks
-description: Use this skill when setting up Git hooks with Husky, lint-staged, or custom scripts. Covers pre-commit, pre-push, commit-msg hooks, linting, formatting, type-checking, and automated testing.
+description: "Use this skill when setting up Git hooks with Husky, lint-staged, or custom scripts."
 triggers: [git hooks, husky, lint-staged, pre-commit, pre-push, commit-msg, commit lint, commitlint]
 origin: starter-pack
 ---

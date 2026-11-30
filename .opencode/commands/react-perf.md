@@ -1,5 +1,5 @@
 ---
-description: "Revisar y optimizar performance de React/Next.js. Carga vercel-react-best-practices (70 reglas en 8 categorías). Use para rerender, bundle size, data fetching, server-side, y advanced patterns."
+description: "Revisar y optimizar performance de React/Next.js. Carga vercel-react-best-practices (70 reglas en 8 categorías)."
 agent: code-reviewer
 ---
 

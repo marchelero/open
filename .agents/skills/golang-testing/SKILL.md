@@ -1,6 +1,6 @@
 ---
 name: golang-testing
-description: "Use when writing Go tests — table-driven cases, subtests, benchmarks, fuzzing, or coverage. Go testing patterns including table-driven tests, subtests, benchmarks, fuzzing, and test coverage. Follows TDD methodology with idiomatic Go practices."
+description: "Use when writing Go tests — table-driven cases, subtests, benchmarks, fuzzing, or coverage."
 triggers: [go test, golang testing, testify, table test, go benchmark, go mock, go coverage]
 origin: github.com/affaan-m/ECC
 ---

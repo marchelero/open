@@ -1,5 +1,5 @@
 ---
-description: "Linter PREVENTIVO de calidad del spec: valida un PRD antes de aprobarlo contra vaguedad, criterios no medibles, ambiguedad, y secciones faltantes. Devuelve score + fixes concretos linea por linea. Use post-/prd, pre-/plan, o cuando el user dice 'revisa el spec' / 'el PRD esta bien?'."
+description: "Linter PREVENTIVO de calidad del spec: valida un PRD antes de aprobarlo contra vaguedad, criterios no medibles, ambiguedad, y secciones faltantes."
 agent: prd-agent
 ---
 

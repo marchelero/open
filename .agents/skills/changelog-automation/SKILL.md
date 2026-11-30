@@ -1,6 +1,6 @@
 ---
 name: changelog-automation
-description: Use when setting up release workflows, generating release notes, or standardizing commit conventions. Automates changelog generation from commits, PRs, and releases following Keep a Changelog format.
+description: "Use when setting up release workflows, generating release notes, or standardizing commit conventions."
 triggers: [changelog, release notes, release, versioning, semver, keep a changelog, publish, git tag, conventional commits, changelog automation]
 origin: skills.sh/wshobson/agents
 ---

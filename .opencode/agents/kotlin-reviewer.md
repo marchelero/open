@@ -1,5 +1,5 @@
 ---
-description: Kotlin and Android/KMP code reviewer. Reviews Kotlin code for idiomatic patterns, coroutine safety, Compose best practices, clean architecture violations, and common Android pitfalls.
+description: "Kotlin and Android/KMP code reviewer."
 mode: subagent
 permission:
   bash: allow

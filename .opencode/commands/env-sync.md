@@ -1,5 +1,5 @@
 ---
-description: "Sincroniza .env.example con las variables reales del proyecto. Detecta variables usadas en código y las agrega al .env.example si faltan. Use cuando se agregan nuevas env vars o antes de un deploy."
+description: "Sincroniza .env.example con las variables reales del proyecto. Detecta variables usadas en código y las agrega al .env.example si faltan."
 agent: build
 ---
 

@@ -1,5 +1,5 @@
 ---
-description: "Scaffold a new agent (.opencode/agents/<name>.md) with proper frontmatter, permission block, and prompt-defense reference. Use when contributing a new subagent or primary to the opencode pack."
+description: "Scaffold a new agent (.opencode/agents/<name>.md) with proper frontmatter, permission block, and prompt-defense reference."
 agent: build
 ---
 

@@ -1,6 +1,6 @@
 ---
 name: contract-first
-description: "Use when parallel consumer and provider work must evolve an API or event schema without field drift, mock/production shape mismatch, or one side silently redefining the interface. Coordinate frontend/backend or service-to-service work through one authoritative machine-checkable contract (OpenAPI, AsyncAPI, Protocol Buffers, or JSON Schema), with generated consumer types and contract-verified integration."
+description: "Use when parallel consumer and provider work must evolve an API or event schema without field drift, mock/production shape mismatch, or one side silently redefining the interface."
 triggers: [contract first, openapi, api contract, schema first, consumer driven contract, idl, api definition]
 origin: github.com/affaan-m/ECC
 ---

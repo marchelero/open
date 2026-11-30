@@ -1,5 +1,5 @@
 ---
-description: "Genera tests DESDE los Success Criteria del PRD: para cada AC produce el test que lo demuestra (o marca por que no es automatizable). Multi-stack. Rellena el hueco entre '/tasks descompone' y '/verify exige evidencia'. Use post-/tasks, pre-/verify, o cuando falten tests para criterios."
+description: "Genera tests DESDE los Success Criteria del PRD: para cada AC produce el test que lo demuestra (o marca por que no es automatizable). Multi-stack."
 agent: testing-auto
 ---
 

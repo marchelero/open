@@ -1,5 +1,5 @@
 ---
-description: "5-minute orientation: 5 typical flows (build/fix/review/refactor/health) with one example each. Use when you're new to the pack, forgot what flows exist, or want to show someone the menu in 5 minutes."
+description: "5-minute orientation: 5 typical flows (build/fix/review/refactor/health) with one example each."
 agent: build
 ---
 

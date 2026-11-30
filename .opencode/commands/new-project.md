@@ -1,5 +1,5 @@
 ---
-description: "Scaffold a new project's docs/ tree (PROJECT.md, prds/plans/reports/audits/sessions/state/instincts dirs + README index). Use when copying the opencode pack to a fresh repo or onboarding a new project."
+description: "Scaffold a new project's docs/ tree (PROJECT.md, prds/plans/reports/audits/sessions/state/instincts dirs + README index)."
 agent: build
 ---
 

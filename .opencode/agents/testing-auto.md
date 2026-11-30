@@ -1,5 +1,5 @@
 ---
-description: Automated test generator that creates unit, integration, and E2E tests. Use PROACTIVELY when you need tests written automatically, when improving coverage, or when validating implementations.
+description: "Automated test generator that creates unit, integration, and E2E tests."
 mode: subagent
 permission:
   bash: allow

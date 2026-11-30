@@ -1,6 +1,6 @@
 ---
 name: hexagonal-architecture
-description: "Use when introducing or refactoring toward Ports and Adapters, or when domain logic has become entangled with I/O. Design, implement, and refactor Ports & Adapters systems with clear domain boundaries, dependency inversion, and testable use-case orchestration across TypeScript, Java, Kotlin, and Go services."
+description: "Use when introducing or refactoring toward Ports and Adapters, or when domain logic has become entangled with I/O."
 triggers: [hexagonal, ports and adapters, domain boundary, dependency inversion, use case, adapter, application layer]
 origin: github.com/affaan-m/ECC
 ---

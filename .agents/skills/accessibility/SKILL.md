@@ -1,6 +1,6 @@
 ---
 name: accessibility
-description: "Use when building or auditing UI for accessibility compliance, keyboard navigation, or screen-reader support. Design, implement, and audit accessible UI to WCAG 2.2 Level AA across Web, iOS, and Android — semantic ARIA roles and labels, accessibility traits and hints, focus management, contrast, target size, and screen-reader support."
+description: "Use when building or auditing UI for accessibility compliance, keyboard navigation, or screen-reader support."
 triggers: [accessibility, a11y, wcag, aria, screen reader, contrast, target size, keyboard navigation]
 origin: github.com/affaan-m/ECC
 ---
