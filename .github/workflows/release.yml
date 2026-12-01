@@ -4,6 +4,12 @@ on:
   push:
     tags:
       - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing tag to publish or repair (for example v0.4.0)"
+        required: true
+        type: string
 
 permissions:
   contents: write
@@ -16,13 +22,17 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Create GitHub Release
+      - name: Create or update GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
+          TAG_INPUT: ${{ inputs.tag }}
         run: |
-          tag="${GITHUB_REF#refs/tags/}"
+          set -euo pipefail
+          tag="${TAG_INPUT:-${GITHUB_REF#refs/tags/}}"
+          node .opencode/bin/release-notes.js "$tag" > release-notes.md
           if gh release view "$tag" >/dev/null 2>&1; then
-            echo "Release $tag already exists"
-            exit 0
+            echo "Release $tag exists; refreshing notes"
+            gh release edit "$tag" --notes-file release-notes.md
+          else
+            gh release create "$tag" --notes-file release-notes.md --title "$tag"
           fi
-          gh release create "$tag" --notes-from-tag --title "$tag"
