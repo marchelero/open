@@ -9,6 +9,12 @@ docs/state/_archive/
 # Auto-generated instinct files
 docs/instincts/*.json
 
+# Generated memory digest (rebuilt by /session-start and /session-end)
+docs/memory/DIGEST.md
+
+# Graphify local index (regenerable, can be large)
+graphify-out/
+
 # OS junk
 .DS_Store
 Thumbs.db

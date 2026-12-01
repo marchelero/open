@@ -1,5 +1,5 @@
 ---
-description: Reviews FastAPI applications for async correctness, dependency injection, Pydantic schemas, security, OpenAPI quality, testing, and production readiness.
+description: "Reviews FastAPI apps for async correctness, DI, Pydantic schemas, security, OpenAPI, and production readiness."
 mode: subagent
 steps: 40
 ---

@@ -43,6 +43,7 @@
  *   node init-opencode.js [--project-path <dir>] [--pack-path <dir>]
  *                         [--stack <name>] [--all-agents]
  *                         [--skip-install] [--skip-docs] [--force] [--prune]
+ *                         [--no-hooks] [--no-graph]
  *
  *   --project-path  target project            (default: process.cwd())
  *   --pack-path     pack origin               (default: directory of this script)
@@ -192,7 +193,10 @@ function usage() {
   console.log('Uso: node init-opencode.js [--project-path <dir>] [--pack-path <dir>]');
   console.log('                           [--stack <name>] [--all-agents]');
   console.log('                           [--skip-install] [--skip-docs] [--force] [--prune]');
+  console.log('                           [--no-hooks] [--no-graph]');
   console.log('');
+  console.log('  --no-hooks  no instala .githooks/ ni toca core.hooksPath');
+  console.log('  --no-graph  no intenta instalar/construir el grafo Graphify (opt-in)');
   console.log('  --prune   limpieza forzada de una instalacion vieja: borra TODO archivo');
   console.log('            de .opencode/ que el pack nuevo ya no trae (incluye agents/commands).');
   console.log('            Nunca toca .agents/skills/ ni docs/. Imprime cada borrado.');
@@ -203,7 +207,7 @@ function usage() {
 // ---------------------------------------------------------------------------
 
 function parseArgs(argv) {
-  const opts = { projectPath: '', packPath: '', stack: '', allAgents: false, skipInstall: false, skipDocs: false, prune: false };
+  const opts = { projectPath: '', packPath: '', stack: '', allAgents: false, skipInstall: false, skipDocs: false, prune: false, graph: true, hooks: true };
   const valueFlags = { '--project-path': 'projectPath', '--pack-path': 'packPath', '--stack': 'stack' };
   const boolFlags = { '--all-agents': 'allAgents', '--skip-install': 'skipInstall', '--skip-docs': 'skipDocs', '--prune': 'prune', '--force': true };
 
@@ -229,6 +233,9 @@ function parseArgs(argv) {
       opts[valueFlags[arg]] = v;
       continue;
     }
+    if (arg === '--no-graph') { opts.graph = false; continue; }
+    if (arg === '--with-graph') { opts.graph = true; continue; }
+    if (arg === '--no-hooks') { opts.hooks = false; continue; }
     if (boolFlags[arg]) {
       if (boolFlags[arg] === true) continue; // --force: no-op kept for compatibility
       opts[boolFlags[arg]] = true;
@@ -557,6 +564,29 @@ function mcpNamesOf(file) {
 // main
 // ---------------------------------------------------------------------------
 
+/**
+ * Point core.hooksPath at .githooks without stealing a user's own hooks path.
+ * Returns: installed | already | kept:<value> | no-git | error
+ */
+function installGitHooks(projectPath) {
+  if (!fs.existsSync(path.join(projectPath, '.git'))) return 'no-git';
+  const hookFile = path.join(projectPath, '.githooks', 'pre-commit');
+  if (!fs.existsSync(hookFile)) return 'error';
+  try { fs.chmodSync(hookFile, 0o755); } catch { /* Windows: no-op */ }
+
+  const current = spawnSync('git', ['config', '--get', 'core.hooksPath'], {
+    cwd: projectPath, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'],
+  });
+  const value = (current.stdout || '').trim();
+  if (value === '.githooks') return 'already';
+  if (value) return 'kept:' + value;
+
+  const set = spawnSync('git', ['config', 'core.hooksPath', '.githooks'], {
+    cwd: projectPath, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'],
+  });
+  return !set.error && set.status === 0 ? 'installed' : 'error';
+}
+
 function main() {
   const opts = parseArgs(process.argv.slice(2));
   opts.stack = validateStack(opts.stack);
@@ -660,6 +690,11 @@ function main() {
   // (custom skills, stack-filtered agents). Merging it would re-add filtered
   // agents and break idempotency.
   mergeGitignore(path.join(packPath, '.gitignore'), path.join(projectPath, '.gitignore'));
+
+  if (opts.hooks) {
+    copyItemSafe(path.join(packPath, '.githooks'), path.join(projectPath, '.githooks'),
+      '.githooks/ (pre-commit: secrets, counts, frontmatter, lockfile, docs)');
+  }
 
   // ============================================================
   // FASE 2: .opencode/ COMPLETO
@@ -847,6 +882,7 @@ function main() {
       'docs',
       'docs/audits',
       'docs/instincts',
+      'docs/memory',
       'docs/plans',
       'docs/prds',
       'docs/reports',
@@ -891,6 +927,15 @@ function main() {
       const destDir = path.dirname(destGk);
       if (!fs.existsSync(destDir)) fs.mkdirSync(destDir, { recursive: true });
       if (!fs.existsSync(destGk)) fs.copyFileSync(gk, destGk);
+    }
+
+    // Memory digest docs (generated DIGEST.md stays gitignored).
+    const memoryReadme = path.join(packPath, 'docs', 'memory', 'README.md');
+    const memoryDest = path.join(projectPath, 'docs', 'memory', 'README.md');
+    if (fs.existsSync(memoryReadme) && !fs.existsSync(memoryDest)) {
+      fs.mkdirSync(path.dirname(memoryDest), { recursive: true });
+      fs.copyFileSync(memoryReadme, memoryDest);
+      console.log('  [OK] docs/memory/README.md');
     }
 
     // Copy PROJECT.md WITHOUT the pack's "## Recent Activity" history: that
@@ -1007,6 +1052,20 @@ function main() {
   }
 
   // ============================================================
+  // FASE 5b: GIT HOOKS (pre-commit gate)
+  // ============================================================
+  if (opts.hooks) {
+    const hooksResult = installGitHooks(projectPath);
+    if (hooksResult === 'installed') console.log('  [OK] core.hooksPath = .githooks (pre-commit activo)');
+    else if (hooksResult === 'already') console.log('  [OK] core.hooksPath = .githooks (ya activo)');
+    else if (hooksResult.indexOf('kept:') === 0) console.log('  [SKIP] core.hooksPath propio: ' + hooksResult.slice(5) + ' (no lo piso)');
+    else if (hooksResult === 'no-git') console.log('  [SKIP] sin .git: hooks no instalados');
+    else console.log('  [WARN] no pude configurar core.hooksPath');
+  } else {
+    console.log('  [SKIP] git hooks (--no-hooks)');
+  }
+
+  // ============================================================
   // FASE 6: INSTALAR DEPENDENCIAS NPM
   // ============================================================
   if (!opts.skipInstall) {
@@ -1057,6 +1116,39 @@ function main() {
     console.log('');
     console.log(DASH);
     console.log('[6/7] Instalacion npm (OMITIDA)');
+    console.log(DASH);
+  }
+
+  // ============================================================
+  // FASE 6b: GRAFO DE CODIGO (GRAPHIFY, OPCIONAL)
+  // ============================================================
+  if (opts.graph) {
+    console.log('');
+    console.log(DASH);
+    console.log('[6b/7] Grafo de codigo (Graphify, opcional)...');
+    console.log(DASH);
+    const graphScript = path.join(projectPath, '.opencode', 'bin', 'graphify-init.js');
+    if (!fs.existsSync(graphScript)) {
+      console.log('  [SKIP] graphify-init.js no encontrado');
+    } else {
+      const g = spawnSync(process.execPath, [graphScript, '--project', projectPath], {
+        cwd: projectPath, encoding: 'utf8', timeout: 240000,
+      });
+      const gOut = ((g.stdout || '') + (g.stderr || '')).trim();
+      if (g.error && g.error.code === 'ETIMEDOUT') {
+        console.log('  [WARN] Graphify tardo mas de 4 min; corre /graphify en la primera sesion.');
+      } else if (g.status === 0) {
+        const lines = gOut.split(/\r?\n/).filter(l => l.indexOf('[OK]') >= 0 || l.indexOf('skipped') >= 0);
+        for (const l of lines.slice(-3)) console.log('  ' + l.trim());
+        if (lines.length === 0) console.log('  [SKIP] Graphify no disponible (el pack funciona sin el)');
+      } else {
+        console.log('  [SKIP] Graphify no disponible (opcional): ' + firstLine(gOut));
+      }
+    }
+  } else {
+    console.log('');
+    console.log(DASH);
+    console.log('[6b/7] Grafo de codigo (OMITIDO: --no-graph)');
     console.log(DASH);
   }
 
@@ -1154,6 +1246,9 @@ function main() {
       console.log('    - ' + customSkills.length + ' skill(s) propias del proyecto conservadas');
     }
     console.log('    - Manifest de upgrade: .opencode/.pack-manifest.json');
+    console.log('    - Memoria acotada: /session-start lee docs/memory/DIGEST.md; /session-end la poda');
+    if (opts.hooks) console.log('    - Pre-commit: .githooks/pre-commit (SKIP_PACK_HOOKS=1 para saltar)');
+    if (opts.graph) console.log('    - Graphify: /graphify (opcional; usa uv si esta disponible)');
     if (wasInstalled) console.log('      (re-instalacion: pack reemplazado, skills intactas, obsoletos limpiados)');
     console.log('');
     console.log('  Ciclo Spec-Driven disponible desde el minuto 1:');

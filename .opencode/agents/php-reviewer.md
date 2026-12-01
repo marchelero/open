@@ -1,5 +1,5 @@
 ---
-description: "Expert PHP code reviewer specializing in PSR-12 compliance, PHP type system, Eloquent ORM patterns, security, and performance. Use for all PHP code changes."
+description: "Expert PHP reviewer: PSR-12, types, Eloquent, security, performance. Use for all PHP code changes."
 mode: subagent
 steps: 40
 ---

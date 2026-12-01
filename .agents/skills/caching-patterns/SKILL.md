@@ -1,6 +1,6 @@
 ---
 name: caching-patterns
-description: Use this skill when implementing caching strategies. Covers Redis, Memcached, CDN, HTTP caching, application-level caching, cache invalidation, and cache warming patterns.
+description: "Use when implementing caching: Redis, CDN, HTTP, app-level, invalidation, and warming."
 triggers: [cache, redis, memcached, CDN, HTTP cache, cache invalidation, cache warming, TTL, LRU]
 origin: starter-pack
 ---

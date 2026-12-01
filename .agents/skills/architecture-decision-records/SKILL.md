@@ -1,6 +1,6 @@
 ---
 name: architecture-decision-records
-description: "Use when the user says 'record this decision' or 'ADR this', chooses between frameworks or databases, discusses trade-offs, or asks why the codebase is shaped this way."
+description: "Use when recording a decision or trade-off as an ADR, or explaining why the codebase is shaped this way."
 triggers: [adr, architecture decision, decision record, technical decision, lightweight architecture]
 origin: github.com/affaan-m/ECC
 ---

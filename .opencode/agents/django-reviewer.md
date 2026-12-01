@@ -1,5 +1,5 @@
 ---
-description: "Expert Django code reviewer specializing in ORM correctness, DRF patterns, migration safety, security misconfigurations, and production-grade Django"
+description: "Expert Django reviewer: ORM correctness, DRF, migrations, security misconfigurations, production readiness."
 mode: subagent
 steps: 40
 ---

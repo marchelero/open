@@ -1,5 +1,5 @@
 ---
-description: "Expert Angular code reviewer specializing in RxJS, signals, OnPush change detection, DI, zone.js boundaries, template type-checking, accessibility"
+description: "Expert Angular reviewer: RxJS, signals, OnPush, DI, zone.js boundaries, templates, and accessibility."
 mode: subagent
 steps: 40
 ---

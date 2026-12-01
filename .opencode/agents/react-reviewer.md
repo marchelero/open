@@ -1,5 +1,5 @@
 ---
-description: "Expert React/JSX code reviewer specializing in hook correctness, render performance, server/client component boundaries, accessibility, and"
+description: "Expert React/JSX reviewer: hook correctness, render performance, server/client boundaries, a11y."
 mode: subagent
 steps: 40
 ---

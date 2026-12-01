@@ -1,5 +1,5 @@
 ---
-description: "Diagnose and fix Angular build failures across ng build / ng serve / ng test / Angular CLI workspace, Ivy, esbuild builder, SSR, and standalone"
+description: "Diagnose and fix Angular build failures: ng build/serve/test, CLI workspace, Ivy, esbuild, SSR, standalone."
 mode: subagent
 steps: 40
 ---

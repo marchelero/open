@@ -1,5 +1,5 @@
 ---
-description: "Expert Vue 3 / Nuxt 3 code reviewer specializing in Composition API, reactivity primitives, <script setup>, v-model, Suspense, Pinia, Nuxt server"
+description: "Expert Vue 3 / Nuxt 3 reviewer: Composition API, reactivity, <script setup>, v-model, Suspense, Pinia."
 mode: subagent
 steps: 40
 ---

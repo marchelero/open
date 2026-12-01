@@ -1,6 +1,6 @@
 ---
 name: self-improving
-description: "Use this skill when a command, tool, or operation fails; when the user corrects you or rejects your work; when you discover a better approach; or when"
+description: "Use when a tool or command fails, the user corrects you, or you discover a better approach."
 origin: clawhub
 ---
 

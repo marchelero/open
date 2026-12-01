@@ -1,7 +1,7 @@
 {
   "version": 1,
   "count": 176,
-  "descriptionBytes": 20513,
+  "descriptionBytes": 17350,
   "entries": [
     {
       "name": "accessibility",
@@ -25,7 +25,7 @@
       "name": "agent-evals",
       "type": "skill",
       "path": ".agents/skills/agent-evals/SKILL.md",
-      "summary": "Use when testing or regression-guarding agent/skill/command behavior in this pack — prompt-level evals with golden transcripts, assertion types",
+      "summary": "Use when testing or regression-guarding agent, skill, or command behavior: prompt-level evals with golden transcripts.",
       "triggers": [
         "eval",
         "evals",
@@ -39,8 +39,8 @@
         "benchmark agent",
         "prompt quality"
       ],
-      "bytes": 145,
-      "hash": "fa43f97a69d957f98de7159d8ecb3fab25c6c55a1c5a6c73aa33ac371bc4094d"
+      "bytes": 118,
+      "hash": "95f5e58d343a97611139b90523c7a5d262cb14aa954bd2ee30475a649846b537"
     },
     {
       "name": "ai-llm-patterns",
@@ -118,16 +118,16 @@
       "name": "archify",
       "type": "skill",
       "path": ".agents/skills/archify/SKILL.md",
-      "summary": "Use when the user asks to visualize system architecture, infrastructure, cloud/security/network topology, technical workflows, API call sequences",
+      "summary": "Use when visualizing architecture, infrastructure, topology, workflows, API sequences, or dataflow.",
       "triggers": [],
-      "bytes": 145,
-      "hash": "afe618118eb648b7b652595485790a386d88fd316341ae592929811e14419946"
+      "bytes": 99,
+      "hash": "3a69a9c26b417e65c4539ee203302351d83804a1603c69b7ec17a9e777f3a4ce"
     },
     {
       "name": "architecture-decision-records",
       "type": "skill",
       "path": ".agents/skills/architecture-decision-records/SKILL.md",
-      "summary": "Use when the user says 'record this decision' or 'ADR this', chooses between frameworks or databases, discusses trade-offs, or asks why the codebase is shaped this way.",
+      "summary": "Use when recording a decision or trade-off as an ADR, or explaining why the codebase is shaped this way.",
       "triggers": [
         "adr",
         "architecture decision",
@@ -135,14 +135,14 @@
         "technical decision",
         "lightweight architecture"
       ],
-      "bytes": 168,
-      "hash": "807f764e5c683858b4d62b0e343951b8e44dae221da140047f410baa96f7bcc1"
+      "bytes": 104,
+      "hash": "de0c8ed8ed3e8d9797d02d7f740f740377cc2ce54407d9143c3c3600aa8f3692"
     },
     {
       "name": "backend-patterns",
       "type": "skill",
       "path": ".agents/skills/backend-patterns/SKILL.md",
-      "summary": "Use this skill when designing, reviewing, or implementing server-side code: REST/GraphQL APIs, repository/service layers, database access",
+      "summary": "Use when designing or implementing server-side code: REST/GraphQL, repository/service layers, DB access.",
       "triggers": [
         "Express",
         "FastAPI",
@@ -154,14 +154,14 @@
         "controller",
         "middleware"
       ],
-      "bytes": 137,
-      "hash": "05bbee5b10b7231dfd37370aab5409cee61e94673f292bab728856df3ac375d6"
+      "bytes": 104,
+      "hash": "b0561d9160427b665deee1d60a7ab6c4f3fb992b675e6596e1e99e6d261daa9d"
     },
     {
       "name": "caching-patterns",
       "type": "skill",
       "path": ".agents/skills/caching-patterns/SKILL.md",
-      "summary": "Use this skill when implementing caching strategies. Covers Redis, Memcached, CDN, HTTP caching, application-level caching, cache invalidation, and cache warming patterns.",
+      "summary": "Use when implementing caching: Redis, CDN, HTTP, app-level, invalidation, and warming.",
       "triggers": [
         "cache",
         "redis",
@@ -173,8 +173,8 @@
         "TTL",
         "LRU"
       ],
-      "bytes": 171,
-      "hash": "43324f2af27a7dd4a8f119ee6297cf0e2bbe9dafe56e2d0509781a64bb2f8c15"
+      "bytes": 86,
+      "hash": "df15dbc27e72ad09408376bc24cfc833f350d09787fab231663b36f75c593317"
     },
     {
       "name": "caveman",
@@ -271,7 +271,7 @@
       "name": "compliance-checker",
       "type": "skill",
       "path": ".agents/skills/compliance-checker/SKILL.md",
-      "summary": "Use this skill when validating code against regulatory compliance frameworks (GDPR, SOC2, HIPAA, PCI-DSS, CCPA). Covers data handling, consent",
+      "summary": "Use when validating code against GDPR, SOC2, HIPAA, PCI-DSS, or CCPA requirements.",
       "triggers": [
         "compliance",
         "GDPR",
@@ -294,8 +294,8 @@
         "right to deletion",
         "data subject"
       ],
-      "bytes": 142,
-      "hash": "516c5ff3e31158d75df2e572b4f97fbf4025ad69a0d8dafc8e36682cde6427ce"
+      "bytes": 82,
+      "hash": "ad88ad61e3299597b7d30d44b6d95d1ba8da6cba18b0ae08ed1ed65dd2cfda27"
     },
     {
       "name": "contextual-commits",
@@ -310,7 +310,7 @@
       "name": "contract-first",
       "type": "skill",
       "path": ".agents/skills/contract-first/SKILL.md",
-      "summary": "Use when parallel consumer and provider work must evolve an API or event schema without field drift, mock/production shape mismatch, or one side silently redefining the interface.",
+      "summary": "Use when consumers and providers evolve an API or event schema in parallel without field drift or mock drift.",
       "triggers": [
         "contract first",
         "openapi",
@@ -320,8 +320,8 @@
         "idl",
         "api definition"
       ],
-      "bytes": 179,
-      "hash": "eb8fbd92bc36e722eaa76a20cb698862cd9917aacc070f7581e5b2f89c28a2d9"
+      "bytes": 109,
+      "hash": "e8a820bdfccb6ab6cfc07c00f1ea98b1fb3fe38b5ddea77337994b84e6bba960"
     },
     {
       "name": "convert-documents-to-markdown",
@@ -336,7 +336,7 @@
       "name": "cpp-coding-standards",
       "type": "skill",
       "path": ".agents/skills/cpp-coding-standards/SKILL.md",
-      "summary": "Use when writing, reviewing, or refactoring C++ code to enforce modern, safe, and idiomatic practices. C++ coding standards based on the C++ Core Guidelines (isocpp.github.io).",
+      "summary": "Use when writing or reviewing modern, safe C++ following the C++ Core Guidelines.",
       "triggers": [
         "c++",
         "cpp",
@@ -346,8 +346,8 @@
         "constexpr",
         "move semantics"
       ],
-      "bytes": 176,
-      "hash": "98c0f812f92ec2647e433e46dfcce85a58f5f82e4f47155662a0a62bcd3c6b92"
+      "bytes": 81,
+      "hash": "674092eb339cdace87c8ed88ac3900d5b2c95e031daaa29ba550c1a0eda73a67"
     },
     {
       "name": "database-migrations",
@@ -452,7 +452,7 @@
       "name": "dependency-audit",
       "type": "skill",
       "path": ".agents/skills/dependency-audit/SKILL.md",
-      "summary": "Use this skill when auditing project dependencies for security vulnerabilities, license compliance, supply chain risks, abandoned packages, and",
+      "summary": "Use when auditing dependencies for vulnerabilities, license compliance, supply-chain risk, or abandoned packages.",
       "triggers": [
         "npm",
         "audit",
@@ -472,8 +472,8 @@
         "cargo audit",
         "go mod audit"
       ],
-      "bytes": 143,
-      "hash": "c7f77c4b17e4236370c0a7e27c673d93d6687c0036db22b9ad138634dbb96f11"
+      "bytes": 113,
+      "hash": "b0b6ee07c7d54ea39b8e4782f2d61d210af00d29b6cd7db325a33a8d7396cc6d"
     },
     {
       "name": "deployment-patterns",
@@ -577,7 +577,7 @@
       "name": "docx",
       "type": "skill",
       "path": ".agents/skills/docx/SKILL.md",
-      "summary": "Use when the user wants to create, read, edit, or manipulate Word documents (.docx files) or Word templates (.dotx files). Triggers include: any",
+      "summary": "Use when creating, reading, or editing Word documents (.docx) or templates (.dotx).",
       "triggers": [
         "word",
         "docx",
@@ -589,8 +589,8 @@
         "tracked changes",
         "document template"
       ],
-      "bytes": 144,
-      "hash": "57daa68f1456f44f87be1383c07d77c9623f5675765889cfefd7e2433bfd148a"
+      "bytes": 83,
+      "hash": "68ae214e04e6e511e47eaf949373fe746a3ddb03c9f53a0ce848c36e30827849"
     },
     {
       "name": "dotnet-patterns",
@@ -769,7 +769,7 @@
       "name": "frontend-a11y",
       "type": "skill",
       "path": ".agents/skills/frontend-a11y/SKILL.md",
-      "summary": "Use when building or reviewing forms, modals, dropdowns, tooltips, or tabs, fixing a11y lint or code-review findings, or wiring up keyboard navigation and focus management.",
+      "summary": "Use when building or reviewing forms, modals, menus, or tabs, fixing a11y findings, or wiring keyboard and focus.",
       "triggers": [
         "frontend a11y",
         "aria",
@@ -780,8 +780,8 @@
         "reduced motion",
         "semantic html"
       ],
-      "bytes": 172,
-      "hash": "4c1fb22d9f80b62786e67286d98a1c4fdaf5f0ae1bb2b46b70e916fa787c8a89"
+      "bytes": 113,
+      "hash": "aaeb406d32560874ac027f96265b9923d1eb700148875b979a8ca0c991e89dfb"
     },
     {
       "name": "frontend-patterns",
@@ -844,7 +844,7 @@
       "name": "github-actions-efficiency",
       "type": "skill",
       "path": ".agents/skills/github-actions-efficiency/SKILL.md",
-      "summary": "Use when auditing GitHub Actions workflow efficiency — recommends fixes to reduce CI minutes and costs.",
+      "summary": "Use when auditing GitHub Actions workflows to reduce CI minutes and cost.",
       "triggers": [
         "ci",
         "ci-cd",
@@ -859,8 +859,8 @@
         "gh run",
         "actions"
       ],
-      "bytes": 105,
-      "hash": "15a086b7a5ffa628f1a333f689c4281b5365bb8cae3d8d1a511e5aa741cff96d"
+      "bytes": 73,
+      "hash": "50dbb6a71b83c256842b9a410296ca8a30928d889cf3389b09d44ccca61d5b3c"
     },
     {
       "name": "golang-patterns",
@@ -926,7 +926,7 @@
       "name": "intent-driven-development",
       "type": "skill",
       "path": ".agents/skills/intent-driven-development/SKILL.md",
-      "summary": "Use when a request needs scoping into verifiable acceptance criteria before or alongside implementation — clarifying a feature, defining acceptance criteria, de-risking a",
+      "summary": "Use when a request needs acceptance criteria before implementation, or to de-risk security, data, or migration changes. Skip trivial edits and active debugging.",
       "triggers": [
         "PRD",
         "requirement",
@@ -936,8 +936,8 @@
         "success criteria",
         "intention"
       ],
-      "bytes": 504,
-      "hash": "144f5303e7466cc991fa05c17c3752807da503873a6837bb44339e7b0eba3294"
+      "bytes": 160,
+      "hash": "7d319f0d8ff23e6f80da955dbcb0a4c81e55482f74faa14893680d2724daf56e"
     },
     {
       "name": "java-coding-standards",
@@ -998,7 +998,7 @@
       "name": "llm-as-judge",
       "type": "skill",
       "path": ".agents/skills/llm-as-judge/SKILL.md",
-      "summary": "Use when you must score the QUALITY (not just pass/fail) of an agent output, artifact, diff, or report against explicit criteria — rubric-based grading with a stable verdict schema, on-demand via",
+      "summary": "Use when scoring the quality of an output, diff, or report against a rubric with a stable verdict (/eval, session model).",
       "triggers": [
         "llm as judge",
         "judge output",
@@ -1014,8 +1014,8 @@
         "hallucination risk",
         "anti leniency"
       ],
-      "bytes": 242,
-      "hash": "3cf058d23d370fe59da12ecff3e97c696a048b3c8ad33404f32891aa90d6082c"
+      "bytes": 121,
+      "hash": "ca91d669d811173bd831d8774479a277451cb81a7967d1bdb71e03186c097a1d"
     },
     {
       "name": "make-interfaces-feel-better",
@@ -1075,7 +1075,7 @@
       "name": "microservices-patterns",
       "type": "skill",
       "path": ".agents/skills/microservices-patterns/SKILL.md",
-      "summary": "Use this skill when designing microservices architectures. Covers circuit breaker, service mesh, gRPC, saga patterns, CQRS, event sourcing, and distributed system patterns.",
+      "summary": "Use when designing microservices: circuit breaker, gRPC, saga, CQRS, event sourcing, distributed patterns.",
       "triggers": [
         "microservices",
         "circuit breaker",
@@ -1086,8 +1086,8 @@
         "event sourcing",
         "distributed systems"
       ],
-      "bytes": 172,
-      "hash": "c7ce8cf00ca266fa4b884a9c728e4d2a74878ba54830e6a70296e1e21982c0cb"
+      "bytes": 106,
+      "hash": "e6e49f4cc35d792ba14ffeb217b0751ad2c403ea2b101af0611c6f08756cd4ec"
     },
     {
       "name": "mobile-patterns",
@@ -1239,7 +1239,7 @@
       "name": "pack-governance",
       "type": "skill",
       "path": ".agents/skills/pack-governance/SKILL.md",
-      "summary": "Use when the session is compacted or resumed, when coordinating a multi-agent flow (handoffs between PRD, plan, implementation and review), or when a",
+      "summary": "Use when a session is compacted or resumed, or when coordinating multi-agent handoffs between PRD, plan, and review.",
       "triggers": [
         "compact",
         "compaction",
@@ -1254,8 +1254,8 @@
         "retomar",
         "compactacion"
       ],
-      "bytes": 149,
-      "hash": "01427b0e6fa55bdd09dabc1b3b41a2de9ad37ce9837465b189546d2567eebbb4"
+      "bytes": 116,
+      "hash": "7cb5a64cfddaaa3f868118bbd16872a4f1a08d91297c3b47537d3cadf8c16fe8"
     },
     {
       "name": "pack-reference",
@@ -1270,7 +1270,7 @@
       "name": "pdf",
       "type": "skill",
       "path": ".agents/skills/pdf/SKILL.md",
-      "summary": "Use when working with PDF files — reading or extracting text/tables, combining/merging, splitting, rotating, watermarks, creating new PDFs, filling",
+      "summary": "Use when working with PDFs: extract text/tables, merge, split, rotate, watermark, create, or fill forms.",
       "triggers": [
         "pdf",
         "merge pdf",
@@ -1281,8 +1281,8 @@
         "encrypt pdf",
         "extract pdf"
       ],
-      "bytes": 149,
-      "hash": "a1ec088b140807898e84a71dd0c08df604f6b0cc917b09b8c594e8ea5d90cbc1"
+      "bytes": 104,
+      "hash": "702996fac0a2834562eb695139f4bf6beb3b1182fdea847f8d1f071f4aa56137"
     },
     {
       "name": "performance-budget",
@@ -1348,7 +1348,7 @@
       "name": "postgresql-optimization",
       "type": "skill",
       "path": ".agents/skills/postgresql-optimization/SKILL.md",
-      "summary": "Use when working with PostgreSQL — unique features, advanced data types, and Postgres-exclusive capabilities: JSONB operations, array types, custom",
+      "summary": "Use when working with PostgreSQL-specific features: JSONB, arrays, custom types, indexes, and tuning.",
       "triggers": [
         "sql",
         "postgres",
@@ -1364,8 +1364,8 @@
         "n+1",
         "array type"
       ],
-      "bytes": 149,
-      "hash": "98629b4e47acd45c2fd4ced7bbea0a08c9b414daae9a8350d050d231a3b85ca2"
+      "bytes": 101,
+      "hash": "7848051620a9deacd77b7b9d11f75f91842b77505abafeba36af7ba9d4c894bb"
     },
     {
       "name": "pptx",
@@ -1527,7 +1527,7 @@
       "name": "router",
       "type": "skill",
       "path": ".agents/skills/router/SKILL.md",
-      "summary": "Use when the primary agent must dispatch a subagent and/or load a knowledge skill for any non-Q&A request (building, adding, fixing, reviewing",
+      "summary": "Use when dispatching a subagent or loading a knowledge skill for any non-Q&A request.",
       "triggers": [
         "build",
         "create",
@@ -1645,8 +1645,8 @@
         "load",
         "knowledge"
       ],
-      "bytes": 142,
-      "hash": "e72699785616028b83b78469044681659f3431372257e23c31af969ddc95d43f"
+      "bytes": 85,
+      "hash": "fd797d97a55d110ae64bc13908b0eb1b31d23ec7c0e35f1f01645b47b470d0d2"
     },
     {
       "name": "rust-patterns",
@@ -1705,10 +1705,10 @@
       "name": "self-improving",
       "type": "skill",
       "path": ".agents/skills/self-improving/SKILL.md",
-      "summary": "Use this skill when a command, tool, or operation fails; when the user corrects you or rejects your work; when you discover a better approach; or when",
+      "summary": "Use when a tool or command fails, the user corrects you, or you discover a better approach.",
       "triggers": [],
-      "bytes": 150,
-      "hash": "a1502b2c333a76679000a5512028179b6a240f3d41216ebf1a5b103c3a4cf502"
+      "bytes": 91,
+      "hash": "c4668de185d2bf2a620f031a8475d2af0eb24126cbaa74e8dbac407a314aeb1a"
     },
     {
       "name": "skill-optimizer",
@@ -1810,7 +1810,7 @@
       "name": "testing",
       "type": "skill",
       "path": ".agents/skills/testing/SKILL.md",
-      "summary": "Use this skill when writing new features, fixing bugs, refactoring code, writing or reviewing tests, designing test architecture, or improving test",
+      "summary": "Use when writing features, fixing bugs, refactoring, or designing tests and test architecture.",
       "triggers": [
         "test",
         "TDD",
@@ -1848,8 +1848,8 @@
         "test double",
         "harness"
       ],
-      "bytes": 147,
-      "hash": "8dfa15689b75a41a2017df20fa853427273e28f9b8c078e0ba85e497905e6ede"
+      "bytes": 94,
+      "hash": "a364039689dd9a8da241bd891e7b1b0bcaa0e706233977acf7e3b4568b5a2a3a"
     },
     {
       "name": "turso-libsql",
@@ -1889,7 +1889,7 @@
       "name": "ui-design-systems",
       "type": "skill",
       "path": ".agents/skills/ui-design-systems/SKILL.md",
-      "summary": "Use when building or reviewing UI that needs visual consistency — design tokens (color, space, type scale), spacing rhythm, typographic hierarchy",
+      "summary": "Use when building UI that needs visual consistency: design tokens, spacing, type scale, and hierarchy.",
       "triggers": [
         "design system",
         "design tokens",
@@ -1908,17 +1908,17 @@
         "contrast",
         "type scale"
       ],
-      "bytes": 147,
-      "hash": "001f25edf20c4145c1cf7b864e5a8a3e9f2b3dda5df29cbff381aaa663604ece"
+      "bytes": 102,
+      "hash": "71274dfe231352f7dd1e621a5072aa40eaa155fddf3ffd8c24e4d5bf5b214826"
     },
     {
       "name": "ui-ux-pro-max",
       "type": "skill",
       "path": ".agents/skills/ui-ux-pro-max/SKILL.md",
-      "summary": "Use when designing, building, reviewing, or fixing web, mobile, or desktop interfaces — pages, components, design systems, accessibility, interaction, responsive layout, typography, color, charts",
+      "summary": "Use when designing, building, or reviewing web, mobile, or desktop UI: layout, typography, color, charts, responsiveness, a11y.",
       "triggers": [],
-      "bytes": 236,
-      "hash": "06ceb65f4bbfff1a26af93a2fa68851bba911c0debd05ddb63e07a6b959c810a"
+      "bytes": 127,
+      "hash": "ea81571041114b9f6bd004e9593b476a4c1603a3df5dbb111dc2258a1538b905"
     },
     {
       "name": "user-manual-generator",
@@ -1973,19 +1973,19 @@
       "name": "vercel-react-best-practices",
       "type": "skill",
       "path": ".agents/skills/vercel-react-best-practices/SKILL.md",
-      "summary": "Use when writing, reviewing, or refactoring React/Next.js code for performance — rerender prevention, bundle optimization, data fetching, and hydration, following Vercel Engineering guidelines.",
+      "summary": "Use when writing or reviewing React/Next.js for performance: rerenders, bundles, data fetching, hydration.",
       "triggers": [],
-      "bytes": 195,
-      "hash": "11336263dd0faa2b6a277908f9136ab461ac204e2ee52227a4927b634b1b1d46"
+      "bytes": 106,
+      "hash": "7a667ed867021a6c0b69804b58f0f7e765571d4bb6cf660ad9e479d93038b8d9"
     },
     {
       "name": "vercel-web-design",
       "type": "skill",
       "path": ".agents/skills/vercel-web-design/SKILL.md",
-      "summary": "Use this skill when reviewing UI code for Web Interface Guidelines compliance. Covers accessibility, UX audit, design review, and best practices from Vercel's 100+ rules.",
+      "summary": "Use when reviewing UI for Web Interface Guidelines: a11y, UX audit, and Vercel design rules.",
       "triggers": [],
-      "bytes": 170,
-      "hash": "e42509191d433c47d78e39b0bee8186726e032c1334dc6f114011f33de729172"
+      "bytes": 92,
+      "hash": "49d7f39e496a4d4316611cd2493ed5e29c8e4c4c7c8fe25fb02acd334d3ed436"
     },
     {
       "name": "verification-loop",
@@ -2053,28 +2053,28 @@
       "name": "angular-build-resolver",
       "type": "agent",
       "path": ".opencode/agents/angular-build-resolver.md",
-      "summary": "Diagnose and fix Angular build failures across ng build / ng serve / ng test / Angular CLI workspace, Ivy, esbuild builder, SSR, and standalone",
+      "summary": "Diagnose and fix Angular build failures: ng build/serve/test, CLI workspace, Ivy, esbuild, SSR, standalone.",
       "triggers": [],
-      "bytes": 143,
-      "hash": "4ca9f3a548d8a5bf95ec0e76b37f4fc13bb7fd9250a78909c252077716dc4bbf"
+      "bytes": 107,
+      "hash": "2ac4851004df6a090ad7996bb143f99786d54f20a2069c03c3de7f4e44300027"
     },
     {
       "name": "angular-reviewer",
       "type": "agent",
       "path": ".opencode/agents/angular-reviewer.md",
-      "summary": "Expert Angular code reviewer specializing in RxJS, signals, OnPush change detection, DI, zone.js boundaries, template type-checking, accessibility",
+      "summary": "Expert Angular reviewer: RxJS, signals, OnPush, DI, zone.js boundaries, templates, and accessibility.",
       "triggers": [],
-      "bytes": 146,
-      "hash": "a71e367d85ef0ff07d2c450f3f60235a332680817536601c1b383b36fb0f5bc8"
+      "bytes": 101,
+      "hash": "cff4e2e1c47ca7c2e99cc59feb2b877683b7644b6eb0262aa46c5cbef5401ba9"
     },
     {
       "name": "api-integrator",
       "type": "agent",
       "path": ".opencode/agents/api-integrator.md",
-      "summary": "API integrator for connecting external services (Stripe, Twilio, SendGrid, Resend, OpenAI, etc.). Use PROACTIVELY when your app needs to communicate",
+      "summary": "Connects external services (Stripe, Twilio, SendGrid, Resend, OpenAI). Use when the app must call an API.",
       "triggers": [],
-      "bytes": 148,
-      "hash": "e61f406b65534e2e63031fced4a9fe31dca36b3fe54dcedeb4c49465e9b8e559"
+      "bytes": 105,
+      "hash": "55d75d6cf08f8eee3942de4adde3d893553fc7ce5468ffa4209d237710beb5fb"
     },
     {
       "name": "api-mocker",
@@ -2143,46 +2143,46 @@
       "name": "code-quality-analyzer",
       "type": "agent",
       "path": ".opencode/agents/code-quality-analyzer.md",
-      "summary": "Analyze or improve code quality across five modes — comment accuracy and rot, behavioral test coverage in PRs, silent failures and swallowed errors",
+      "summary": "Analyzes code quality: comment accuracy, test coverage in PRs, silent failures, and swallowed errors.",
       "triggers": [],
-      "bytes": 149,
-      "hash": "a086a31e82dfae341f9fa57f45d415e9c140b9c50163dffeb28eb6b515c756a9"
+      "bytes": 101,
+      "hash": "7905f9e619fb17eee81088d0c6ebbeb26041329883810d79fd4e54b2abb666ec"
     },
     {
       "name": "code-reviewer",
       "type": "agent",
       "path": ".opencode/agents/code-reviewer.md",
-      "summary": "Expert code review specialist. Proactively reviews code for quality, security, and maintainability. Use immediately after writing or modifying code.",
+      "summary": "Expert code reviewer for quality, security, and maintainability. Use immediately after writing or modifying code.",
       "triggers": [],
-      "bytes": 148,
-      "hash": "cb6cba6097ec913b6bac3cbe2cff8b3a500ff43f603e0ce38f8a695b7bdd6286"
+      "bytes": 113,
+      "hash": "9adc56dd20b092d531980210e75254ad672388016ef12c66fb372a9874f1ab55"
     },
     {
       "name": "cpp-build-resolver",
       "type": "agent",
       "path": ".opencode/agents/cpp-build-resolver.md",
-      "summary": "C++ build, CMake, and compilation error resolution specialist. Fixes build errors, linker issues, and template errors with minimal changes. Use when C++ builds fail.",
+      "summary": "Fixes C++ build, CMake, linker, and template errors with minimal changes. Use when C++ builds fail.",
       "triggers": [],
-      "bytes": 165,
-      "hash": "a363e38ea3e7b31d40c3202b00ca5ebc37f51609ecd907c326013a9d249e8962"
+      "bytes": 99,
+      "hash": "46705a121f5a5326888ec5d19471e7458eca6d997b00ee31537c60cb2a20ee9b"
     },
     {
       "name": "cpp-reviewer",
       "type": "agent",
       "path": ".opencode/agents/cpp-reviewer.md",
-      "summary": "Expert C++ code reviewer specializing in memory safety, modern C++ idioms, concurrency, and performance. Use for all C++ code changes. MUST BE USED for C++ projects.",
+      "summary": "Expert C++ reviewer: memory safety, modern idioms, concurrency, performance. MUST BE USED for C++ projects.",
       "triggers": [],
-      "bytes": 165,
-      "hash": "db4135944d376f169a0b1fcd5e309266e57e1440827c810648159b2aff285f22"
+      "bytes": 107,
+      "hash": "1c9f4eb5221a426c6a4298b9c8320053693a15d1695c47c3d97ccbece6d41ca8"
     },
     {
       "name": "csharp-reviewer",
       "type": "agent",
       "path": ".opencode/agents/csharp-reviewer.md",
-      "summary": "Expert C# code reviewer specializing in .NET conventions, async patterns, security, nullable reference types, and performance. Use for all C# code changes.",
+      "summary": "Expert C# reviewer: .NET conventions, async, security, nullable types, performance. Use for all C# changes.",
       "triggers": [],
-      "bytes": 155,
-      "hash": "dc0301ff16cb10999a11aee56efc9e0efaddf281d820e84e9229fe1af770f19d"
+      "bytes": 107,
+      "hash": "82a014e92d9a0e593a8af529aa786e63612b001881ba5ce853c9371727443804"
     },
     {
       "name": "dart-build-resolver",
@@ -2197,10 +2197,10 @@
       "name": "database-reviewer",
       "type": "agent",
       "path": ".opencode/agents/database-reviewer.md",
-      "summary": "PostgreSQL database specialist for query optimization, schema design, and slow database performance as data grows. Reviews SQL, migrations, and indexes.",
+      "summary": "PostgreSQL specialist: query optimization, schema design, indexes, and slow performance as data grows.",
       "triggers": [],
-      "bytes": 152,
-      "hash": "007af30bd4f1db2f7031291a0d77c9d6434b04dab5ca2cc3c7bc5ec5318a94dd"
+      "bytes": 102,
+      "hash": "8a651c09d86478cf636e6cddd744027502147edbd0f723afaa65cd7f14a25979"
     },
     {
       "name": "django-build-resolver",
@@ -2215,10 +2215,10 @@
       "name": "django-reviewer",
       "type": "agent",
       "path": ".opencode/agents/django-reviewer.md",
-      "summary": "Expert Django code reviewer specializing in ORM correctness, DRF patterns, migration safety, security misconfigurations, and production-grade Django",
+      "summary": "Expert Django reviewer: ORM correctness, DRF, migrations, security misconfigurations, production readiness.",
       "triggers": [],
-      "bytes": 148,
-      "hash": "0d284e9bd09cf5b9d1e9f1acb52f84e3d158b38ec51d2805ee81a33deb636d82"
+      "bytes": 107,
+      "hash": "fc10704e0c8c41179f5e8de62a3c7a433ffc8200220015cb1e2ea968b815177f"
     },
     {
       "name": "doc-updater",
@@ -2242,10 +2242,10 @@
       "name": "docs-lookup",
       "type": "agent",
       "path": ".opencode/agents/docs-lookup.md",
-      "summary": "When the user asks how to use a library, framework, or API or needs up-to-date code examples, use Context7 MCP to fetch current documentation and",
+      "summary": "When the user asks how to use a library, framework, or API, fetch current docs via Context7 MCP and return examples.",
       "triggers": [],
-      "bytes": 145,
-      "hash": "13d5c6664d505e5a4b862784ca91d1fef5a433a38d7d7aa4deaa75d80f764ecd"
+      "bytes": 116,
+      "hash": "884c3b5576618556917d45e771ecbb261e123152f818c8ca8db0dd489931d382"
     },
     {
       "name": "e2e-runner",
@@ -2269,10 +2269,10 @@
       "name": "fastapi-reviewer",
       "type": "agent",
       "path": ".opencode/agents/fastapi-reviewer.md",
-      "summary": "Reviews FastAPI applications for async correctness, dependency injection, Pydantic schemas, security, OpenAPI quality, testing, and production readiness.",
+      "summary": "Reviews FastAPI apps for async correctness, DI, Pydantic schemas, security, OpenAPI, and production readiness.",
       "triggers": [],
-      "bytes": 153,
-      "hash": "4196aed0bb9a245695437bfe2aa09a8a2eebc3f7212ba617e838b758d3fc3fbb"
+      "bytes": 110,
+      "hash": "cdc39296f1dfb68d50513a1397d792138e0dd8d3f84c4055348761930af15cb0"
     },
     {
       "name": "flutter-reviewer",
@@ -2296,19 +2296,19 @@
       "name": "go-build-resolver",
       "type": "agent",
       "path": ".opencode/agents/go-build-resolver.md",
-      "summary": "Go build, vet, and compilation error resolution specialist. Fixes build errors, go vet issues, and linter warnings with minimal changes. Use when Go builds fail.",
+      "summary": "Fixes Go build, vet, and linter errors with minimal changes. Use when Go builds fail.",
       "triggers": [],
-      "bytes": 161,
-      "hash": "26c475d8a5814f14c81dde89029e94bf72b45fb1bc61ff2c08622b6bbbcf93a6"
+      "bytes": 85,
+      "hash": "a111719c45817cc750331d11dadd3aa124e17f0da12bcc5a77536382324cb56e"
     },
     {
       "name": "go-reviewer",
       "type": "agent",
       "path": ".opencode/agents/go-reviewer.md",
-      "summary": "Expert Go code reviewer specializing in idiomatic Go, concurrency patterns, error handling, and performance. Use for all Go code changes. MUST BE USED for Go projects.",
+      "summary": "Expert Go reviewer: idioms, concurrency, errors, performance. MUST BE USED for Go projects.",
       "triggers": [],
-      "bytes": 167,
-      "hash": "9e6823be10ec34a78a7ebbf5a4f5c25a68ed8de3cfddc308ad6ca2e01f18b154"
+      "bytes": 91,
+      "hash": "3608506f34c22a0232cb9dfdd5ff037340e6935ddaa29633699d315cdc108c95"
     },
     {
       "name": "graphql-reviewer",
@@ -2377,10 +2377,10 @@
       "name": "kotlin-build-resolver",
       "type": "agent",
       "path": ".opencode/agents/kotlin-build-resolver.md",
-      "summary": "Kotlin/Gradle build, compilation, and dependency error resolution specialist. Fixes build errors, Kotlin compiler errors, and Gradle issues with minimal changes.",
+      "summary": "Fixes Kotlin/Gradle build, compiler, and dependency errors with minimal changes. Use when Kotlin builds fail.",
       "triggers": [],
-      "bytes": 161,
-      "hash": "246b774f0e225629f03c876c0f6dab4850ffe0b872ed761c5cc3bc0f1958e955"
+      "bytes": 109,
+      "hash": "8da36525edf19cdb0d4c7e037af294e97dca2bdaa4044a90cc075f21b01fba7d"
     },
     {
       "name": "kotlin-reviewer",
@@ -2431,10 +2431,10 @@
       "name": "mle-reviewer",
       "type": "agent",
       "path": ".opencode/agents/mle-reviewer.md",
-      "summary": "Production machine-learning engineering reviewer for data contracts, feature pipelines, training reproducibility, offline/online evaluation, model",
+      "summary": "Production ML reviewer: data contracts, feature pipelines, training reproducibility, eval, and model serving.",
       "triggers": [],
-      "bytes": 146,
-      "hash": "6e1868a51df7740b74582764738a5a1d99bde7a91d97e145762c0f329ca73951"
+      "bytes": 109,
+      "hash": "716fb8cf2233b898838cff2107da0824129bf57072f412222fe57fee710f38fa"
     },
     {
       "name": "monorepo-architect",
@@ -2458,10 +2458,10 @@
       "name": "php-reviewer",
       "type": "agent",
       "path": ".opencode/agents/php-reviewer.md",
-      "summary": "Expert PHP code reviewer specializing in PSR-12 compliance, PHP type system, Eloquent ORM patterns, security, and performance. Use for all PHP code changes.",
+      "summary": "Expert PHP reviewer: PSR-12, types, Eloquent, security, performance. Use for all PHP code changes.",
       "triggers": [],
-      "bytes": 156,
-      "hash": "15251598388f530e8a7a71103da6596032025ebe2dee545f83daa9f574667eee"
+      "bytes": 98,
+      "hash": "fa27455c63af6fb0faa730f3ff237f56e57ce1793b7e2e193ffddad54e5b5e22"
     },
     {
       "name": "planner",
@@ -2485,19 +2485,19 @@
       "name": "prd-reviewer",
       "type": "agent",
       "path": ".opencode/agents/prd-reviewer.md",
-      "summary": "Audits completed PRDs against the current codebase to determine whether the planned behavior was actually delivered, partially delivered, or never",
+      "summary": "Audits completed PRDs against the codebase to determine whether planned behavior was delivered or not.",
       "triggers": [],
-      "bytes": 146,
-      "hash": "e1f45114a79e53ca1003efd50d1ad0dc102b428aae5da4167a6646f581c6a1e4"
+      "bytes": 102,
+      "hash": "78590b114f5b902749da00e778c1ab8a222b865adcf7098244a98aab602d5468"
     },
     {
       "name": "python-reviewer",
       "type": "agent",
       "path": ".opencode/agents/python-reviewer.md",
-      "summary": "Expert Python code reviewer specializing in PEP 8 compliance, Pythonic idioms, type hints, security, and performance. Use for all Python code changes.",
+      "summary": "Expert Python reviewer: PEP 8, idioms, type hints, security, performance. Use for all Python code changes.",
       "triggers": [],
-      "bytes": 150,
-      "hash": "1e569b55d29f11188047e859746b79dfe5fbac1456c4288d35bc3c480398b86f"
+      "bytes": 106,
+      "hash": "169707c6a2add1023d648ae1c66e1a539b9a5503abb300a2b6f8e9eae43b4e49"
     },
     {
       "name": "pytorch-build-resolver",
@@ -2530,10 +2530,10 @@
       "name": "react-reviewer",
       "type": "agent",
       "path": ".opencode/agents/react-reviewer.md",
-      "summary": "Expert React/JSX code reviewer specializing in hook correctness, render performance, server/client component boundaries, accessibility, and",
+      "summary": "Expert React/JSX reviewer: hook correctness, render performance, server/client boundaries, a11y.",
       "triggers": [],
-      "bytes": 139,
-      "hash": "28a2e621d0bfe5fbb66af63b38411c29c9ffda9eb35dbc4b1a4d64e7137503ab"
+      "bytes": 96,
+      "hash": "871753c83c63eefafee3c8f21bb2262f2ae6769a17818041d6446107fa4ce121"
     },
     {
       "name": "refactor-cleaner",
@@ -2557,19 +2557,19 @@
       "name": "rust-build-resolver",
       "type": "agent",
       "path": ".opencode/agents/rust-build-resolver.md",
-      "summary": "Rust build, compilation, and dependency error resolution specialist. Fixes cargo build errors, borrow checker issues, and Cargo.toml problems with minimal changes.",
+      "summary": "Fixes Rust cargo, borrow checker, and Cargo.toml errors with minimal changes. Use when Rust builds fail.",
       "triggers": [],
-      "bytes": 163,
-      "hash": "02f502d4260fe9d16dbcf3c463b71ab454e1561b85b37fb3b156dd7915ae9e67"
+      "bytes": 104,
+      "hash": "89120d61e957fb8a09986af2e8c0f14d704e9fdb64f49ec91c42edc8e8c65fac"
     },
     {
       "name": "rust-reviewer",
       "type": "agent",
       "path": ".opencode/agents/rust-reviewer.md",
-      "summary": "Expert Rust code reviewer specializing in ownership, lifetimes, error handling, unsafe usage, and idiomatic patterns. Use for all Rust code changes. MUST BE USED for Rust projects.",
+      "summary": "Expert Rust reviewer: ownership, lifetimes, errors, unsafe, idioms. MUST BE USED for Rust projects.",
       "triggers": [],
-      "bytes": 180,
-      "hash": "3e0b54e1ab8c2e7062aa0c69969d99dc37e8f140e3e3b7029ad65e3a6542b295"
+      "bytes": 99,
+      "hash": "69ee09431f29b0fc83aa34797b4d07e265f2f096bb96717e385a93842bbe123c"
     },
     {
       "name": "security-reviewer",
@@ -2584,10 +2584,10 @@
       "name": "svelte-reviewer",
       "type": "agent",
       "path": ".opencode/agents/svelte-reviewer.md",
-      "summary": "Expert Svelte 5 / SvelteKit code reviewer specializing in runes ($state, $derived, $effect, $props), snippets, event handling, bind:value, SvelteKit",
+      "summary": "Expert Svelte 5 / SvelteKit reviewer: runes, snippets, events, bind:value, and SvelteKit patterns.",
       "triggers": [],
-      "bytes": 148,
-      "hash": "b572786846693dac1ee25f27aae5bbaaed2933759bf9531ef8ea2811221856b9"
+      "bytes": 98,
+      "hash": "89a60e0e0829ce70392fb1b2c3f3293cd56299a8881123fbff4a3d1f815dc6c2"
     },
     {
       "name": "swift-build-resolver",
@@ -2602,19 +2602,19 @@
       "name": "swift-reviewer",
       "type": "agent",
       "path": ".opencode/agents/swift-reviewer.md",
-      "summary": "Expert Swift code reviewer specializing in protocol-oriented design, value semantics, ARC memory management, Swift Concurrency, and idiomatic",
+      "summary": "Expert Swift reviewer: protocol-oriented design, value semantics, ARC, Swift Concurrency, idioms.",
       "triggers": [],
-      "bytes": 141,
-      "hash": "ff70e4f64e7d68473ea956b6d2dc553074a187e2c8283fabfbf8a2b2680babc7"
+      "bytes": 97,
+      "hash": "3591e2b7b16cbd8b635ee2b35201f73fd13ad0720457561b5b4fd81a35d6cc03"
     },
     {
       "name": "tdd-guide",
       "type": "agent",
       "path": ".opencode/agents/tdd-guide.md",
-      "summary": "Test-Driven Development specialist enforcing write-tests-first methodology. Use PROACTIVELY when writing new features, fixing bugs, or refactoring code. Ensures 80%+ test coverage.",
+      "summary": "TDD specialist enforcing tests first. Use PROACTIVELY for features, bugs, and refactors. Targets 80%+ coverage.",
       "triggers": [],
-      "bytes": 180,
-      "hash": "798490770ca24a4ca9467e9d3a7ace43b8fbbfa0600bf5b69132d2d730a4f904"
+      "bytes": 111,
+      "hash": "31a0e2dc26936f89826bb253d7a4ac4d87b73f3c396093cacbe418c5532b125c"
     },
     {
       "name": "test-data-generator",
@@ -2638,19 +2638,19 @@
       "name": "typescript-reviewer",
       "type": "agent",
       "path": ".opencode/agents/typescript-reviewer.md",
-      "summary": "Expert TypeScript/JavaScript code reviewer specializing in type safety, async correctness, Node/web security, and idiomatic patterns.",
+      "summary": "Expert TypeScript/JavaScript reviewer: type safety, async correctness, Node/web security, idioms.",
       "triggers": [],
-      "bytes": 133,
-      "hash": "0c8211676c5a62b4ba7600c5597775551814b38045de20283d890d07d13d194c"
+      "bytes": 97,
+      "hash": "f1bf296f1ab025361f6c46062d165ce3f832d307662715f88f17b77171d50c70"
     },
     {
       "name": "vue-reviewer",
       "type": "agent",
       "path": ".opencode/agents/vue-reviewer.md",
-      "summary": "Expert Vue 3 / Nuxt 3 code reviewer specializing in Composition API, reactivity primitives, <script setup>, v-model, Suspense, Pinia, Nuxt server",
+      "summary": "Expert Vue 3 / Nuxt 3 reviewer: Composition API, reactivity, <script setup>, v-model, Suspense, Pinia.",
       "triggers": [],
-      "bytes": 145,
-      "hash": "1b9b6d8bae854606c9927302ea360e06d638218891975247b759e040d1e6ce6e"
+      "bytes": 102,
+      "hash": "d1012282f2175f2f40d98db7e28955c2858fae5cc62330ae0e0e6f4992029165"
     }
   ]
 }

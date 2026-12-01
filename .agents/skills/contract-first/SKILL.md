@@ -1,6 +1,6 @@
 ---
 name: contract-first
-description: "Use when parallel consumer and provider work must evolve an API or event schema without field drift, mock/production shape mismatch, or one side silently redefining the interface."
+description: "Use when consumers and providers evolve an API or event schema in parallel without field drift or mock drift."
 triggers: [contract first, openapi, api contract, schema first, consumer driven contract, idl, api definition]
 origin: github.com/affaan-m/ECC
 ---

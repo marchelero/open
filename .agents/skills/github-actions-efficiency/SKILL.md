@@ -1,6 +1,6 @@
 ---
 name: github-actions-efficiency
-description: 'Use when auditing GitHub Actions workflow efficiency — recommends fixes to reduce CI minutes and costs.'
+description: "Use when auditing GitHub Actions workflows to reduce CI minutes and cost."
 triggers: [ci, ci-cd, github actions, workflow yaml, runner minutes, caching, matrix, concurrency, pipeline, build time, gh run, actions]
 origin: skills.sh/github/awesome-copilot
 ---

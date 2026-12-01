@@ -1,5 +1,5 @@
 ---
-description: "API integrator for connecting external services (Stripe, Twilio, SendGrid, Resend, OpenAI, etc.). Use PROACTIVELY when your app needs to communicate"
+description: "Connects external services (Stripe, Twilio, SendGrid, Resend, OpenAI). Use when the app must call an API."
 mode: subagent
 steps: 40
 ---

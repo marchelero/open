@@ -1,5 +1,5 @@
 ---
-description: "Expert TypeScript/JavaScript code reviewer specializing in type safety, async correctness, Node/web security, and idiomatic patterns."
+description: "Expert TypeScript/JavaScript reviewer: type safety, async correctness, Node/web security, idioms."
 mode: subagent
 steps: 40
 ---

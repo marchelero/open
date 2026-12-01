@@ -1,5 +1,5 @@
 ---
-description: "Expert Python code reviewer specializing in PEP 8 compliance, Pythonic idioms, type hints, security, and performance. Use for all Python code changes."
+description: "Expert Python reviewer: PEP 8, idioms, type hints, security, performance. Use for all Python code changes."
 mode: subagent
 steps: 40
 ---

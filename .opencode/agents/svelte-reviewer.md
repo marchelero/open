@@ -1,5 +1,5 @@
 ---
-description: "Expert Svelte 5 / SvelteKit code reviewer specializing in runes ($state, $derived, $effect, $props), snippets, event handling, bind:value, SvelteKit"
+description: "Expert Svelte 5 / SvelteKit reviewer: runes, snippets, events, bind:value, and SvelteKit patterns."
 mode: subagent
 steps: 40
 ---

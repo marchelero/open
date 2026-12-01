@@ -1,5 +1,5 @@
 ---
-description: "Production machine-learning engineering reviewer for data contracts, feature pipelines, training reproducibility, offline/online evaluation, model"
+description: "Production ML reviewer: data contracts, feature pipelines, training reproducibility, eval, and model serving."
 mode: subagent
 steps: 40
 permissions:

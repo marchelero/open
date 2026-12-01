@@ -1,6 +1,6 @@
 ---
 name: backend-patterns
-description: "Use this skill when designing, reviewing, or implementing server-side code: REST/GraphQL APIs, repository/service layers, database access"
+description: "Use when designing or implementing server-side code: REST/GraphQL, repository/service layers, DB access."
 triggers: [Express, FastAPI, NestJS, repository, service layer, DI, transaction, controller, middleware]
 origin: starter-pack
 ---

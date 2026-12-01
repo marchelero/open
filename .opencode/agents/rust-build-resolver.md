@@ -1,5 +1,5 @@
 ---
-description: "Rust build, compilation, and dependency error resolution specialist. Fixes cargo build errors, borrow checker issues, and Cargo.toml problems with minimal changes."
+description: "Fixes Rust cargo, borrow checker, and Cargo.toml errors with minimal changes. Use when Rust builds fail."
 mode: subagent
 steps: 40
 ---

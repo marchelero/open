@@ -185,8 +185,12 @@ node .opencode/bin/instinct.js add \
   --action "<what to do>" \
   --confidence "<0.5-0.9>" \
   --category "<coding|testing|git|debug|refactor|security|arch|workflow>" \
+  --type "<preference|lesson|fact|decision>" \
+  --source auto-session \
   --scope project
 ```
+
+`add` now merges near-duplicates automatically (similarity >= 0.75) and enforces a hard cap of 30 project instincts (50 global), dropping the weakest by confidence × usage × recency. No manual dedupe needed beyond checking `status`.
 
 **User can opt out** at any point: if the user says "skip learn" or "no instincts" before this step, do not run the CLI.
 
@@ -218,6 +222,19 @@ node .opencode/bin/knowledge.js add \
 
 **User can opt out**: if the user says "skip knowledge" before this step, do not run the CLI.
 
+### Step 7c — Keep memory bounded (auto, MANDATORY)
+
+After adding instincts, prune stale entries and refresh the digest that `/session-start` reads next time:
+
+```bash
+node .opencode/bin/instinct.js prune --scope project
+node .opencode/bin/instinct.js digest
+```
+
+- `prune` removes low-confidence entries, entries unused for 90+ days with confidence < 0.6, and anything over the cap (30 project / 50 global).
+- `digest` rewrites `docs/memory/DIGEST.md` with the top ~400 tokens ranked by confidence × usage × recency.
+- Skip if no instincts were added or the user opted out of learning; the digest is still refreshed by `/session-start`.
+
 ### Step 8 — Report
 
 ```
@@ -225,6 +242,7 @@ Snapshot saved: docs/sessions/{DATE}-{SLUG}.md
 Pointer updated: docs/sessions/LATEST.md
 PROJECT.md:    {refreshed | up to date | skipped}
 Instincts:     {N added | none | skipped}
+Memory:        {digest refreshed (N instincts) | skipped}
 ```
 
 ```

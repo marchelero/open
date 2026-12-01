@@ -34,7 +34,7 @@
     "dir": ".opencode/agents",
     "glob": "*.md",
     "pattern": "Prompt Defense Baseline",
-    "why": "un agent nuevo sin puntero pierde la defensa; este pack cita AGENTS.md (§ separador, ver E6)"
+    "why": "un agent nuevo sin puntero pierde la defensa; este pack cita AGENTS.md (Â§ separador, ver E6)"
   },
   {
     "id": "E5",
@@ -50,7 +50,7 @@
     "glob": "*.md",
     "target": ".opencode/AGENTS.md",
     "pattern": "Prompt Defense Baseline: see AGENTS\\.md[^\\r\\nA-Za-z]*?([A-Za-z][^\\r\\n<]*?)\\s*-->",
-    "why": "clase de bug de los punteros rotos; el separador es U+00A7 (§) entre AGENTS.md y la seccion"
+    "why": "clase de bug de los punteros rotos; el separador es U+00A7 (Â§) entre AGENTS.md y la seccion"
   },
   {
     "id": "E7",
@@ -100,7 +100,7 @@
     "tool": "counts",
     "field": "skills",
     "equals": 108,
-    "why": "invariante propia de open: la poda del instalador NO toca skills (64 + 14 skills SaaS/stack de Fase 4 + llm-as-judge + 29 skills Tier 1 de ECC)"
+    "why": "invariante propia de open: la poda del instalador NO toca skills (66 + 14 skills SaaS/stack de Fase 4 + llm-as-judge + 29 skills Tier 1 de ECC)"
   },
   {
     "id": "E12",
@@ -114,11 +114,11 @@
   {
     "id": "E13",
     "kind": "metric",
-    "title": "counts: 64 commands presentes",
+    "title": "counts: 67 commands presentes",
     "tool": "counts",
     "field": "commands",
-    "equals": 64,
-    "why": "invariante propia de open (58 + 6 comandos SDD de Fase 3)"
+    "equals": 67,
+    "why": "invariante propia de open (58 + 6 comandos SDD de Fase 3 + graphify + worktree + visual-qa)"
   },
   {
     "id": "E14",
@@ -217,7 +217,7 @@
     "files": [".opencode/plugins/cost-ledger.js"],
     "pattern": "experimental\\.session\\.compacting|writeSessionSnapshot",
     "min": 2,
-    "why": "Lote 2 (C5/C6): la continuidad deja de ser solo prompt — un hook de compaction y un snapshot factual en session.idle"
+    "why": "Lote 2 (C5/C6): la continuidad deja de ser solo prompt â€” un hook de compaction y un snapshot factual en session.idle"
   },
   {
     "id": "E24",

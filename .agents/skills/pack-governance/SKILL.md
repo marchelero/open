@@ -1,6 +1,6 @@
 ---
 name: pack-governance
-description: "Use when the session is compacted or resumed, when coordinating a multi-agent flow (handoffs between PRD, plan, implementation and review), or when a"
+description: "Use when a session is compacted or resumed, or when coordinating multi-agent handoffs between PRD, plan, and review."
 triggers: [compact, compaction, recover, resume, session start, session end, handoff, continuity, gobernanza, continuidad, retomar, compactacion]
 ---
 

@@ -1,6 +1,6 @@
 ---
 name: frontend-a11y
-description: "Use when building or reviewing forms, modals, dropdowns, tooltips, or tabs, fixing a11y lint or code-review findings, or wiring up keyboard navigation and focus management."
+description: "Use when building or reviewing forms, modals, menus, or tabs, fixing a11y findings, or wiring keyboard and focus."
 triggers: [frontend a11y, aria, focus trap, skip link, landmark, accessible form, reduced motion, semantic html]
 origin: github.com/affaan-m/ECC
 ---

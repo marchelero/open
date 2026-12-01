@@ -1,5 +1,5 @@
 ---
-description: "When the user asks how to use a library, framework, or API or needs up-to-date code examples, use Context7 MCP to fetch current documentation and"
+description: "When the user asks how to use a library, framework, or API, fetch current docs via Context7 MCP and return examples."
 mode: subagent
 steps: 40
 ---

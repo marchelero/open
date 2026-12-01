@@ -1,5 +1,5 @@
 ---
-description: "Audits completed PRDs against the current codebase to determine whether the planned behavior was actually delivered, partially delivered, or never"
+description: "Audits completed PRDs against the codebase to determine whether planned behavior was delivered or not."
 mode: subagent
 steps: 40
 ---

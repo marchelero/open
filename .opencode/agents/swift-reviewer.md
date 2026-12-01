@@ -1,5 +1,5 @@
 ---
-description: "Expert Swift code reviewer specializing in protocol-oriented design, value semantics, ARC memory management, Swift Concurrency, and idiomatic"
+description: "Expert Swift reviewer: protocol-oriented design, value semantics, ARC, Swift Concurrency, idioms."
 mode: subagent
 steps: 40
 ---

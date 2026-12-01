@@ -1,6 +1,6 @@
 ---
 name: microservices-patterns
-description: Use this skill when designing microservices architectures. Covers circuit breaker, service mesh, gRPC, saga patterns, CQRS, event sourcing, and distributed system patterns.
+description: "Use when designing microservices: circuit breaker, gRPC, saga, CQRS, event sourcing, distributed patterns."
 triggers: [microservices, circuit breaker, service mesh, gRPC, saga, CQRS, event sourcing, distributed systems]
 origin: starter-pack
 ---

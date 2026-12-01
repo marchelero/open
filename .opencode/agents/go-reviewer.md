@@ -1,5 +1,5 @@
 ---
-description: Expert Go code reviewer specializing in idiomatic Go, concurrency patterns, error handling, and performance. Use for all Go code changes. MUST BE USED for Go projects.
+description: "Expert Go reviewer: idioms, concurrency, errors, performance. MUST BE USED for Go projects."
 mode: subagent
 steps: 40
 ---

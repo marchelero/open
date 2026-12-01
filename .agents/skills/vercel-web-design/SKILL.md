@@ -1,6 +1,6 @@
 ---
 name: vercel-web-design
-description: Use this skill when reviewing UI code for Web Interface Guidelines compliance. Covers accessibility, UX audit, design review, and best practices from Vercel's 100+ rules.
+description: "Use when reviewing UI for Web Interface Guidelines: a11y, UX audit, and Vercel design rules."
 origin: vercel
 ---
 

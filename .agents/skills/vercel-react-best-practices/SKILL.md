@@ -1,6 +1,6 @@
 ---
 name: vercel-react-best-practices
-description: "Use when writing, reviewing, or refactoring React/Next.js code for performance — rerender prevention, bundle optimization, data fetching, and hydration, following Vercel Engineering guidelines."
+description: "Use when writing or reviewing React/Next.js for performance: rerenders, bundles, data fetching, hydration."
 license: MIT
 metadata:
   author: vercel

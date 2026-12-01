@@ -1,6 +1,6 @@
 ---
 name: agent-evals
-description: "Use when testing or regression-guarding agent/skill/command behavior in this pack — prompt-level evals with golden transcripts, assertion types"
+description: "Use when testing or regression-guarding agent, skill, or command behavior: prompt-level evals with golden transcripts."
 triggers: [eval, evals, agent test, prompt test, regression prompt, golden transcript, routing test, skill test, behavior test, benchmark agent, prompt quality]
 origin: starter-pack
 ---

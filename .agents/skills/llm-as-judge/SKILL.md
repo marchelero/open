@@ -1,6 +1,6 @@
 ---
 name: llm-as-judge
-description: "Use when you must score the QUALITY (not just pass/fail) of an agent output, artifact, diff, or report against explicit criteria — rubric-based grading with a stable verdict schema, on-demand via /eval, using the session model (no API key)."
+description: "Use when scoring the quality of an output, diff, or report against a rubric with a stable verdict (/eval, session model)."
 triggers: [llm as judge, judge output, rubric, rubric grading, grade output, quality score, evaluate quality, score artifact, content quality, judge verdict, calibration, hallucination risk, anti leniency]
 origin: starter-pack
 ---

@@ -198,27 +198,23 @@ grep -r "Dashboard" docs/decisions/
 
 ## Integration with Pack
 
-### Session End Snapshot
+The pack ships a working, bounded implementation; use it instead of inventing a
+new store:
 
 ```bash
-# Auto-save decisions from session
-node .opencode/bin/state.js update <session> 0 '{"decisions":["ADR-005"]}'
+node .opencode/bin/instinct.js add --trigger "..." --action "..." \
+  --confidence 0.7 --category coding --type lesson --source auto-session
+node .opencode/bin/instinct.js use <id>       # mark as applied (hits++)
+node .opencode/bin/instinct.js search "query" # find before adding
+node .opencode/bin/instinct.js digest         # top ~400 tokens -> docs/memory/DIGEST.md
+node .opencode/bin/instinct.js prune          # cap 30/50 + 90-day decay
 ```
 
-### Project Context
-
-```markdown
-# docs/PROJECT.md (auto-generated)
-
-## Key Decisions
-- ADR-001: React for frontend
-- ADR-002: Redux for state
-- ADR-003: PostgreSQL for DB
-
-## Known Issues
-- BUG-001: Race condition in auth (fixed)
-- BUG-002: Memory leak in dashboard (monitoring)
-```
+- `/session-start` refreshes and reads `docs/memory/DIGEST.md`.
+- `/session-end` adds 1-3 instincts, prunes and refreshes the digest.
+- `docs/memory/README.md` documents the layers and limits.
+- Global promotion: `instinct.js promote <id>` moves a project instinct to
+  `~/.config/opencode/instincts/`.
 
 ## Best Practices
 

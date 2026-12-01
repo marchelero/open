@@ -1,0 +1,56 @@
+#!/bin/sh
+# Pack pre-commit gate. Deterministic, local, no network. ~3-5s.
+#
+# Enable once per clone:  git config core.hooksPath .githooks
+# Skip a commit:          SKIP_PACK_HOOKS=1 git commit ...
+#
+# Runs only the checks whose scripts exist, so it also works in a project that
+# installed the pack without the optional batteries.
+
+set -u
+
+[ "${SKIP_PACK_HOOKS:-0}" = "1" ] && exit 0
+
+root=$(git rev-parse --show-toplevel 2>/dev/null) || exit 0
+cd "$root" || exit 0
+
+fail=0
+
+check() {
+  desc=$1
+  script=$2
+  shift 2
+  [ -f "$script" ] || return 0
+  if ! out=$(node "$script" "$@" 2>&1); then
+    echo "[pre-commit] FAIL: $desc"
+    echo "$out" | tail -40
+    fail=1
+  fi
+}
+
+# 1. Never commit credentials.
+check "secrets (staged)" .opencode/bin/scan-secrets.js --staged
+
+# 2. Counts stay consistent with the disk (only existing targets).
+targets=""
+for f in README.md .opencode/README.md .opencode/manual/README.md .opencode/CHANGELOG.md .opencode/AGENTS_INDEX.md; do
+  [ -f "$f" ] && targets="$targets $f"
+done
+if [ -n "$targets" ]; then
+  check "counts" .opencode/bin/counts.js --check $targets
+fi
+
+# 3. Structure: V2 frontmatter, lockfile, catalog digest, docs.
+check "frontmatter" .opencode/bin/validate-frontmatter.js
+check "lockfile" .opencode/bin/verify-lockfile.js
+check "catalog digest" .opencode/bin/measure-tokens.js --digest --check
+check "docs lint" .opencode/bin/lint-docs.js --dir .
+
+if [ "$fail" -ne 0 ]; then
+  echo ""
+  echo "[pre-commit] blocked. Fix the failures above, or bypass with:"
+  echo "              SKIP_PACK_HOOKS=1 git commit ..."
+  exit 1
+fi
+
+exit 0

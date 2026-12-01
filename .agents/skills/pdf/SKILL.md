@@ -1,6 +1,6 @@
 ---
 name: pdf
-description: "Use when working with PDF files — reading or extracting text/tables, combining/merging, splitting, rotating, watermarks, creating new PDFs, filling"
+description: "Use when working with PDFs: extract text/tables, merge, split, rotate, watermark, create, or fill forms."
 triggers: [pdf, merge pdf, split pdf, watermark, pdf form, ocr pdf, encrypt pdf, extract pdf]
 origin: skills.sh/anthropics/skills
 license: Proprietary. LICENSE.txt has complete terms

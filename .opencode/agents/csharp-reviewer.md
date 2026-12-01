@@ -1,5 +1,5 @@
 ---
-description: "Expert C# code reviewer specializing in .NET conventions, async patterns, security, nullable reference types, and performance. Use for all C# code changes."
+description: "Expert C# reviewer: .NET conventions, async, security, nullable types, performance. Use for all C# changes."
 mode: subagent
 steps: 40
 ---

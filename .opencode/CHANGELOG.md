@@ -4,8 +4,49 @@ All notable changes to this starter pack are documented here. The format follows
 
 ## [Unreleased]
 
+### Added (2026-12-01) — Memoria automática entre sesiones
+
+- **Plugin `memory.js`** (`.opencode/plugins/memory.js`, auto-cargado): en `session.idle` refresca
+  `docs/memory/DIGEST.md` con `instinct.js digest`; en el primer mensaje de una sesión primaria
+  (`build`/`plan`) inyecta el digest una sola vez, envuelto en `<memory-digest>`.
+  - Costo: ~400 tokens **una vez por sesión**, no en cada request. Se salta en subagentes y en los
+    68 agentes del pack para que un fan-out no pague el digest N veces.
+  - Opt-out: `OPENCODE_MEMORY_AUTO=0`. `OPENCODE_MEMORY_FILE` permite testear con otro archivo.
+  - No decide qué aprender: los instintos se siguen escribiendo con revisión en `/session-end`.
+- `/session-start` degradado a fallback: el digest ya llega solo; el step 3 solo fuerza refresh.
+- `docs/memory/README.md`: sección **Automation** con el contrato del plugin y el opt-out.
+
+### Added (2026-12-01) — Memoria acotada, Graphify opt-in e infra de release
+
+- **Memoria acotada** (`instinct.js`): nuevos `use`, `search`, `prune`, `digest`; `hits` + decaimiento por
+  recencia; cap duro de 30 por proyecto / 50 global con poda del más débil; dedupe por similitud (≥0.75);
+  rechazo de strings que parecen credenciales. `digest` escribe `docs/memory/DIGEST.md` (~400 tokens) y
+  `/session-start` lo lee; `/session-end` agrega 1-3 instintos, poda y refresca. Documentado en
+  `docs/memory/README.md`.
+- **Graphify opt-in** (`bin/graphify-init.js`, `/graphify`): instala el CLI con `uv` si existe, construye
+  `graphify-out/graph.json`, escribe `docs/CODEMAP.md` y agrega el índice a `.gitignore`. El instalador lo
+  intenta por defecto (`--no-graph` para omitir) y nunca falla si falta `uv`. La skill `codebase-graph`
+  prefiere `graphify query|path|explain` cuando el grafo existe.
+- **Pre-commit gate** (`.githooks/pre-commit`): secretos staged, counts, frontmatter, lockfile, catalog
+  digest y lint-docs en ~5s. El instalador configura `core.hooksPath` sin pisar uno propio (`--no-hooks`).
+- **Runtime check** (`check-runtime.js` + `.opencode/pack.json`): rango `>=2.3.0 <3.0.0`, integrado en
+  `/pack-doctor`.
+- **Secret scan determinístico** (`scan-secrets.js`): AWS/GitHub/OpenAI/Anthropic/Stripe/Slack/Google,
+  private keys, JWT y asignaciones; allowlist en `.opencode/secrets-allowlist.json`; gate en CI.
+- **CI**: job `deps` (`npm ci` + `npm audit --omit=dev --audit-level=high`) y paso `scan-secrets` en las dos
+  plataformas.
+- **Release flow**: `.github/workflows/release.yml` publica GitHub Release en tags `v*`.
+- **`/worktree`**: crea/lista/elimina worktrees `wt/<slug>` con las tools nativas V2 o `git worktree`.
+- **`/visual-qa`**: screenshots desktop/mobile, errores de consola y spot-check de a11y sobre una página real
+  (requiere las browser tools; cae a `/ui-review` si no están).
+- **Repo**: `.gitattributes` (LF en hooks/scripts, binarios marcados) y `LICENSE` MIT.
+- **Instalador**: copia `.githooks/`, crea `docs/memory/` + README, y reporta hooks/grafo/memoria al final.
+
 ### Changed (2026-12-01) — Optimización de contexto y guardrails
 
+- **Descripciones del catálogo reescritas (52)**: 31 recortadas a ≤160 B conservando triggers, y 21 que estaban
+  **truncadas a mitad de frase** completadas. Catálogo **5.128 → 4.338 tok**; total del pack **8.294 → 7.497 tok**
+  (−10%). Verificado: los 176 entries siguen con description válida y los evals de routing pasan.
 - **`steps: 40` en 67 agentes** (todos menos `loop-operator`, que existe para correr loops largos): tope de
   pasos por input para cortar loops patológicos. No consume contexto; verificado con `opencode debug agents`.
 - **AGENTS.md**: el bloque "External Tools (archify/anydoc)" se movió a `pack-reference` (on-demand). Boot
@@ -190,9 +231,9 @@ Pack 1.1 polish: bug fixes, drift cleanup, scaffolding. **+1 primary, -11 trivia
 > Regenerate: `node .opencode/bin/counts.js --update <files...>`
 
 - **68** agents (.opencode/agents)
-- **64** commands (.opencode/commands)
+- **67** commands (.opencode/commands)
 - **108** skills (.agents/skills)
-- **22** native CLIs (.opencode/bin)
+- **25** native CLIs (.opencode/bin)
 - **1** npm plugins + **5** local plugin(s)
 - **1** active MCPs + **13** optional MCP(s)
 <!-- COUNTS-END -->` markers) in any markdown file. `--check` mode exits non-zero if any tracked file is stale. Both `build-agents-index.js` and `build-skills-index.js` now use `counts.compute()` for their footers — no more hardcoded numbers that drift.

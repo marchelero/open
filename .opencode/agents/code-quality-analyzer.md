@@ -1,5 +1,5 @@
 ---
-description: "Analyze or improve code quality across five modes — comment accuracy and rot, behavioral test coverage in PRs, silent failures and swallowed errors"
+description: "Analyzes code quality: comment accuracy, test coverage in PRs, silent failures, and swallowed errors."
 mode: subagent
 steps: 40
 permissions:

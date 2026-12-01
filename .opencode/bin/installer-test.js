@@ -3,7 +3,7 @@
  * installer-test.js - verifies init-opencode.js breaks nothing
  *
  * WHY THIS EXISTS
- *   init-opencode.js installs the 108-skill / 68-agent / 64-command pack into
+ *   init-opencode.js installs the 108-skill / 68-agent / 67-command pack into
  *   another project. The risks are the historical ones (nesting, over-filter,
  *   destructive merge), so this suite runs the Node installer from Node with
  *   zero dependencies and adapted assertions.
@@ -50,7 +50,7 @@ const QUIET = process.argv.includes('--quiet');
 
 // Real catalog of `open` (pinned expectations).
 const EXPECT_AGENTS_ALL = 68;
-const EXPECT_COMMANDS = 64;
+const EXPECT_COMMANDS = 67;
 const EXPECT_SKILLS = 108;
 
 const results = [];

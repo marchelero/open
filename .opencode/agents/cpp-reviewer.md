@@ -1,5 +1,5 @@
 ---
-description: Expert C++ code reviewer specializing in memory safety, modern C++ idioms, concurrency, and performance. Use for all C++ code changes. MUST BE USED for C++ projects.
+description: "Expert C++ reviewer: memory safety, modern idioms, concurrency, performance. MUST BE USED for C++ projects."
 mode: subagent
 steps: 40
 ---

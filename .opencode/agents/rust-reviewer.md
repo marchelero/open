@@ -1,5 +1,5 @@
 ---
-description: Expert Rust code reviewer specializing in ownership, lifetimes, error handling, unsafe usage, and idiomatic patterns. Use for all Rust code changes. MUST BE USED for Rust projects.
+description: "Expert Rust reviewer: ownership, lifetimes, errors, unsafe, idioms. MUST BE USED for Rust projects."
 mode: subagent
 steps: 40
 ---

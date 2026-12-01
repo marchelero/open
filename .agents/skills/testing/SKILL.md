@@ -1,6 +1,6 @@
 ---
 name: testing
-description: "Use this skill when writing new features, fixing bugs, refactoring code, writing or reviewing tests, designing test architecture, or improving test"
+description: "Use when writing features, fixing bugs, refactoring, or designing tests and test architecture."
 triggers: [test, TDD, RED, GREEN, REFACTOR, coverage, jest, pytest, vitest, mock, testing, unit test, integration test, e2e, stub, spy, fake, fixture, factory, builder, testcontainers, playwright, junit, go test, RSpec, parameterized, AAA, arrange act assert, FIRST, test pyramid, mutation testing, flaky test, snapshot test, test double, harness]
 origin: starter-pack
 ---

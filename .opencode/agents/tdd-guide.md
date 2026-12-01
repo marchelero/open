@@ -1,5 +1,5 @@
 ---
-description: Test-Driven Development specialist enforcing write-tests-first methodology. Use PROACTIVELY when writing new features, fixing bugs, or refactoring code. Ensures 80%+ test coverage.
+description: "TDD specialist enforcing tests first. Use PROACTIVELY for features, bugs, and refactors. Targets 80%+ coverage."
 mode: subagent
 steps: 40
 ---

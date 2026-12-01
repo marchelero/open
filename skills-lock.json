@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "generated": "2026-12-01T04:35:38.850Z",
+  "generated": "2026-12-01T05:25:52.163Z",
   "skills": {
     "accessibility": {
       "path": ".agents/skills/accessibility/SKILL.md",
@@ -8,7 +8,7 @@
     },
     "agent-evals": {
       "path": ".agents/skills/agent-evals/SKILL.md",
-      "sha256": "90406c366dcadfc6fb0283bc9593561af7b93007037aaa24ffbfea5c3f5d35a6"
+      "sha256": "29b95cd288cf200f3425177630ed4299fcca79b47d55e8201e48d5e3235f00dd"
     },
     "ai-llm-patterns": {
       "path": ".agents/skills/ai-llm-patterns/SKILL.md",
@@ -28,19 +28,19 @@
     },
     "archify": {
       "path": ".agents/skills/archify/SKILL.md",
-      "sha256": "ad15d5acb596dbce2da3d2f2035191ed9009a1d1ef0bb336a09c1f0d205bca37"
+      "sha256": "db382e04e5ff99a096cb705348b68a7a7e5da090a8a7af35ef6ae1d9a58a1404"
     },
     "architecture-decision-records": {
       "path": ".agents/skills/architecture-decision-records/SKILL.md",
-      "sha256": "3ff7abdffddc1715597f66c6d68a06eb6676f315df767c36717430345a0638df"
+      "sha256": "6860f6661ff350b6dcadeb4418a442beea76999ac6202af7e1062e7552b256a4"
     },
     "backend-patterns": {
       "path": ".agents/skills/backend-patterns/SKILL.md",
-      "sha256": "0a5297f9231c074934d0188ca367ff05274b710885c913aaefdb21d5b5be3bad"
+      "sha256": "886b9a564f55e9f388605965c4f03609ed928ab7371e1d025dbd1b66a6c87e1e"
     },
     "caching-patterns": {
       "path": ".agents/skills/caching-patterns/SKILL.md",
-      "sha256": "162b5ee9c5038f3531c7a654c88db67bf1175fc57fe00023870ec8d1eceb283d"
+      "sha256": "aed34f5ad73fe9428694787e7ff383942f1d246f46ce0fab082382854c9da6ae"
     },
     "caveman": {
       "path": ".agents/skills/caveman/SKILL.md",
@@ -63,7 +63,7 @@
     },
     "codebase-graph": {
       "path": ".agents/skills/codebase-graph/SKILL.md",
-      "sha256": "918b64a0cb687a7b27937eb49def4ca5af66f00e4ec46ba1f830220c8da3cb41"
+      "sha256": "21a8c6e3368b6c0053b334b9fe5e5f68686df0eaf2f891bd6fb5c8f96e821c7f"
     },
     "coding-standards": {
       "path": ".agents/skills/coding-standards/SKILL.md",
@@ -71,7 +71,7 @@
     },
     "compliance-checker": {
       "path": ".agents/skills/compliance-checker/SKILL.md",
-      "sha256": "3015fb1007343adfd2c705c2b1bca6ffc007180e18bdd9125e2fa56ec98e914a"
+      "sha256": "e5ca00ef1e0f11755713db310d2228241f952f20a222df6b12e7facbb869fdfe"
     },
     "contextual-commits": {
       "path": ".agents/skills/contextual-commits/SKILL.md",
@@ -79,7 +79,7 @@
     },
     "contract-first": {
       "path": ".agents/skills/contract-first/SKILL.md",
-      "sha256": "853afd165df0e4cfad436d63d3b14ef5ffc9cf89fdfc9a4bb373b2e90aee4e11"
+      "sha256": "21625036c785740ec843e55eba7e1c507fe148f8b432b008638ec739b8cab52b"
     },
     "convert-documents-to-markdown": {
       "path": ".agents/skills/convert-documents-to-markdown/SKILL.md",
@@ -90,7 +90,7 @@
     },
     "cpp-coding-standards": {
       "path": ".agents/skills/cpp-coding-standards/SKILL.md",
-      "sha256": "4424b2245cb43410670d1582f0b826036038be323bd57c40a7048e87eb7078ba"
+      "sha256": "4601390d964af704cb01e85a4aee5d85d427dd728a0dd44407dfd17933458d78"
     },
     "database-migrations": {
       "path": ".agents/skills/database-migrations/SKILL.md",
@@ -110,7 +110,7 @@
     },
     "dependency-audit": {
       "path": ".agents/skills/dependency-audit/SKILL.md",
-      "sha256": "611e51928095c059d03a7dfe454ef9ea1740a8828ad3db19784a128c41b174a4"
+      "sha256": "d151c95b7b9cd93f1db653033146a11cc30a0b21616fb2a1f9526418bcd92bb7"
     },
     "deployment-patterns": {
       "path": ".agents/skills/deployment-patterns/SKILL.md",
@@ -141,7 +141,7 @@
     },
     "docx": {
       "path": ".agents/skills/docx/SKILL.md",
-      "sha256": "7b423e1120190598da5f3b036ecdac91019df8d4d8e55063ed07d00c1353b6d4",
+      "sha256": "51c5a2291cc3eb32de4a6f5b6a4a8a3bbaea50864bf36a8ee06e2a9b80fd150c",
       "source": "anthropics/skills",
       "sourceType": "github",
       "skillPath": "skills/docx/SKILL.md"
@@ -188,7 +188,7 @@
     },
     "frontend-a11y": {
       "path": ".agents/skills/frontend-a11y/SKILL.md",
-      "sha256": "476b3943577efe67096f0e08e01a944049a92e72875974a2f22fb3d863316f28"
+      "sha256": "e9f3ffcf9520c7f57968a45c40429432ff78e136ecae0e952c6e338e3e91c6ae"
     },
     "frontend-patterns": {
       "path": ".agents/skills/frontend-patterns/SKILL.md",
@@ -204,7 +204,7 @@
     },
     "github-actions-efficiency": {
       "path": ".agents/skills/github-actions-efficiency/SKILL.md",
-      "sha256": "db7df6880bc004152e27cfd282e4380abc69d280cb74a4dab301c9a61453cf1f",
+      "sha256": "ce097245c91d06ef8e424adca8739082bad822ff8fc445352c6f0101b492774f",
       "source": "github/awesome-copilot",
       "sourceType": "github",
       "skillPath": "skills/github-actions-efficiency/SKILL.md"
@@ -227,7 +227,7 @@
     },
     "intent-driven-development": {
       "path": ".agents/skills/intent-driven-development/SKILL.md",
-      "sha256": "a30fa8ad573344c74f3f1fff880087052e6eb4f9738e521220cd84049f02e13e"
+      "sha256": "cf3a449b18e337d508482cf5af98fa9d7d3e3419d53ca10a54e6b15786a8bb16"
     },
     "java-coding-standards": {
       "path": ".agents/skills/java-coding-standards/SKILL.md",
@@ -246,7 +246,7 @@
     },
     "llm-as-judge": {
       "path": ".agents/skills/llm-as-judge/SKILL.md",
-      "sha256": "05fa4276126608d1fe62d9556ea61ea5c5cb56877bdde3a3445426644a47d09f"
+      "sha256": "ccb9edf8e6717065cbf256b31a175ec948f9df7b95f7b68409d2278e3282b3cf"
     },
     "make-interfaces-feel-better": {
       "path": ".agents/skills/make-interfaces-feel-better/SKILL.md",
@@ -262,7 +262,7 @@
     },
     "microservices-patterns": {
       "path": ".agents/skills/microservices-patterns/SKILL.md",
-      "sha256": "cfdddc2c51c9ec45c058f477ae65fb825b906bb35b775f428320eeb4383c1ee7"
+      "sha256": "1cf9b01987e47e981fc5057ecc4611f1716eb03976374b6049fd22cff9d93156"
     },
     "mobile-patterns": {
       "path": ".agents/skills/mobile-patterns/SKILL.md",
@@ -298,7 +298,7 @@
     },
     "pack-governance": {
       "path": ".agents/skills/pack-governance/SKILL.md",
-      "sha256": "4da40ead678b0f94a37d0590154844869093e4f060c354cbbf9931fc032fb39a"
+      "sha256": "2022ff49eebf13d8a7c342af5ee0cb424e2bf5055e333c816447a745562da212"
     },
     "pack-reference": {
       "path": ".agents/skills/pack-reference/SKILL.md",
@@ -306,7 +306,7 @@
     },
     "pdf": {
       "path": ".agents/skills/pdf/SKILL.md",
-      "sha256": "ab264ad1bf39f6667f05572d85afa502eb8e37d2fe9ac08c99b99ff0aacf04a9",
+      "sha256": "909cba83d7529ac70e5df653ada2fdd122a922dc41b0c7fe40fbbcdb38c76fe8",
       "source": "anthropics/skills",
       "sourceType": "github",
       "skillPath": "skills/pdf/SKILL.md"
@@ -317,7 +317,7 @@
     },
     "persistent-memory": {
       "path": ".agents/skills/persistent-memory/SKILL.md",
-      "sha256": "b8b86fdd361be6ee3fba889a18f6ca029cb903ab95f64223f107ba15f3116d8b"
+      "sha256": "a83e4d7a23d331029fc6edd78f1d792b96c7342e5356a0a226ef1fda228a20de"
     },
     "pipeline-patterns": {
       "path": ".agents/skills/pipeline-patterns/SKILL.md",
@@ -325,7 +325,7 @@
     },
     "postgresql-optimization": {
       "path": ".agents/skills/postgresql-optimization/SKILL.md",
-      "sha256": "63d400ad352ecb9700a551fe9eaa2016f34691defad561761b7cc27108853d07",
+      "sha256": "e24eb6f4115296fdf44983e7e91b68e248372226042f2320baff5fc3ce172230",
       "source": "github/awesome-copilot",
       "sourceType": "github",
       "skillPath": "skills/postgresql-optimization/SKILL.md"
@@ -367,7 +367,7 @@
     },
     "router": {
       "path": ".agents/skills/router/SKILL.md",
-      "sha256": "1c1ff435935a56b1ecb91325bab0f8a6fd2bbbfa75d55bd82f1517cb874d397b"
+      "sha256": "84836de2c4ea5096e7604219d6eed43a6f7f2f323ee2755913316a2a0bc3f1fa"
     },
     "rust-patterns": {
       "path": ".agents/skills/rust-patterns/SKILL.md",
@@ -383,7 +383,7 @@
     },
     "self-improving": {
       "path": ".agents/skills/self-improving/SKILL.md",
-      "sha256": "5f06d4385fc43ed1028afba9c1bf041ab3c694b638e6885813f402e9039324f3",
+      "sha256": "692207de334591508f69d1d5aa60199623745dab2c5aadc9726a75bb7a0854eb",
       "source": "clawhub.ai",
       "sourceType": "well-known",
       "sourceUrl": "https://clawhub.ai/ivangdavila/skills/self-improving",
@@ -415,7 +415,7 @@
     },
     "testing": {
       "path": ".agents/skills/testing/SKILL.md",
-      "sha256": "86a51085c71c11a2cd356466c8e8d6743b1ea38e68dbaf7ad7659d5be6f4d318"
+      "sha256": "502454cf54e9962c74e8eed4f6b8344e4b33c9058e427bdb3bc012535fbffe0f"
     },
     "turso-libsql": {
       "path": ".agents/skills/turso-libsql/SKILL.md",
@@ -427,11 +427,11 @@
     },
     "ui-design-systems": {
       "path": ".agents/skills/ui-design-systems/SKILL.md",
-      "sha256": "b1b9e55ffe035effb564911dc36f930a4d085ed87efa08872049a411e5e05b2f"
+      "sha256": "5ae075b27c5dcdbb18cbef1ba09fae0726689d1eb97d43f70e3f6fd231512991"
     },
     "ui-ux-pro-max": {
       "path": ".agents/skills/ui-ux-pro-max/SKILL.md",
-      "sha256": "cfa72e317b4bfcd5c5800e8386d8be85089f78c0cc89dfe2d01ede9683e3d2d0"
+      "sha256": "4ec800d5f92752ca0cbae71aaa75a9abaa5092a7dee2f15c2cedb5768ce63bab"
     },
     "user-manual-generator": {
       "path": ".agents/skills/user-manual-generator/SKILL.md",
@@ -447,14 +447,14 @@
     },
     "vercel-react-best-practices": {
       "path": ".agents/skills/vercel-react-best-practices/SKILL.md",
-      "sha256": "651e15727cc7aa43d60f4bec91c3621c23192f53dea0ed58aa7dae1969896346",
+      "sha256": "0f29a70c105c783b3bc9cbb113e2a421efcfc602eb2634e2c3c3e19d62981db6",
       "source": "vercel-labs/agent-skills",
       "sourceType": "github",
       "skillPath": "skills/react-best-practices/SKILL.md"
     },
     "vercel-web-design": {
       "path": ".agents/skills/vercel-web-design/SKILL.md",
-      "sha256": "6e1a1b89f631eb42792d52b504bab9fb1ea4ff10f594a7ec462a4473d0fee3dc"
+      "sha256": "99d52db9bc75efb8bd6435a99f0b1638e04782373193f8a835da29e1657c9ff3"
     },
     "verification-loop": {
       "path": ".agents/skills/verification-loop/SKILL.md",
@@ -479,15 +479,15 @@
     },
     "angular-build-resolver": {
       "path": ".opencode/agents/angular-build-resolver.md",
-      "sha256": "c8dd4e8d54bfc2c3b24ff60d58e9ff072e20ae6f306cb5b94fa88df433c1b623"
+      "sha256": "8f8dfb3ab135ecfcca9247da9e090bf721af85bde5145b5dc5032a51e491a368"
     },
     "angular-reviewer": {
       "path": ".opencode/agents/angular-reviewer.md",
-      "sha256": "cf34db10e50fc2e9c5a018c1611aea19dc27fa91f90c969e0b92ef5491d19a40"
+      "sha256": "522c07f21c28c8ba750ee2ed7ba77d4796cff19ee204f2b47eb576429c665b0b"
     },
     "api-integrator": {
       "path": ".opencode/agents/api-integrator.md",
-      "sha256": "012c103341914e9e36202782cf9d3e2dc2518e34a872190b45ed4deb1f01cfae"
+      "sha256": "d350f789abaaf1e8534d82083804ffda91c9b9048d86ace516e4df21705ec862"
     },
     "api-mocker": {
       "path": ".opencode/agents/api-mocker.md",
@@ -519,23 +519,23 @@
     },
     "code-quality-analyzer": {
       "path": ".opencode/agents/code-quality-analyzer.md",
-      "sha256": "c0c915e07983e433cc981d5e9d1c1b2caede0856797e6ad9b054d4a58546c220"
+      "sha256": "e387fab80e7848413bfed13a7201e64cf816d546718350d52b31e0eb208b9299"
     },
     "code-reviewer": {
       "path": ".opencode/agents/code-reviewer.md",
-      "sha256": "f1e748fab237b6492765567884bfa6aa4ab010844c9c85a2de6bab75fb128ec7"
+      "sha256": "c202f3cd190212e2af326ae737084b73229c0f134f23b456eed05f81e7e9372f"
     },
     "cpp-build-resolver": {
       "path": ".opencode/agents/cpp-build-resolver.md",
-      "sha256": "06023cad12347df0cbd2e2dd5926dadbe9d9137165c8c79b8a0660c2e2b8e472"
+      "sha256": "2037caee1eed27614745b089ba4a859c7c52cc716ed31a3302cdf9bd6319683c"
     },
     "cpp-reviewer": {
       "path": ".opencode/agents/cpp-reviewer.md",
-      "sha256": "03a4f637f6b54fdfe1d6183290f714a177717f63dd333837497ad72c3b6f461f"
+      "sha256": "319eaa28161a24c47d92aaecd4265237fafe9800dbdb62ef101494f89435b774"
     },
     "csharp-reviewer": {
       "path": ".opencode/agents/csharp-reviewer.md",
-      "sha256": "89d55b06d17917bbf10e6efe937c85001d4e26bb57c44ae731d73401579805fd"
+      "sha256": "f9bc84e3ff12ae326208e2354648faa07a1fe8516deed9e313a2dd743259bc16"
     },
     "dart-build-resolver": {
       "path": ".opencode/agents/dart-build-resolver.md",
@@ -543,7 +543,7 @@
     },
     "database-reviewer": {
       "path": ".opencode/agents/database-reviewer.md",
-      "sha256": "b31f27f90f9ab3d7ae9df8f0d3848e06b5719b84b8b8b914f67bb5fdfff65d53"
+      "sha256": "61a8326cef9cce0d0d4a761487c672f81dff02c4cad189d0aee89ddba996740d"
     },
     "django-build-resolver": {
       "path": ".opencode/agents/django-build-resolver.md",
@@ -551,7 +551,7 @@
     },
     "django-reviewer": {
       "path": ".opencode/agents/django-reviewer.md",
-      "sha256": "db21410d60578f4e3d2f53d97f0a1b71de8612ccd3e1f1acb392633982f949f1"
+      "sha256": "823a72a9d61d11376fcd15612cf0b17b98d57beb84ad10a9ca476a933e8ec204"
     },
     "doc-updater": {
       "path": ".opencode/agents/doc-updater.md",
@@ -563,7 +563,7 @@
     },
     "docs-lookup": {
       "path": ".opencode/agents/docs-lookup.md",
-      "sha256": "2c6e64fe11648a17febe5aa619b2ee9acaab48ff99b0cf1941ec7dae5179b014"
+      "sha256": "115347db54a96467bfce99cd2b1f9c634bca27b4d062b87a1bd4c9795bca5137"
     },
     "e2e-runner": {
       "path": ".opencode/agents/e2e-runner.md",
@@ -575,7 +575,7 @@
     },
     "fastapi-reviewer": {
       "path": ".opencode/agents/fastapi-reviewer.md",
-      "sha256": "8866dbae5f94c613816892bc78b1e3f0795e82efd5988ebf43fb02308dfd2c52"
+      "sha256": "642e8f32662d6470ebebba75835cc94059e58c72d14c62cea3a20fd39e819d66"
     },
     "flutter-reviewer": {
       "path": ".opencode/agents/flutter-reviewer.md",
@@ -587,11 +587,11 @@
     },
     "go-build-resolver": {
       "path": ".opencode/agents/go-build-resolver.md",
-      "sha256": "261863119ee402ddd3767f75668b3372558d2c6d30ffdcedd08f77990df0bc91"
+      "sha256": "5b03b0c22377ab746c6a19d2cda7aee463dc7dbdf255b7a2dfca916ecbb4f5dd"
     },
     "go-reviewer": {
       "path": ".opencode/agents/go-reviewer.md",
-      "sha256": "8e4dc45db7988169a5c3aa478e8a22cd85a448400050e82fccfe8b99e5e25f5f"
+      "sha256": "ca4ce3a9a019e203957b32cc8076a0f594fb760c7c65673dc519017b04f376e7"
     },
     "graphql-reviewer": {
       "path": ".opencode/agents/graphql-reviewer.md",
@@ -623,7 +623,7 @@
     },
     "kotlin-build-resolver": {
       "path": ".opencode/agents/kotlin-build-resolver.md",
-      "sha256": "c3bb42aa730010853c9e57a0a3338820a79ac6506a67facafed1bf0319fd7e0c"
+      "sha256": "72981f134b3368594feaf5d9e39309226d18744fa9347393b6863effed4e227c"
     },
     "kotlin-reviewer": {
       "path": ".opencode/agents/kotlin-reviewer.md",
@@ -647,7 +647,7 @@
     },
     "mle-reviewer": {
       "path": ".opencode/agents/mle-reviewer.md",
-      "sha256": "13685247ab5a8374ed91070bde158724682cdabcdb57e07206a1bc1cf798131a"
+      "sha256": "f86edd297e98b04477b81125183c0794429dcc31685e21097135800b1bbb2314"
     },
     "monorepo-architect": {
       "path": ".opencode/agents/monorepo-architect.md",
@@ -659,7 +659,7 @@
     },
     "php-reviewer": {
       "path": ".opencode/agents/php-reviewer.md",
-      "sha256": "f35c56c33af277b2790b20b246ccafefadbf6362737641cb31e109beff247536"
+      "sha256": "e0c0713562145f992c6635aa7d1b9707337d9859816065388b6b19576ea09794"
     },
     "planner": {
       "path": ".opencode/agents/planner.md",
@@ -671,11 +671,11 @@
     },
     "prd-reviewer": {
       "path": ".opencode/agents/prd-reviewer.md",
-      "sha256": "2807ed03d81771bc9075d2002188d3743d2031fe4717b111d1854a7f6b922fd6"
+      "sha256": "82b268fe3b1b472498c9027ab2ab939e003bed2d34ef1b3d50981bea73302982"
     },
     "python-reviewer": {
       "path": ".opencode/agents/python-reviewer.md",
-      "sha256": "aed390fcf9e2eb7cd93816312bb782234b453cc1c3ed1e2b46587c42fd24265a"
+      "sha256": "83234af4d3856d708b6f6c573ea97b734df93ce5bf56d773cbae91c9c5359276"
     },
     "pytorch-build-resolver": {
       "path": ".opencode/agents/pytorch-build-resolver.md",
@@ -691,7 +691,7 @@
     },
     "react-reviewer": {
       "path": ".opencode/agents/react-reviewer.md",
-      "sha256": "e9d99d89f1d62cb8c47301c19de5377eb798fc8c3fab4051adf6f36f362940b2"
+      "sha256": "a377602d9caa26074015bddf2a4db98d198131478630f34133489432f44c4196"
     },
     "refactor-cleaner": {
       "path": ".opencode/agents/refactor-cleaner.md",
@@ -703,11 +703,11 @@
     },
     "rust-build-resolver": {
       "path": ".opencode/agents/rust-build-resolver.md",
-      "sha256": "4bb4a3dc692d36f578e4d92bdae07acbd708081afe3bcdf7b468fb12bd4eb3eb"
+      "sha256": "83c99ea02720487af618bd337ecb2bf25ec79233887824beb1081485e46ec2a9"
     },
     "rust-reviewer": {
       "path": ".opencode/agents/rust-reviewer.md",
-      "sha256": "80535222f7e614cd680ef98fa3665bd4e241a9baecbeca20e9faecc262003e01"
+      "sha256": "190bb6c60990db28d0b4b133c6e450f2b5538e9eb84f1e2769b925b7e7c15ce6"
     },
     "security-reviewer": {
       "path": ".opencode/agents/security-reviewer.md",
@@ -715,7 +715,7 @@
     },
     "svelte-reviewer": {
       "path": ".opencode/agents/svelte-reviewer.md",
-      "sha256": "53e587fe3702961f0604c0d974ff91a86715dbfc25d7447a2dddaaa83ee4f822"
+      "sha256": "8aabf618d07103a20626b90995aca4dd9c5eb2491fd52e0f77ea695631b557b7"
     },
     "swift-build-resolver": {
       "path": ".opencode/agents/swift-build-resolver.md",
@@ -723,11 +723,11 @@
     },
     "swift-reviewer": {
       "path": ".opencode/agents/swift-reviewer.md",
-      "sha256": "e49ec7345e4ea76818399e5cc06b0c1b5707f61b02aef88099889bc336b181df"
+      "sha256": "c7905ca20ed0c677c844dbd0eaf1e280575b9c1e4d17bdc6a3a5ce9bc5849c0b"
     },
     "tdd-guide": {
       "path": ".opencode/agents/tdd-guide.md",
-      "sha256": "8c9bf66796867570df92d00952f50af013d5cfff49d488171dbe6bd835abd770"
+      "sha256": "dbb0a105aea72f57f8e840e470e85ed46cd56a2839bdae10916a59065c96a76a"
     },
     "test-data-generator": {
       "path": ".opencode/agents/test-data-generator.md",
@@ -739,11 +739,11 @@
     },
     "typescript-reviewer": {
       "path": ".opencode/agents/typescript-reviewer.md",
-      "sha256": "6c83573d0b8e40f84f08f7c4f83a27fabf501d851e74a43dbcccef404060897d"
+      "sha256": "0a72f186fbebcf0c9de394731bbc08fbc2a4caf6ef734062a2db893d4bf6c2b2"
     },
     "vue-reviewer": {
       "path": ".opencode/agents/vue-reviewer.md",
-      "sha256": "942ee865ab3b1a40f2eec2f6caac681e94df9d1972fda011a50b20ae1da52093"
+      "sha256": "73a45a1ec2231fe9bf101c01ff67606016920bd04834858c0a343f85b7f70009"
     }
   }
 }

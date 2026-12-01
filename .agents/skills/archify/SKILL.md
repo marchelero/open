@@ -1,6 +1,6 @@
 ---
 name: archify
-description: "Use when the user asks to visualize system architecture, infrastructure, cloud/security/network topology, technical workflows, API call sequences"
+description: "Use when visualizing architecture, infrastructure, topology, workflows, API sequences, or dataflow."
 license: MIT
 metadata:
   version: "2.17"

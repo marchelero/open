@@ -111,21 +111,49 @@ find docs/prds -name "*.md" -mtime +7 -exec grep -l "Status.*DRAFT" {} \;
 [ -e .opencode/skill ] && echo "FAIL: .opencode/skill no deberia existir (legacy)"
 ```
 
+#### 11. Runtime compatible
+- El pack declara su rango en `.opencode/pack.json` (`opencode: ">=2.3.0 <3.0.0"`).
+- Si `opencode --version` queda fuera del rango, avisar antes de que un campo V2 se ignore en silencio.
+
+```bash
+node .opencode/bin/check-runtime.js
+```
+
+#### 12. Secretos en el repo
+- Scan determinístico de archivos trackeados (sin red): claves AWS/GitHub/OpenAI/Anthropic/Stripe/Slack/Google, private keys, JWT y asignaciones genéricas.
+- Allowlist en `.opencode/secrets-allowlist.json`; una línea puede llevar `allowlist secret`.
+
+```bash
+node .opencode/bin/scan-secrets.js
+```
+
+#### 13. Memoria y grafo
+- Memoria acotada: `docs/memory/DIGEST.md` debe existir y pesar menos de ~2 KB (400 tokens). El plugin `memory.js` lo refresca en `session.idle` y lo inyecta solo en la primera sesión primaria; verificar que `.opencode/plugins/memory.js` exista.
+- Grafo: si existe `graphify-out/graph.json`, avisar si `docs/CODEMAP.md` no se regeneró.
+
+```bash
+[ -f docs/memory/DIGEST.md ] && wc -c docs/memory/DIGEST.md || echo "WARN: sin digest (corre /session-start)"
+[ -f graphify-out/graph.json ] && [ ! -f docs/CODEMAP.md ] && echo "WARN: grafo sin CODEMAP (corre /graphify)"
+```
+
 ### Salida
 
 ```
 === Pack Doctor ===
 
-[1/10] Frontmatter agents    PASS (66 files)
-[2/10] Frontmatter skills    PASS (11 skills)
-[3/10] Frontmatter commands  PASS (55 commands)
-[4/10] Agents duplicados     PASS
-[5/10] Commands huerfanos    PASS
-[6/10] Permalinks rotos      WARN: 2 paths posiblemente rotos
-[7/10] Tamanio archivos      PASS
-[8/10] Stats                 68 agents, 108 skills, 64 commands, 3 PRDs, 7 reports, 0 audits
-[9/10] PRDs huerfanos        WARN: 1 PRD en DRAFT >7d (ex006-csv-import)
-[10/10] Symlinks legacy      PASS (ausentes, como debe ser)
+[1/13] Frontmatter agents    PASS (66 files)
+[2/13] Frontmatter skills    PASS (11 skills)
+[3/13] Frontmatter commands  PASS (55 commands)
+[4/13] Agents duplicados     PASS
+[5/13] Commands huerfanos    PASS
+[6/13] Permalinks rotos      WARN: 2 paths posiblemente rotos
+[7/13] Tamanio archivos      PASS
+[8/13] Stats                 68 agents, 108 skills, 64 commands, 3 PRDs, 7 reports, 0 audits
+[9/13] PRDs huerfanos        WARN: 1 PRD en DRAFT >7d (ex006-csv-import)
+[10/13] Symlinks legacy      PASS (ausentes, como debe ser)
+[11/13] Runtime              PASS (2.3.0 in >=2.3.0 <3.0.0)
+[12/13] Secretos             PASS (974 files)
+[13/13] Memoria y grafo      WARN: sin digest (corre /session-start)
 
 Total: 8 PASS, 2 WARN, 0 FAIL
 

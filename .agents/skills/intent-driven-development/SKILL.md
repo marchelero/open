@@ -1,6 +1,6 @@
 ---
 name: intent-driven-development
-description: "Use when a request needs scoping into verifiable acceptance criteria before or alongside implementation — clarifying a feature, defining acceptance criteria, de-risking a security/data/migration/integration change, preparing implementation requirements for another agent, or making a complex request testable. Do not trigger for trivial edits, straightforward fixes, active debugging, code review, or requests whose acceptance conditions are already clear unless the user explicitly invokes this skill."
+description: "Use when a request needs acceptance criteria before implementation, or to de-risk security, data, or migration changes. Skip trivial edits and active debugging."
 triggers: [PRD, requirement, acceptance criteria, scope, objective, success criteria, intention]
 origin: starter-pack
 ---

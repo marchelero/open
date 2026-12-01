@@ -1,6 +1,6 @@
 ---
 name: docx
-description: "Use when the user wants to create, read, edit, or manipulate Word documents (.docx files) or Word templates (.dotx files). Triggers include: any"
+description: "Use when creating, reading, or editing Word documents (.docx) or templates (.dotx)."
 triggers: [word, docx, dotx, word document, memo, letter, report docx, tracked changes, document template]
 origin: skills.sh/anthropics/skills
 license: Proprietary. LICENSE.txt has complete terms

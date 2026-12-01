@@ -1,6 +1,6 @@
 ---
 name: cpp-coding-standards
-description: "Use when writing, reviewing, or refactoring C++ code to enforce modern, safe, and idiomatic practices. C++ coding standards based on the C++ Core Guidelines (isocpp.github.io)."
+description: "Use when writing or reviewing modern, safe C++ following the C++ Core Guidelines."
 triggers: [c++, cpp, raii, smart pointer, modern c++, constexpr, move semantics]
 origin: github.com/affaan-m/ECC
 ---

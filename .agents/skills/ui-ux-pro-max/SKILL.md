@@ -1,6 +1,6 @@
 ---
 name: ui-ux-pro-max
-description: "Use when designing, building, reviewing, or fixing web, mobile, or desktop interfaces — pages, components, design systems, accessibility, interaction, responsive layout, typography, color, charts, and stack-specific UI implementation."
+description: "Use when designing, building, or reviewing web, mobile, or desktop UI: layout, typography, color, charts, responsiveness, a11y."
 ---
 
 # UI/UX Pro Max - Design Intelligence

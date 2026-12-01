@@ -1,6 +1,6 @@
 ---
 name: dependency-audit
-description: "Use this skill when auditing project dependencies for security vulnerabilities, license compliance, supply chain risks, abandoned packages, and"
+description: "Use when auditing dependencies for vulnerabilities, license compliance, supply-chain risk, or abandoned packages."
 triggers: [npm, audit, dependency, dependencies, license, licenses, CVE, supply chain, vulnerable, outdated, abandoned, duplicate deps, package, packages, pip audit, cargo audit, go mod audit]
 origin: starter-pack
 ---

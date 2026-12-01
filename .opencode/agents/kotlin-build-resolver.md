@@ -1,5 +1,5 @@
 ---
-description: "Kotlin/Gradle build, compilation, and dependency error resolution specialist. Fixes build errors, Kotlin compiler errors, and Gradle issues with minimal changes."
+description: "Fixes Kotlin/Gradle build, compiler, and dependency errors with minimal changes. Use when Kotlin builds fail."
 mode: subagent
 steps: 40
 ---

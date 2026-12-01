@@ -26,6 +26,28 @@ permissions:
   contents: read
 
 jobs:
+  deps:
+    name: "deps: npm ci + audit"
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: .opencode/package-lock.json
+
+      - name: "npm ci (.opencode)"
+        working-directory: .opencode
+        run: npm ci
+
+      - name: "npm audit (high)"
+        working-directory: .opencode
+        run: npm audit --omit=dev --audit-level=high
+
   verify-windows:
     name: "windows: battery + eval-static"
     runs-on: windows-latest
@@ -37,6 +59,9 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: "20"
+
+      - name: "scan-secrets"
+        run: node .opencode/bin/scan-secrets.js
 
       - name: "counts --check"
         run: node .opencode/bin/counts.js --check README.md .opencode/README.md .opencode/manual/README.md .opencode/CHANGELOG.md .opencode/AGENTS_INDEX.md
@@ -89,6 +114,9 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: "20"
+
+      - name: "scan-secrets"
+        run: node .opencode/bin/scan-secrets.js
 
       - name: "counts --check"
         run: node .opencode/bin/counts.js --check README.md .opencode/README.md .opencode/manual/README.md .opencode/CHANGELOG.md .opencode/AGENTS_INDEX.md

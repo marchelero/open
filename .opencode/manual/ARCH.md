@@ -9,7 +9,7 @@ El pack minimiza el uso de tokens dividiendo el contexto en 4 capas. Solo las ca
 | Capa | Qué contiene | Cuándo se carga | Tamaño |
 |------|--------------|-----------------|--------|
 | 1 | `AGENTS.md` + `docs/PROJECT.md` | siempre | ~2K tokens |
-| 2 | `docs/sessions/LATEST.md` (copia del último snapshot) | `/session-start` o auto al cerrar | ~1-3K tokens |
+| 2 | `docs/memory/DIGEST.md` (~400 tokens) + `docs/sessions/LATEST.md` | `/session-start` | ~400 + 1-3K tokens |
 | 3 | Skills bajo demanda, archivos, sub-agentes | cuando se necesitan (skill tool, task tool) | variable |
 | 4 | historial git, PRDs, planes, instintos | nunca al contexto | solo disco |
 
@@ -153,6 +153,7 @@ La regla global `{ "action": "skill", "resource": "*", "effect": "allow" }` en `
 │   ├── reports/                     reportes de ejecución (YYYY-MM-DD_HHMM-{slug}.report.md)
 │   ├── audits/                      veredictos PASS/FAIL (YYYY-MM-DD_HHMM-{slug}.audit.md)
 │   ├── sessions/                    snapshots de fin de sesión (auto al "listo")
+│   ├── memory/                      digest acotado de instintos (machine-local, gitignored)
 │   ├── state/                       recovery state para flows resumibles (machine-local, gitignored)
 │   └── instincts/                   patrones aprendidos del proyecto (machine-local, gitignored)
 └── .opencode/                       pack template portable (cp -r a otros proyectos)

@@ -1,0 +1,8 @@
+{
+  "name": "open",
+  "version": "0.4.0",
+  "description": "Portable opencode V2 starter pack: agents, skills, commands, memory and batteries.",
+  "opencode": ">=2.3.0 <3.0.0",
+  "node": ">=20.0.0",
+  "license": "MIT"
+}

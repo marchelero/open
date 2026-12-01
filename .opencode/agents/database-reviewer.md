@@ -1,5 +1,5 @@
 ---
-description: "PostgreSQL database specialist for query optimization, schema design, and slow database performance as data grows. Reviews SQL, migrations, and indexes."
+description: "PostgreSQL specialist: query optimization, schema design, indexes, and slow performance as data grows."
 mode: subagent
 steps: 40
 ---
