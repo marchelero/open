@@ -126,7 +126,9 @@ function updateFile(file, block) {
   }
   const before = text.slice(0, startIdx);
   const after = text.slice(endIdx + end.length);
-  const next = before + block + after;
+  // Normalize to LF before writing: a mixed CRLF body + LF block would make
+  // the next `--check` fail on Windows checkouts (autocrlf=true).
+  const next = (before + block + after).replace(/\r\n/g, '\n');
   fs.writeFileSync(file, next, 'utf8');
   return { ok: true };
 }
@@ -174,7 +176,9 @@ function main() {
     for (const f of files) {
       const text = fs.readFileSync(f, 'utf8');
       if (!text.includes('<!-- COUNTS-START -->') || !text.includes('<!-- COUNTS-END -->')) continue;
-      if (!text.includes(block)) {
+      // Compare after normalizing CRLF so Windows checkouts (autocrlf=true) do
+      // not report a stale block that is byte-identical apart from line endings.
+      if (!text.replace(/\r\n/g, '\n').includes(block)) {
         process.stdout.write(`STALE: ${f}\n`);
         bad++;
       }
