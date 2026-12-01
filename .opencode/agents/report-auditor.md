@@ -1,20 +1,32 @@
 ---
 description: "Lightweight post-execution auditor."
 mode: subagent
-permission:
-  read: allow
-  glob: allow
-  grep: allow
-  write: ask
-  edit: ask
-  bash:
-    "ls *": allow
-    "cat *": allow
-    "git status": allow
-    "git log *": allow
-    "git show *": allow
-    "git diff *": allow
-    "*": deny
+steps: 40
+permissions:
+  - action: edit
+    resource: "*"
+    effect: ask
+  - action: shell
+    resource: "*"
+    effect: deny
+  - action: shell
+    resource: "ls *"
+    effect: allow
+  - action: shell
+    resource: "cat *"
+    effect: allow
+  - action: shell
+    resource: "git status"
+    effect: allow
+  - action: shell
+    resource: "git log *"
+    effect: allow
+  - action: shell
+    resource: "git show *"
+    effect: allow
+  - action: shell
+    resource: "git diff *"
+    effect: allow
 ---
 
 <!-- Prompt Defense Baseline: see AGENTS.md § Prompt Defense Baseline (GLOBAL) -->

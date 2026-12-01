@@ -5,7 +5,7 @@
 #   - NO compat junctions/symlinks step: this pack removed the legacy
 #     `.opencode/agent` and `.opencode/skill` links (opencode >=1.14 reads
 #     `.opencode/agents/` and `.agents/skills/` natively).
-#   - Node 18 (matches package.json `engines`), not Node 24.
+#   - Node 20 (matches package.json engines), not Node 24.
 #   - `counts --check` is passed explicit files (with no args it is a no-op).
 #
 # Tiers:
@@ -19,7 +19,7 @@ name: ci
 
 on:
   push:
-    branches: [main]
+    branches: [main, v2]
   pull_request:
 
 permissions:
@@ -33,10 +33,10 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Setup Node 18
+      - name: Setup Node 20
         uses: actions/setup-node@v4
         with:
-          node-version: "18"
+          node-version: "20"
 
       - name: "counts --check"
         run: node .opencode/bin/counts.js --check README.md .opencode/README.md .opencode/manual/README.md .opencode/CHANGELOG.md .opencode/AGENTS_INDEX.md
@@ -85,10 +85,10 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Setup Node 18
+      - name: Setup Node 20
         uses: actions/setup-node@v4
         with:
-          node-version: "18"
+          node-version: "20"
 
       - name: "counts --check"
         run: node .opencode/bin/counts.js --check README.md .opencode/README.md .opencode/manual/README.md .opencode/CHANGELOG.md .opencode/AGENTS_INDEX.md

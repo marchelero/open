@@ -43,7 +43,7 @@ grep -h "^description:" .opencode/agents/*.md | sort | uniq -c | sort -rn | head
 
 #### 5. Commands huerfanos
 - Cada `agent:` en un command debe corresponder a un agent existente.
-- **Built-ins de opencode** (whitelist): `build`, `plan`, `general`, `explore`, `compaction`, `title`. Verificar lista con `opencode debug v2` si hay duda.
+- **Built-ins de opencode** (whitelist): `build`, `plan`, `general`, `explore`, `compaction`, `title`. Verificar lista con `opencode debug agents` si hay duda.
 - Resto: archivo en `agents/`.
 
 ```bash

@@ -1,12 +1,7 @@
 ---
 description: "PyTorch runtime, CUDA, and training error resolution specialist."
 mode: subagent
-permission:
-  bash: allow
-  edit: allow
-  glob: allow
-  grep: allow
-  read: allow
+steps: 40
 ---
 <!-- Prompt Defense Baseline: see AGENTS.md § Prompt Defense Baseline (GLOBAL) -->
 # PyTorch Build/Runtime Error Resolver

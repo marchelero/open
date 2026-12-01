@@ -1,12 +1,7 @@
 ---
 description: "Kotlin/Gradle build, compilation, and dependency error resolution specialist. Fixes build errors, Kotlin compiler errors, and Gradle issues with minimal changes."
 mode: subagent
-permission:
-  bash: allow
-  edit: allow
-  glob: allow
-  grep: allow
-  read: allow
+steps: 40
 ---
 <!-- Prompt Defense Baseline: see AGENTS.md § Prompt Defense Baseline (GLOBAL) -->
 # Kotlin Build Error Resolver

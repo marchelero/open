@@ -44,9 +44,9 @@ Baja el plugin (dcp) + `@opencode-ai/plugin` peer. Sin esto opencode puede colga
 
 ### Si opencode se cuelga al boot o la UI no responde
 
-1. `cd .opencode && npm install` — ¿lo corriste? Sin esto, sin plugins. **El desktop (opencode 1.19.0 embebido) falla en silencio sin error visible**; el log sí lo dice: `~/.local/share/opencode/log/opencode.log`.
+1. `cd .opencode && npm install` — ¿lo corriste? Sin esto, sin plugins. **El desktop embebido falla en silencio sin error visible**; el log sí lo dice: `~/.local/share/opencode/log/opencode.log`.
 2. `opencode debug config` — verifica config mergeada (plugins, MCPs, instructions)
-3. `opencode debug skill` — verifica skill discovery
+3. `opencode debug agents` — verifica agents y sus permisos resueltos
 4. Node 20+ recomendado (Node 18 funciona con warnings `EBADENGINE`)
 5. MCPs context7 / anydoc = 10-30s en el primer boot del proyecto (npx descarga). Después es instant (versiones pineadas).
 6. Si el proyecto destino tiene su propio `node_modules/` con +10K archivos, el file watcher se satura. Mover a `.gitignore` + `npm prune` ayuda.

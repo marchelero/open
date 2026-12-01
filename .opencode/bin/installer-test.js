@@ -257,12 +257,13 @@ function t2() {
   else bad('opencode.json PERDIO theme propio');
   if (j.model === 'mi-modelo') ok('opencode.json conserva model propio');
   else bad('opencode.json PERDIO model propio');
-  if (j.mcp && j.mcp['mi-mcp']) ok('opencode.json conserva MCP propio');
+  const mcpServers = (cfg) => (cfg && cfg.mcp && cfg.mcp.servers) || cfg?.mcp || {};
+  if (mcpServers(j)['mi-mcp']) ok('opencode.json conserva MCP propio');
   else bad('opencode.json PERDIO MCP propio');
 
   const packCfg = JSON.parse(readFile(path.join(PACK, 'opencode.json')));
-  const packMcpNames = Object.keys(packCfg.mcp || {});
-  const destMcpNames = Object.keys(j.mcp || {});
+  const packMcpNames = Object.keys(mcpServers(packCfg));
+  const destMcpNames = Object.keys(mcpServers(j));
   const missingMcp = packMcpNames.filter(n => destMcpNames.indexOf(n) === -1);
   if (packMcpNames.length > 0 && missingMcp.length === 0) {
     ok('opencode.json anade los ' + packMcpNames.length + ' MCP(s) del pack: ' + packMcpNames.join(', '));

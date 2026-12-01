@@ -7,10 +7,10 @@
     "postinstall": "node bin/install-plugins.js"
   },
   "dependencies": {
-    "@opencode-ai/plugin": "1.17.11",
-    "@tarquinen/opencode-dcp": "*"
+    "@opencode-ai/plugin": "1.19.6",
+    "@tarquinen/opencode-dcp": "3.2.1"
   },
   "engines": {
-    "node": ">=18.0.0"
+    "node": ">=20.0.0"
   }
 }

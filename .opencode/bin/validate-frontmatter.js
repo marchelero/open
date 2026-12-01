@@ -3,7 +3,7 @@
  * validate-frontmatter.js - validate frontmatter on all agents/skills/commands
  *
  * Checks (zero deps, Node stdlib only):
- *   - agents: description required, mode present, permission recommended
+ *   - agents: description required, mode present, V1 permission fields rejected (V2 `permissions` only)
  *   - skills: name + description required, description 1-1024 chars
  *   - commands: description required
  *   - cross-references: skill files referenced in code must exist
@@ -135,6 +135,10 @@ function validateAgent(file) {
     return log('fail', `agent/${base}`, 'malformed frontmatter (no closing ---)');
   }
 
+  const fmStart = stripped.indexOf('---');
+  const fmEnd = stripped.indexOf('\n---', fmStart + 3);
+  const fmText = fmStart >= 0 && fmEnd > fmStart ? stripped.slice(fmStart + 3, fmEnd) : '';
+
   if (!fm.description || fm.description.trim().length === 0) {
     log('fail', `agent/${base}`, 'missing required field: description');
   } else if (fm.description.length < 20) {
@@ -153,10 +157,14 @@ function validateAgent(file) {
     log('warn', `agent/${base}`, `unknown mode "${fm.mode}" (expected: subagent | primary | all)`);
   }
 
-  if (!fm.permission) {
-    log('warn', `agent/${base}`, 'no permission block (recommended: at minimum `edit: deny` for reviewers)');
+  const hasV2 = /^permissions\s*:/m.test(fmText);
+  const hasV1 = /^permission\s*:/m.test(fmText) || /^tools\s*:/m.test(fmText);
+  if (hasV1) {
+    log('fail', `agent/${base}`, 'V1 frontmatter (permission:/tools:) — migrate to V2 `permissions:` list');
+  } else if (hasV2) {
+    log('ok', `agent/${base}`, 'permissions (V2)');
   } else {
-    log('ok', `agent/${base} permission block present`);
+    log('ok', `agent/${base}`, 'no permissions block (V2 defaults)');
   }
 }
 
@@ -225,7 +233,7 @@ function validateCommand(file) {
 }
 
 function validateCrossRefs() {
-  const refPattern = /\.opencode\/(skills|agents|commands)\/([a-z0-9-]+)/g;
+  const refPattern = /\.(?:opencode|agents)\/(skills|agents|commands)\/([a-z0-9-]+)/g;
   // Also check relative markdown links to other docs in .opencode/manual/
   // and to the root README/AGENTS (e.g. `[x](./foo.md)`, `[x](.opencode/manual/foo.md)`).
   const docLinkPattern = /\[([^\]]+)\]\((?:\.{1,2}\/|\.opencode\/docs\/|#?[\w./-]+\.md)\)/g;
@@ -263,8 +271,13 @@ function validateCrossRefs() {
       while ((m = refPattern.exec(scan)) !== null) {
         const [, kind, name] = m;
         let target;
-        if (kind === 'skills') target = path.join(CWD, '.opencode', 'skills', name, 'SKILL.md');
-        else if (kind === 'agents') target = path.join(CWD, '.opencode', 'agents', `${name}.md`);
+        if (kind === 'skills') {
+          const candidates = [
+            path.join(CWD, '.opencode', 'skills', name, 'SKILL.md'),
+            path.join(CWD, '.agents', 'skills', name, 'SKILL.md'),
+          ];
+          target = candidates.find(p => fs.existsSync(p)) || candidates[1];
+        } else if (kind === 'agents') target = path.join(CWD, '.opencode', 'agents', `${name}.md`);
         else if (kind === 'commands') target = path.join(CWD, '.opencode', 'commands', `${name}.md`);
         if (target && !fs.existsSync(target)) {
           log('fail', `cross-ref`, `${path.basename(dir)} references missing ${kind}/${name}`);

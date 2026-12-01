@@ -4,6 +4,51 @@ All notable changes to this starter pack are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed (2026-12-01) — Optimización de contexto y guardrails
+
+- **`steps: 40` en 67 agentes** (todos menos `loop-operator`, que existe para correr loops largos): tope de
+  pasos por input para cortar loops patológicos. No consume contexto; verificado con `opencode debug agents`.
+- **AGENTS.md**: el bloque "External Tools (archify/anydoc)" se movió a `pack-reference` (on-demand). Boot
+  **1.527 → 1.409 tok**; total del pack **8.419 → 8.301 tok**.
+- **`pack-reference`**: corregidos restos V1 (`permission:` → `permissions:`, `plugin` → `plugins`) y agregada
+  la sección de CLIs externos.
+- **`skills-lock.json`**: re-pinneado (108 skills + 68 agentes) por los cambios de frontmatter/cuerpo.
+
+### Changed (2026-12-01) — Migración completa a opencode v2.3.0 (sin campos deprecados)
+
+- **`opencode.json` en formato V2 nativo**: `plugin` → `plugins`, `permission` → `permissions` (array ordenado
+  `action`/`resource`/`effect`), `autoupdate` → `update`, `snapshot` → `snapshots`, y los MCP pasan a
+  `mcp.servers` (V2 ya no acepta nombres de servidor directamente bajo `mcp`). `opencode debug config` ya no
+  normaliza nada.
+- **`compaction.tail_turns` eliminado**: V2 lo descarta (deprecado). Reemplazado por `compaction.keep.tokens`.
+- **`tool_output` 60/4096 → 200/16384**: el límite anterior cortaba salidas normales (git log, listados,
+  secciones de docs) y forzaba re-lecturas.
+- **`snapshots` reactivado**: con `false`, undo/revert no restauraban archivos.
+- **`permissions`**: se agregó `{ action: "external_directory", resource: "*", effect: "ask" }` porque V2 permite
+  el acceso fuera del workspace por defecto (V1 preguntaba).
+- **68 agentes migrados al frontmatter V2**: `permission:` → `permissions:` (lista), `bash` → `shell`,
+  `write`/`edit` unificados en `edit`, `task` → `subagent`. Se quitaron los `read/glob/grep/bash: allow`
+  redundantes: además de no aportar nada (V2 ya permite por defecto), se aplicaban después de la regla
+  `read *.env → ask` y **anulaban la protección de `.env`**.
+- **`validate-frontmatter.js`**: ahora falla si un agente conserva `permission:`/`tools:` (V1). También resuelve
+  cross-refs de skills contra `.agents/skills`.
+- **`wiring-test.js` W8**: verifica ausencia de frontmatter V1 (antes exigía `permission:`).
+- **`scaffold-new-agent.js`**: genera `permissions:` V2; `--permissions "shell: deny, edit: ask"` (default: sin
+  bloque, defaults V2).
+- **`setup-mcp.js`**: escribe `mcp.servers` y `environment` (antes `mcp.<name>` + `env`); `disable` y `status`
+  leen la forma V2.
+- **`init-opencode.js`**: la fusión conservadora normaliza `mcp` a `mcp.servers`, incluso si el proyecto destino
+  trae la forma V1.
+- **CI**: corre también en la rama `v2` (antes solo `main`, por eso los pushes de `v2` no se validaban) y usa
+  Node 20 (Node 18 está EOL).
+- **Deps**: `@opencode-ai/plugin` 1.17.11 → 1.19.6 (global 1.17.9 → 1.19.6); `@tarquinen/opencode-dcp`
+  3.1.14 → 3.2.1. `engines.node` → >=20.
+- **`skills-lock.json` re-pinneado**: estaba desfasado respecto del commit anterior (108 skills).
+- **Caché de plugins limpiada**: `opencode-pty@latest` y `opencode-vibeguard@latest` fallaban en cada boot
+  (`Plugin must export a default definition…`). Movidos a `%TEMP%\opencode\plugin-cache-backup-*`.
+- **Docs**: `README.md`, `manual/ARCH.md`, `manual/SURFACES.md`, `manual/START-HERE.md` y `/pack-doctor`
+  actualizados a la forma V2; `opencode debug skill` → `opencode debug agents`.
+
 ### Changed (2026-10-14) — Compatibilidad opencode v1 (desktop) + v2 (CLI) y guard de dependencias
 - **Los 4 plugins locales** (`hookify.js`, `gateguard.js`, `cost-ledger.js`, `stack-env.js`) migrados a un **export dual** `module.exports = { id, setup, server }` (con `server === setup`): `server()` satisface opencode **v1** (desktop 1.19.0) y `setup()` satisface opencode **v2** (CLI 2.0.29). El objeto por defecto con `id` es requisito de v2; en v1 el formato nativo es el objeto `{ id, server() }`.
 - **`opencode.json`**: la clave de config vuelve a `plugin` (singular). Es la única que ambas versiones honran **una sola vez**: v1 la lee como clave nativa y v2 la acepta como alias de `plugins`. Usar `plugins` dejaría al desktop sin plugins (v1 la descarta con "cannot be represented in V1") y usar **ambas** cargaría todo dos veces en v2.

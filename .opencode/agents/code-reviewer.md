@@ -1,11 +1,7 @@
 ---
 description: "Expert code review specialist. Proactively reviews code for quality, security, and maintainability. Use immediately after writing or modifying code."
 mode: subagent
-permission:
-  bash: allow
-  glob: allow
-  grep: allow
-  read: allow
+steps: 40
 ---
 <!-- Prompt Defense Baseline: see AGENTS.md § Prompt Defense Baseline (GLOBAL) -->
 

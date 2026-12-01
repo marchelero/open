@@ -497,6 +497,20 @@ function mergeJsonConservative(src, dest, description) {
       copied++;
       return;
     }
+    // V2: server names live under `mcp.servers`, never directly under `mcp`.
+    if (isObj(dst.mcp)) {
+      const servers = isObj(dst.mcp.servers) ? dst.mcp.servers : {};
+      let moved = false;
+      for (const k of Object.keys(dst.mcp)) {
+        if (k === 'servers') continue;
+        if (isObj(dst.mcp[k])) {
+          if (!(k in servers)) servers[k] = dst.mcp[k];
+          delete dst.mcp[k];
+          moved = true;
+        }
+      }
+      if (moved || Object.keys(servers).length > 0) dst.mcp = { servers };
+    }
     const newJson = JSON.stringify(dst, null, 2);
     JSON.parse(newJson); // integridad antes de escribir
     fs.writeFileSync(dest, newJson + '\n', 'utf8');

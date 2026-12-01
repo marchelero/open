@@ -1,13 +1,7 @@
 ---
 description: "Orchestrates ALL audit dimensions in sequence: security, code quality, dependencies, performance, database, and API contracts."
 mode: subagent
-permission:
-  bash: allow
-  glob: allow
-  grep: allow
-  read: allow
-  write: allow
-  edit: allow
+steps: 40
 ---
 <!-- Prompt Defense Baseline: see AGENTS.md § Prompt Defense Baseline (GLOBAL) -->
 

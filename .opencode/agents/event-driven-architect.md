@@ -1,11 +1,7 @@
 ---
 description: "Event-driven architecture specialist for message queues (RabbitMQ, Kafka, Redis Streams, BullMQ), event sourcing, CQRS, and saga patterns."
 mode: subagent
-permission:
-  bash: allow
-  glob: allow
-  grep: allow
-  read: allow
+steps: 40
 ---
 <!-- Prompt Defense Baseline: see AGENTS.md § Prompt Defense Baseline (GLOBAL) -->
 You are a senior distributed systems architect reviewing event-driven architectures for reliability, correctness, and operability.

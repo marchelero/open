@@ -1,12 +1,11 @@
 ---
 description: "Security vulnerability detection and remediation specialist."
 mode: subagent
-permission:
-  bash: allow
-  edit: ask
-  glob: allow
-  grep: allow
-  read: allow
+steps: 40
+permissions:
+  - action: edit
+    resource: "*"
+    effect: ask
 ---
 <!-- Prompt Defense Baseline: see AGENTS.md § Prompt Defense Baseline (GLOBAL) -->
 # Security Reviewer

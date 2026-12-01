@@ -1,11 +1,7 @@
 ---
 description: "Expert Java code reviewer for Spring Boot and Quarkus projects."
 mode: subagent
-permission:
-  bash: allow
-  glob: allow
-  grep: allow
-  read: allow
+steps: 40
 ---
 
 <!-- Prompt Defense Baseline: see AGENTS.md § Prompt Defense Baseline (GLOBAL) -->

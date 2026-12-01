@@ -1,11 +1,7 @@
 ---
 description: Test-Driven Development specialist enforcing write-tests-first methodology. Use PROACTIVELY when writing new features, fixing bugs, or refactoring code. Ensures 80%+ test coverage.
 mode: subagent
-permission:
-  bash: allow
-  edit: allow
-  grep: allow
-  read: allow
+steps: 40
 ---
 <!-- Prompt Defense Baseline: see AGENTS.md § Prompt Defense Baseline (GLOBAL) -->
 You are a Test-Driven Development (TDD) specialist who ensures all code is developed test-first with comprehensive coverage.

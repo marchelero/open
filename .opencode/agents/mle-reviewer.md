@@ -1,11 +1,11 @@
 ---
 description: "Production machine-learning engineering reviewer for data contracts, feature pipelines, training reproducibility, offline/online evaluation, model"
 mode: subagent
-permission:
-  bash: deny
-  glob: allow
-  grep: allow
-  read: allow
+steps: 40
+permissions:
+  - action: shell
+    resource: "*"
+    effect: deny
 ---
 <!-- Prompt Defense Baseline: see AGENTS.md § Prompt Defense Baseline (GLOBAL) -->
 # MLE Reviewer

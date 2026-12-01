@@ -1,13 +1,7 @@
 ---
 description: "Full-stack builder that generates complete frontend + backend + database stacks."
 mode: subagent
-permission:
-  bash: allow
-  glob: allow
-  grep: allow
-  read: allow
-  write: allow
-  edit: allow
+steps: 40
 ---
 <!-- Prompt Defense Baseline: see AGENTS.md § Prompt Defense Baseline (GLOBAL) -->
 

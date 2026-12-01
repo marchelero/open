@@ -1,17 +1,20 @@
 ---
 description: "MANDATORY FIRST STEP for any non-trivial task."
 mode: subagent
-permission:
-  read: allow
-  glob: allow
-  grep: allow
-  write: allow
-  edit: allow
-  bash:
-    "ls *": allow
-    "cat *": allow
-    "test *": ask
-    "*": deny
+steps: 40
+permissions:
+  - action: shell
+    resource: "*"
+    effect: deny
+  - action: shell
+    resource: "ls *"
+    effect: allow
+  - action: shell
+    resource: "cat *"
+    effect: allow
+  - action: shell
+    resource: "test *"
+    effect: ask
 ---
 
 <!-- Prompt Defense Baseline: see AGENTS.md § Prompt Defense Baseline (GLOBAL) -->

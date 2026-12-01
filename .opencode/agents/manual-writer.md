@@ -1,12 +1,7 @@
 ---
 description: "Compiles all project artifacts (PRDs, plans, reports, code, tests, diagrams, API docs) into a comprehensive user manual."
 mode: subagent
-permission:
-  bash: allow
-  glob: allow
-  grep: allow
-  read: allow
-  write: allow
+steps: 40
 ---
 <!-- Prompt Defense Baseline: see AGENTS.md § Prompt Defense Baseline (GLOBAL) -->
 

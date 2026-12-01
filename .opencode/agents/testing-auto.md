@@ -1,13 +1,7 @@
 ---
 description: "Automated test generator that creates unit, integration, and E2E tests."
 mode: subagent
-permission:
-  bash: allow
-  glob: allow
-  grep: allow
-  read: allow
-  write: allow
-  edit: allow
+steps: 40
 ---
 <!-- Prompt Defense Baseline: see AGENTS.md § Prompt Defense Baseline (GLOBAL) -->
 

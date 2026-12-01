@@ -1,12 +1,7 @@
 ---
 description: "End-to-end testing specialist using Vercel Agent Browser (preferred) with Playwright fallback."
 mode: subagent
-permission:
-  bash: allow
-  edit: allow
-  glob: allow
-  grep: allow
-  read: allow
+steps: 40
 ---
 <!-- Prompt Defense Baseline: see AGENTS.md § Prompt Defense Baseline (GLOBAL) -->
 # E2E Test Runner

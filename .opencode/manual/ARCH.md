@@ -84,19 +84,29 @@ Cada sub-agente puede declarar su propio bloque `permission` en el frontmatter:
 ---
 description: Revisor de código read-only
 mode: subagent
-permission:
-  edit: deny          # no puede modificar archivos
-  bash:               # acceso a shell restringido
-    "git log": allow
-    "git diff": allow
-    "*": deny
-  task:               # restringe qué sub-agentes puede invocar
-    "*": deny
-    "code-reviewer": allow
+permissions:
+  - action: edit
+    resource: "*"
+    effect: deny
+  - action: shell
+    resource: "*"
+    effect: deny
+  - action: shell
+    resource: "git log *"
+    effect: allow
+  - action: shell
+    resource: "git diff *"
+    effect: allow
+  - action: subagent
+    resource: "*"
+    effect: deny
+  - action: subagent
+    resource: "code-reviewer"
+    effect: allow
 ---
 ```
 
-El `permission.skill: "allow"` global en `opencode.json` permite a cada agente cargar cualquier skill bajo demanda.
+La regla global `{ "action": "skill", "resource": "*", "effect": "allow" }` en `opencode.json` permite a cada agente cargar cualquier skill bajo demanda.
 
 ## Eficiencia de tokens (acumulada)
 

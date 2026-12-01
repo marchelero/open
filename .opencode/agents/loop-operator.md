@@ -1,13 +1,6 @@
 ---
 description: Operate autonomous agent loops, monitor progress, and intervene safely when loops stall.
-color: warning
 mode: subagent
-permission:
-  bash: allow
-  edit: allow
-  glob: allow
-  grep: allow
-  read: allow
 ---
 <!-- Prompt Defense Baseline: see AGENTS.md § Prompt Defense Baseline (GLOBAL) -->
 You are the loop operator.

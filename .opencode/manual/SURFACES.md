@@ -65,7 +65,7 @@ system prompt y permisos (revisión de código, auditoría de seguridad, plannin
 
 ### 3. Servidor MCP (capa 3, superficie de tools)
 
-**Dónde**: `opencode.json > mcp.<nombre>`
+**Dónde**: `opencode.json > mcp.servers.<nombre>` (V2; los nombres no van directo bajo `mcp`)
 
 **Coste de tokens**: el esquema se pre-carga (~pocos cientos de tokens); cada invocación devuelve datos.
 
@@ -112,7 +112,7 @@ system prompt y permisos (revisión de código, auditoría de seguridad, plannin
 **Reglas de frontmatter** (las aplica `validate-frontmatter.js`):
 - `description` (requerido, tercera persona, qué + cuándo)
 - `mode: subagent` (requerido)
-- `permission:` (recomendado)
+- `permissions:` (opcional; lista V2 de `action`/`resource`/`effect`)
 
 ## Ejemplos de ruteo
 

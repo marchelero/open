@@ -127,8 +127,19 @@ function categorize(mcpName, template) {
   return "other";
 }
 
+function serversOf(opencode) {
+  const m = opencode?.mcp || {}
+  return m.servers || m
+}
+
+function ensureServers(opencode) {
+  const servers = serversOf(opencode)
+  opencode.mcp = { servers }
+  return servers
+}
+
 function listActive(opencode) {
-  const active = opencode?.mcp || {}
+  const active = serversOf(opencode)
   return Object.keys(active).map((name) => ({
     name,
     command: active[name]?.command?.join(" ") || "(unknown)",
@@ -195,7 +206,7 @@ async function activate(name, template, opencode) {
   }
 
   // already active?
-  if (opencode?.mcp?.[name]) {
+  if (serversOf(opencode)[name]) {
     console.log(`\n  "${name}" is already active in opencode.json.`)
     const ans = await prompt('  Reconfigure? (y/n)', { defaultValue: "n" })
     if (ans.toLowerCase() !== "y") {
@@ -230,11 +241,11 @@ async function activate(name, template, opencode) {
 
   // patch opencode.json
   const bak = backup(OPENCODE_JSON)
-  if (!opencode.mcp) opencode.mcp = {}
-  opencode.mcp[name] = {
+  const servers = ensureServers(opencode)
+  servers[name] = {
     type: getMcpType(mcpDef, template),
     command,
-    ...(Object.keys(env).length > 0 ? { env } : {})
+    ...(Object.keys(env).length > 0 ? { environment: env } : {})
   }
 
   // mark in the optional template that this one is active (for `--status`)
@@ -249,7 +260,8 @@ async function activate(name, template, opencode) {
 }
 
 async function disable(name, opencode, template) {
-  if (!opencode?.mcp?.[name]) {
+  const servers = serversOf(opencode)
+  if (!servers[name]) {
     console.log(`\n  "${name}" is not active. nothing to disable.\n`)
     return
   }
@@ -260,7 +272,7 @@ async function disable(name, opencode, template) {
   }
 
   const bak = backup(OPENCODE_JSON)
-  delete opencode.mcp[name]
+  delete servers[name]
   if (template?._meta) delete template._meta[`_active_${name}`]
   saveJson(OPENCODE_JSON, opencode)
   saveJson(OPTIONAL_TEMPLATE, template)

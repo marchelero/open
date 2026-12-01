@@ -1,13 +1,7 @@
 ---
 description: "Legacy code modernizer for migrating between frameworks, languages, or versions."
 mode: subagent
-permission:
-  bash: allow
-  glob: allow
-  grep: allow
-  read: allow
-  write: allow
-  edit: allow
+steps: 40
 ---
 <!-- Prompt Defense Baseline: see AGENTS.md § Prompt Defense Baseline (GLOBAL) -->
 

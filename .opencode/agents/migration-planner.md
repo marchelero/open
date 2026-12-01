@@ -1,13 +1,7 @@
 ---
 description: "Plans large-scale migrations across database schemas, monorepo splits, framework upgrades, and language ports."
 mode: subagent
-permission:
-  bash: allow
-  edit: allow
-  glob: allow
-  grep: allow
-  read: allow
-  webfetch: allow
+steps: 40
 ---
 
 <!-- Prompt Defense Baseline: see AGENTS.md § Prompt Defense Baseline (GLOBAL) -->

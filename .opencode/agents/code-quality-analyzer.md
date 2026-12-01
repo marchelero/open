@@ -1,12 +1,11 @@
 ---
 description: "Analyze or improve code quality across five modes — comment accuracy and rot, behavioral test coverage in PRs, silent failures and swallowed errors"
 mode: subagent
-permission:
-  bash: deny
-  edit: allow
-  glob: allow
-  grep: allow
-  read: allow
+steps: 40
+permissions:
+  - action: shell
+    resource: "*"
+    effect: deny
 ---
 <!-- Prompt Defense Baseline: see AGENTS.md § Prompt Defense Baseline (GLOBAL) -->
 # Code Quality Analyzer Agent

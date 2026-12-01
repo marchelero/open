@@ -1,11 +1,11 @@
 ---
 description: "Flutter and Dart code reviewer."
 mode: subagent
-permission:
-  bash: deny
-  glob: allow
-  grep: allow
-  read: allow
+steps: 40
+permissions:
+  - action: shell
+    resource: "*"
+    effect: deny
 ---
 
 <!-- Prompt Defense Baseline: see AGENTS.md § Prompt Defense Baseline (GLOBAL) -->

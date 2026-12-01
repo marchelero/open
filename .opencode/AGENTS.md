@@ -20,13 +20,9 @@ Every agent inherits this baseline. No own copy — reference this section. Exte
 8. **Conditional routing** — dispatcha solo si implementar/corregir/revisar/planear, **o** >1 archivo. Q&A pura → directo. → `router`
 9. **Project context** — `docs/PROJECT.md` vigente antes de task no-trivial. → `task-decomposition`
 ## Pointers (on-demand → skill catalog)
-Security secrets/OWASP → `security-review`. Tool truncation >200 líneas → `pack-reference`. TDD → `testing`. Continuidad/gobernanza → `pack-governance`.
+Security secrets/OWASP → `security-review`. Tool truncation >200 líneas, CLIs externos (archify/anydoc), estructura del pack → `pack-reference`. TDD → `testing`. Continuidad/gobernanza → `pack-governance`.
 
 > **Continuidad tras compactación**: si el contexto se comprime o se llena, o al retomar una sesión, carga el skill `pack-governance` (recuperación, handoff entre agentes, memoria de sesión). Nunca cortes sin dejar resumen para el próximo turno.
-
-## External Tools (integrados)
-- **Archify** — diagramas de arquitectura/workflow/sequence/dataflow/lifecycle → HTML/SVG/PNG autocontenido. Skill: `archify`. CLI: `node .agents/skills/archify/bin/archify.mjs`. Uso: "analiza el repo y crea un diagrama de arquitectura con archify".
-- **AnyDoc** — convierte PDF/Word/PPT/Excel/CSV/EPUB/RTF a Markdown limpio. MCP activo: `anydoc`. Skill: `convert-documents-to-markdown`. CLI: `npx -y @firecrawl/anydoc <file>`. Uso: "convierte este archivo a markdown con anydoc".
 
 ## Security (CRITICAL)
 Secrets SIEMPRE env vars, nunca hardcoded; issue → STOP → `security-reviewer`.

@@ -36,7 +36,9 @@ function arg(name, def) {
 }
 
 const MODE = arg('--mode', 'subagent');
-const PERMISSION = arg('--permission', 'bash: allow, read: allow, write: allow, edit: allow, glob: allow, grep: allow, webfetch: allow, task: allow, skill: allow');
+// V2: ordered permissions array. Accepts "action: effect, ..." (e.g. "shell: deny, edit: ask").
+// Empty default = V2 defaults (allow, plus the built-in .env read protection).
+const PERMISSION = arg('--permissions', arg('--permission', ''));
 const DESCRIPTION = arg('--description', '> ');
 
 if (HELP || !AGENT_NAME) {
@@ -52,7 +54,8 @@ Name rules:
 
 Options:
   --mode MODE              subagent (default) or primary
-  --permission "..."       permission block (default: all allow)
+  --permissions "..."      V2 rules, e.g. "shell: deny, edit: ask" (default: none)
+  --permission "..."       legacy alias for --permissions
   --description "..."      Description line (default: "> ")
   --force                  Overwrite existing agent
   --dry-run                Show what would be created, don't write
@@ -75,11 +78,18 @@ if (!['subagent', 'primary'].includes(MODE)) {
 const AGENTS_DIR = path.join(CWD, '.opencode', 'agents');
 const AGENT_FILE = path.join(AGENTS_DIR, `${AGENT_NAME}.md`);
 
+const PERM_RULES = PERMISSION.split(',')
+  .map(s => s.trim())
+  .filter(Boolean)
+  .map(s => {
+    const [action, effect] = s.split(':').map(x => (x || '').trim());
+    return `  - action: ${action}\n    resource: "*"\n    effect: ${effect}`;
+  });
+const PERM_BLOCK = PERM_RULES.length ? `\npermissions:\n${PERM_RULES.join('\n')}` : '';
+
 const FRONTMATTER = `---
 description: ${DESCRIPTION}
-mode: ${MODE}
-permission:
-  ${PERMISSION.split(',').map(p => p.trim()).join('\n  ')}
+mode: ${MODE}${PERM_BLOCK}
 ---`;
 
 const BODY = `<!-- Prompt Defense Baseline: see AGENTS.md § Prompt Defense Baseline (GLOBAL) -->

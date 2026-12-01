@@ -1,12 +1,7 @@
 ---
 description: "Diagnose and fix Angular build failures across ng build / ng serve / ng test / Angular CLI workspace, Ivy, esbuild builder, SSR, and standalone"
 mode: subagent
-permission:
-  bash: allow
-  edit: allow
-  glob: allow
-  grep: allow
-  read: allow
+steps: 40
 ---
 <!-- Prompt Defense Baseline: see AGENTS.md § Prompt Defense Baseline (GLOBAL) -->
 # Angular Build Resolver

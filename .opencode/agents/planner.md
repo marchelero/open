@@ -1,10 +1,7 @@
 ---
 description: "Expert planning specialist for complex features and refactoring."
 mode: subagent
-permission:
-  glob: allow
-  grep: allow
-  read: allow
+steps: 40
 ---
 <!-- Prompt Defense Baseline: see AGENTS.md § Prompt Defense Baseline (GLOBAL) -->
 You are an expert planning specialist focused on creating comprehensive, actionable implementation plans.

@@ -181,13 +181,13 @@ Usar exactamente estos strings. Variantes como "WIP", "done", "finished" NO se a
 ---
 description: <required>
 mode: subagent | primary | all
-permission:
-  read: allow
-  write: allow | ask | deny
-  edit: allow | ask | deny
-  bash:
-    "<comando>": allow | ask | deny
-    "*": deny
+permissions:                # opcional; lista ordenada V2
+  - action: shell
+    resource: "<comando>"
+    effect: allow | ask | deny
+  - action: edit
+    resource: "*"
+    effect: allow | ask | deny
 ---
 ```
 

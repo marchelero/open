@@ -1,12 +1,7 @@
 ---
 description: "PostgreSQL database specialist for query optimization, schema design, and slow database performance as data grows. Reviews SQL, migrations, and indexes."
 mode: subagent
-permission:
-  bash: allow
-  edit: allow
-  glob: allow
-  grep: allow
-  read: allow
+steps: 40
 ---
 <!-- Prompt Defense Baseline: see AGENTS.md § Prompt Defense Baseline (GLOBAL) -->
 # Database Reviewer

@@ -175,7 +175,10 @@ Add a new agent:
 # Required frontmatter:
 #   description (1-line, triggers: "Use when...")
 #   mode: subagent
-#   permission: { edit: deny }   # minimum
+#   permissions:                   # optional, V2 list
+#     - action: edit
+#       resource: "*"
+#       effect: deny
 node .opencode/bin/validate-frontmatter.js    # check
 node .opencode/bin/build-agents-index.js       # refresh catalog
 ```

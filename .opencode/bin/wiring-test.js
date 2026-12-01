@@ -25,7 +25,7 @@
  *   W5  every skill declares `triggers:` or `description:`
  *   W6  every skill directory contains a SKILL.md
  *   W7  every command has a description and a body after its frontmatter
- *   W8  every agent declares a `permission:` block
+ *   W8  every agent uses V2 frontmatter (no `permission:` / `tools:` from V1)
  */
 
 const fs = require('fs');
@@ -170,9 +170,12 @@ check('W7', 'command con description y cuerpo', () => {
   return { ok: bad.length === 0, detail: bad.length ? bad.join(', ') : commandFiles.length + ' comandos' }
 })
 
-// W8 — agent declares its permission block (least privilege is opt-out here)
-check('W8', 'agent con bloque permission', () => {
-  const bad = agentFiles.filter(a => !/^permission:/m.test(fm(read(path.join(AGENTS_DIR, a + '.md')))))
+// W8 - agent uses V2 frontmatter (V1 `permission:`/`tools:` are translated but deprecated)
+check('W8', 'agent con frontmatter V2', () => {
+  const bad = agentFiles.filter(a => {
+    const fmText = fm(read(path.join(AGENTS_DIR, a + '.md')))
+    return /^permission:/m.test(fmText) || /^tools:/m.test(fmText)
+  })
   return { ok: bad.length === 0, detail: bad.length ? bad.join(', ') : agentFiles.length + ' agents' }
 })
 

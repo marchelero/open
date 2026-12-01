@@ -19,7 +19,7 @@ Starter pack portable de opencode. El "producto" son los 68 agentes, 64 slash co
 .
 ├── opencode.json          Config principal
 ├── .opencode/             PACK template (portable)
-│   ├── agents/            68 subagentes (description + mode + permission)
+│   ├── agents/            68 subagentes (description + mode + permissions/steps)
 │   ├── commands/          64 slash commands
 │   ├── plugins/           Local plugins (hookify.js, gateguard.js, cost-ledger.js, stack-env.js, deps-guard.js)
 │   ├── bin/               22 CLIs nativos
@@ -39,7 +39,7 @@ Starter pack portable de opencode. El "producto" son los 68 agentes, 64 slash co
 
 1. **Nombres de carpetas en PLURAL** (`.opencode/agents/`, `.opencode/commands/`, `.agents/skills/`). Standard oficial.
 2. **Rutas plurales nativas** (`.opencode/agents/`, `.agents/skills/`). Los symlinks legacy singulares (`.opencode/agent`, `.opencode/skill`) fueron removidos — opencode >=1.14 usa las rutas plurales; no recrearlos.
-3. **Frontmatter agentes**: `description` (required), `mode: subagent` (required), `permission:` (recomendado). `name` se infiere del filename.
+3. **Frontmatter agentes (V2)**: `description` (required), `mode: subagent` (required), `permissions:` lista ordenada V2 (opcional), `steps:` tope de pasos (opcional). `name` se infiere del filename.
 4. **Frontmatter skills**: `name` + `description`. Description third person, 1-1024 chars, "Use when...".
 5. **Slash commands en `.md` con frontmatter** (no JSON): `description` + `agent`. `agent` enruta a un especialista.
 
@@ -59,11 +59,16 @@ Starter pack portable de opencode. El "producto" son los 68 agentes, 64 slash co
 - **stack-env.js** — hook `shell.env`: inyecta `OPENCODE_STACK_*` (lenguaje, framework, runtime, package manager, monorepo, test runner, linter, formatter) en cada bash; detección compartida con `refresh-project.js` vía `bin/lib/stack-detect.js`. Opt-out `OPENCODE_STACK_ENV=0|false|off`. Self-test: `node .opencode/plugins/stack-env.js --selftest`.
 - **deps-guard.js** — guard de arranque (solo builtins): si falta `.opencode/node_modules`, lo registra (`[deps-guard] ...`) y lanza `bin/install-plugins.js` en segundo plano; no bloquea el arranque.
 
-La clave de config en `opencode.json` es `plugin` (**singular**): v1 y v2 la honran una sola vez. `plugins` (plural) es solo-v2 y v1 la descarta ("cannot be represented in V1"); declarar **ambas** carga todo dos veces en v2.
+La clave de config en `opencode.json` es `plugins` (**plural**, V2). V1 usaba `plugin` (singular): no declarar ambas, en V2 se carga todo dos veces.
 
 Los logs de auditoría van a `.opencode/logs/policy.log` y `.opencode/logs/gateguard.log` (gitignored).
 
 **Auto-install**: `cd .opencode && npm install` (postinstall corre `bin/install-plugins.js` idempotentemente). `package.json` y `package-lock.json` tracked; `node_modules/` gitignored.
+
+## External Tools (integrados)
+
+- **Archify** — diagramas de arquitectura/workflow/sequence/dataflow/lifecycle → HTML/SVG/PNG autocontenido. Skill: `archify`. CLI: `node .agents/skills/archify/bin/archify.mjs`. Uso: "analiza el repo y crea un diagrama de arquitectura con archify".
+- **AnyDoc** — convierte PDF/Word/PPT/Excel/CSV/EPUB/RTF a Markdown limpio. MCP activo: `anydoc`. Skill: `convert-documents-to-markdown`. CLI: `npx -y @firecrawl/anydoc <file>`. Uso: "convierte este archivo a markdown con anydoc".
 
 ## Skills y agentes custom del usuario
 
