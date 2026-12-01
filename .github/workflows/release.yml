@@ -25,4 +25,4 @@ jobs:
             echo "Release $tag already exists"
             exit 0
           fi
-          gh release create "$tag" --generate-notes --title "$tag"
+          gh release create "$tag" --notes-from-tag --title "$tag"
