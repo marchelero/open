@@ -84,6 +84,9 @@ jobs:
       - name: "wiring-test"
         run: node .opencode/bin/wiring-test.js
 
+      - name: "plugins-test"
+        run: node .opencode/bin/plugins-test.js
+
       - name: "installer-test"
         run: node .opencode/bin/installer-test.js
 
@@ -138,6 +141,9 @@ jobs:
 
       - name: "wiring-test"
         run: node .opencode/bin/wiring-test.js
+
+      - name: "plugins-test"
+        run: node .opencode/bin/plugins-test.js
 
       - name: "installer-test"
         run: node .opencode/bin/installer-test.js

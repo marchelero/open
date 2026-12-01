@@ -45,6 +45,7 @@ check "frontmatter" .opencode/bin/validate-frontmatter.js
 check "lockfile" .opencode/bin/verify-lockfile.js
 check "catalog digest" .opencode/bin/measure-tokens.js --digest --check
 check "docs lint" .opencode/bin/lint-docs.js --dir .
+check "plugins" .opencode/bin/plugins-test.js
 
 if [ "$fail" -ne 0 ]; then
   echo ""

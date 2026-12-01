@@ -4,6 +4,13 @@ All notable changes to this starter pack are documented here. The format follows
 
 ## [Unreleased]
 
+### Added (2026-12-01) — Tests del plugin de memoria
+
+- `plugins-test.js`: 10 casos sobre `memory.js` (digest vacío, inyección única, no duplicado,
+  subagente saltado, cap de tamaño, opt-out, output malformado).
+- CI: `plugins-test` corre en los jobs de Windows y Linux.
+- Pre-commit: `plugins-test` como gate (~0.2s).
+
 ### Added (2026-12-01) — Memoria automática entre sesiones
 
 - **Plugin `memory.js`** (`.opencode/plugins/memory.js`, auto-cargado): en `session.idle` refresca
