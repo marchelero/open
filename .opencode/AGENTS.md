@@ -22,6 +22,7 @@ Herencia obligatoria; no copiar en agentes. Extender con `## Prompt Defense Exte
 
 ## Pointers
 - Catálogo completo de skills (incluidas las 73 no anunciadas): `.opencode/skills/INDEX.md`. Si la tarea cae en un dominio que no ves entre tus skills (PDF/Office, diagramas, deploy, Stripe, i18n, notebooks…), **leé el INDEX y cargá por nombre antes de improvisar**. `/route` puntúa el catálogo entero.
+- Estructura/impacto de cambios → `/graphify` o `docs/CODEMAP.md` (si existe); no hagas grep loops para preguntas estructurales.
 - Secrets/OWASP → `security-review` · TDD → `testing` · truncación >200 líneas o CLIs externos → `pack-reference` · continuidad tras compactar → `pack-governance`.
 
 ## Routing fallback (on-demand)
