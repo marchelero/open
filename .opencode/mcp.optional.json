@@ -1,9 +1,9 @@
 {
   "_meta": {
-    "description": "Optional MCPs (NOT loaded by default). Run `/setup-mcp` to activate any of these. Activation patches `opencode.json` and restarts opencode to take effect.",
+    "description": "Optional MCPs (NOT loaded by default). Activate with `/mcp-on <name>`; it patches `opencode.json` and opencode picks it up on reload.",
     "rationale": "100% value when needed, 0% cost (no boot slowdown, no leaked tokens) when not. context7 and playwright moved here from opencode.json on 2026-08-12 (token consumption opt-in); every MCP is now user-triggered. This file is only read by `node .opencode/bin/setup-mcp.js` (manual command); opencode itself never parses it.",
-    "schema_version": 2,
-    "discoverable_via": "/setup-mcp --list",
+    "schema_version": 3,
+    "discoverable_via": "/mcp-on (no args) or node .opencode/bin/setup-mcp.js --list",
     "categories": {
       "code-hosting": [
         "github",
@@ -32,7 +32,13 @@
     "defaults": {
       "type": "local"
     },
-    "_active_context7": "2026-08-12T16:45:47.570Z"
+    "_active_context7": "2026-08-12T16:45:47.570Z",
+    "notes": [
+      "Templates, not endorsements: `status` says whether the upstream package is maintained, archived or unverified.",
+      "Commands without an @version resolve `latest` on first run. Pin before enabling (supply-chain + reproducibility).",
+      "Secrets go in `env` only, never in `command`: argv is visible in the process list.",
+      "Archived entries keep working only while the old package is still published; check `replacement` first."
+    ]
   },
   "optional_mcps": [
     {
@@ -45,7 +51,8 @@
         "@upstash/context7-mcp@3.2.3"
       ],
       "env": {},
-      "use_when": "Library/framework questions where training data may be stale (React, Next.js, Prisma, etc.) — prefer `/docs-lookup` skill."
+      "use_when": "Library/framework questions where training data may be stale (React, Next.js, Prisma, etc.) — prefer `/docs-lookup` skill.",
+      "status": "maintained"
     },
     {
       "name": "anydoc",
@@ -57,7 +64,9 @@
         "mcp-server-anydoc"
       ],
       "env": {},
-      "use_when": "Converting a local PDF/Word/PPT/Excel/CSV/EPUB/RTF file to Markdown (skill `convert-documents-to-markdown`). Activate with `/mcp-on anydoc`, disable with `/mcp-off anydoc`."
+      "use_when": "Converting a local PDF/Word/PPT/Excel/CSV/EPUB/RTF file to Markdown (skill `convert-documents-to-markdown`). Activate with `/mcp-on anydoc`, disable with `/mcp-off anydoc`.",
+      "status": "unverified",
+      "replacement": "@firecrawl/anydoc (CLI) ? the MCP wrapper is not published under this name"
     },
     {
       "name": "playwright",
@@ -69,7 +78,8 @@
         "@playwright/mcp@0.0.78"
       ],
       "env": {},
-      "use_when": "Running E2E tests, browser workflows, scraping, or visual checks."
+      "use_when": "Running E2E tests, browser workflows, scraping, or visual checks.",
+      "status": "maintained"
     },
     {
       "name": "github",
@@ -87,7 +97,9 @@
           "required": true
         }
       },
-      "use_when": "Reviewing PRs that need GitHub context, fetching issues, code search across the org, automating release notes from merged PRs."
+      "use_when": "Reviewing PRs that need GitHub context, fetching issues, code search across the org, automating release notes from merged PRs.",
+      "status": "archived",
+      "replacement": "github/github-mcp-server (Docker or binary)"
     },
     {
       "name": "postgres",
@@ -106,7 +118,10 @@
           "required": true
         }
       },
-      "use_when": "Investigating data issues, validating migrations, debugging ORM queries against real data, writing postmortems with concrete numbers."
+      "use_when": "Investigating data issues, validating migrations, debugging ORM queries against real data, writing postmortems with concrete numbers.",
+      "status": "archived",
+      "replacement": "crystaldba/postgres-mcp or @bytebase/dbhub",
+      "note": "The connection string is a positional argument, so it is visible in the process list. Use a dedicated read-only role and prefer a local socket."
     },
     {
       "name": "filesystem",
@@ -125,7 +140,8 @@
           "required": true
         }
       },
-      "use_when": "Reading config from a sibling repo, batch-renaming files, searching across multiple project roots, working with /tmp scratch dirs that opencode's built-in tools don't reach."
+      "use_when": "Reading config from a sibling repo, batch-renaming files, searching across multiple project roots, working with /tmp scratch dirs that opencode's built-in tools don't reach.",
+      "status": "unverified"
     },
     {
       "name": "sentry",
@@ -134,9 +150,7 @@
       "command": [
         "npx",
         "-y",
-        "@modelcontextprotocol/server-sentry",
-        "--auth-token",
-        "${SENTRY_AUTH_TOKEN}"
+        "@modelcontextprotocol/server-sentry"
       ],
       "env": {
         "SENTRY_AUTH_TOKEN": {
@@ -145,7 +159,9 @@
           "required": true
         }
       },
-      "use_when": "Production incident response, finding regression-causing issues, getting stack traces for incident postmortems, checking error rates before a deploy."
+      "use_when": "Production incident response, finding regression-causing issues, getting stack traces for incident postmortems, checking error rates before a deploy.",
+      "status": "archived",
+      "replacement": "getsentry/sentry-mcp"
     },
     {
       "name": "linear",
@@ -154,9 +170,7 @@
       "command": [
         "npx",
         "-y",
-        "@modelcontextprotocol/server-linear",
-        "--api-key",
-        "${LINEAR_API_KEY}"
+        "@modelcontextprotocol/server-linear"
       ],
       "env": {
         "LINEAR_API_KEY": {
@@ -165,7 +179,9 @@
           "required": true
         }
       },
-      "use_when": "Auto-creating Linear tickets from /pr-review findings, fetching acceptance criteria before implementing, updating ticket status after merging, cross-referencing PRs to tickets."
+      "use_when": "Auto-creating Linear tickets from /pr-review findings, fetching acceptance criteria before implementing, updating ticket status after merging, cross-referencing PRs to tickets.",
+      "status": "archived",
+      "replacement": "linear/linear-mcp"
     },
     {
       "name": "notion",
@@ -174,9 +190,7 @@
       "command": [
         "npx",
         "-y",
-        "@modelcontextprotocol/server-notion",
-        "--integration-token",
-        "${NOTION_API_KEY}"
+        "@modelcontextprotocol/server-notion"
       ],
       "env": {
         "NOTION_API_KEY": {
@@ -185,7 +199,9 @@
           "required": true
         }
       },
-      "use_when": "Reading product specs from Notion before implementing, searching runbooks during incident response, pulling design docs into a PRD, checking team conventions."
+      "use_when": "Reading product specs from Notion before implementing, searching runbooks during incident response, pulling design docs into a PRD, checking team conventions.",
+      "status": "archived",
+      "replacement": "@notionhq/notion-mcp-server"
     },
     {
       "name": "slack",
@@ -194,18 +210,23 @@
       "command": [
         "npx",
         "-y",
-        "@modelcontextprotocol/server-slack",
-        "--token",
-        "${SLACK_BOT_TOKEN}"
+        "@modelcontextprotocol/server-slack"
       ],
       "env": {
         "SLACK_BOT_TOKEN": {
           "description": "Slack bot token (xoxb-...) OR user token (xoxp-...). Create at https://api.slack.com/apps. Bot token needs 'channels:history', 'channels:read', 'chat:write', 'users:read' scopes for the demo workflow.",
           "secret": true,
           "required": true
+        },
+        "SLACK_TEAM_ID": {
+          "description": "Workspace (team) ID, e.g. T01234567. Required by the Slack API for most calls.",
+          "secret": false,
+          "required": true
         }
       },
-      "use_when": "Triaging unread Slack messages, posting incident updates to a channel, searching past decisions in threads, summarizing long discussions."
+      "use_when": "Triaging unread Slack messages, posting incident updates to a channel, searching past decisions in threads, summarizing long discussions.",
+      "status": "archived",
+      "replacement": "community Slack MCP servers (the official one is archived)"
     },
     {
       "name": "brave-search",
@@ -214,9 +235,7 @@
       "command": [
         "npx",
         "-y",
-        "@modelcontextprotocol/server-brave-search",
-        "--brave-api-key",
-        "${BRAVE_API_KEY}"
+        "@modelcontextprotocol/server-brave-search"
       ],
       "env": {
         "BRAVE_API_KEY": {
@@ -225,19 +244,21 @@
           "required": true
         }
       },
-      "use_when": "Looking up recent CVEs, verifying library versions before recommending, finding breaking changes in upstream APIs, fact-checking training-data claims about recent events."
+      "use_when": "Looking up recent CVEs, verifying library versions before recommending, finding breaking changes in upstream APIs, fact-checking training-data claims about recent events.",
+      "status": "archived",
+      "replacement": "brave/brave-search-mcp-server"
     },
     {
       "name": "fetch",
       "description": "Fetch any URL and return its content as markdown. Generic HTTP fetcher with HTML-to-markdown conversion. Useful for reading arbitrary web pages, API docs not in Context7, blog posts, RFCs.",
       "package": "@modelcontextprotocol/server-fetch",
       "command": [
-        "npx",
-        "-y",
-        "@modelcontextprotocol/server-fetch"
+        "uvx",
+        "mcp-server-fetch"
       ],
       "env": {},
-      "use_when": "Reading docs that Context7 doesn't have, fetching RFCs or specifications, pulling blog posts the user references, scraping GitHub raw files (use github MCP first if available)."
+      "use_when": "Reading docs that Context7 doesn't have, fetching RFCs or specifications, pulling blog posts the user references, scraping GitHub raw files (use github MCP first if available).",
+      "status": "maintained"
     },
     {
       "name": "gitlab",
@@ -246,11 +267,7 @@
       "command": [
         "npx",
         "-y",
-        "@modelcontextprotocol/server-gitlab",
-        "--token",
-        "${GITLAB_PERSONAL_ACCESS_TOKEN}",
-        "--host",
-        "${GITLAB_HOST}"
+        "@modelcontextprotocol/server-gitlab"
       ],
       "env": {
         "GITLAB_PERSONAL_ACCESS_TOKEN": {
@@ -258,13 +275,15 @@
           "secret": true,
           "required": true
         },
-        "GITLAB_HOST": {
-          "description": "GitLab host URL. Default 'https://gitlab.com'. For self-hosted: 'https://gitlab.yourcompany.com'.",
+        "GITLAB_API_URL": {
+          "description": "GitLab API base, e.g. https://gitlab.com/api/v4",
           "secret": false,
-          "required": true
+          "required": false
         }
       },
-      "use_when": "Working on a GitLab-hosted project, fetching MRs for review, searching code across a GitLab org, releasing from a GitLab CI pipeline."
+      "use_when": "Working on a GitLab-hosted project, fetching MRs for review, searching code across a GitLab org, releasing from a GitLab CI pipeline.",
+      "status": "archived",
+      "replacement": "zereight/gitlab-mcp"
     }
   ]
 }

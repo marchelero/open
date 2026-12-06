@@ -5,6 +5,29 @@ All notable changes to this starter pack are documented here. The format follows
 ## [Unreleased]
 
 
+### Changed (2026-12-06, sesión 6) — empaquetado (track 4) y tokens (track 5)
+
+**Instalador**
+- **`instructions` y `plugins` ya no se pierden**: si el proyecto tenía su propio `instructions`, el merge
+  conservador descartaba `.opencode/AGENTS.md` en silencio. Ahora los arrays de strings se unen (sin duplicar).
+- **`--prune` ya no borra lo tuyo**: respeta `.opencode/agents|commands|plugins|tools` y reporta cuántos
+  archivos dejó; `--prune-all` es el opt-in para limpiarlos.
+- **Exit code real**: si hubo errores de copia/merge, el instalador sale 1 (antes siempre 0).
+- **`mcpNamesOf`**: leía `mcp` plano (V1) y devolvía `["servers"]` en V2.
+- **Gradle**: `build.gradle` ya no se asume Kotlin (mira `build.gradle.kts` y `src/main/kotlin`).
+- **5,4 MB menos por proyecto**: no copia `skills/archify/examples` ni `skills/archify/test` (demos, no runtime).
+- **`docs/PROJECT.md`**: conserva el EOL del archivo en vez de forzar CRLF.
+
+**MCPs**
+- **context7 pasa a opt-in**: `opencode.json` queda sin bloque `mcp` → −400 tok de boot. Se activa con `/mcp-on context7`.
+- **`mcp.optional.json` v3**: los secretos salen de `command` (eran visibles en la lista de procesos) y quedan
+  solo en `env`; `SLACK_TEAM_ID` agregado; `fetch` pasa a `uvx mcp-server-fetch`; cada entrada declara
+  `status` (maintained/archived/unverified) y `replacement` cuando el paquete upstream está archivado.
+
+**Tokens**
+- 10 skills de nicho pasan a `disable-model-invocation` (siguen en `INDEX.md`, cargables por nombre).
+- **TOTAL 3.712 tok** (boot 759 · catálogo 2.953 · router 0) vs 10.987 del baseline = **−66%**.
+
 ### Changed (2026-12-06, sesión 5) — comandos y agentes: stubs, duplicados y refs muertas
 
 - **5 comandos borrados** (67 → 62): `/quality-gate` (stub de 1 línea, `/verify` ya hace el loop),
@@ -323,7 +346,7 @@ Pack 1.1 polish: bug fixes, drift cleanup, scaffolding. **+1 primary, -11 trivia
 - **102** skills (.opencode/skills)
 - **27** native CLIs (.opencode/bin)
 - **1** npm plugins + **4** local plugin(s)
-- **1** active MCPs + **13** optional MCP(s)
+- **0** active MCPs + **13** optional MCP(s)
 <!-- COUNTS-END -->` markers) in any markdown file. `--check` mode exits non-zero if any tracked file is stale. Both `build-agents-index.js` and `build-skills-index.js` now use `counts.compute()` for their footers — no more hardcoded numbers that drift.
 - **`.opencode/AGENTS.md` is now ~1.2KB lighter at boot** — see M2 above.
 - **3 scaffolders** (M3) for downstream extension without hand-writing frontmatter:

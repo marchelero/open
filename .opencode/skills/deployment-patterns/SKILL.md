@@ -3,6 +3,7 @@ name: deployment-patterns
 description: "Use when setting up CI/CD, containerizing an app, or checking production readiness before a release."
 triggers: [deployment, blue green, canary, rolling update, release strategy, rollback, strangler fig, feature flag rollout]
 origin: github.com/affaan-m/ECC
+disable-model-invocation: true
 ---
 
 # Deployment Patterns

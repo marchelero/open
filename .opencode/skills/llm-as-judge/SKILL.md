@@ -3,6 +3,7 @@ name: llm-as-judge
 description: "Use when scoring the quality of an output, diff, or report against a rubric with a stable verdict (/eval, session model)."
 triggers: [llm as judge, judge output, rubric, rubric grading, grade output, quality score, evaluate quality, score artifact, content quality, judge verdict, calibration, hallucination risk, anti leniency]
 origin: starter-pack
+disable-model-invocation: true
 ---
 
 # LLM-as-judge de calidad

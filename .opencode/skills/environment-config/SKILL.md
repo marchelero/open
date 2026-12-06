@@ -1,6 +1,7 @@
 ---
 name: environment-config
 description: "Use when setting up, reviewing, or debugging environment configuration across any project."
+disable-model-invocation: true
 ---
 
 # Environment Config Skill

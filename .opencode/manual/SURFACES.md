@@ -77,7 +77,7 @@ system prompt y permisos (revisión de código, auditoría de seguridad, plannin
 **Anti-patrón**: un servidor MCP cuyo único propósito sea imprimir texto. Usa una skill o un slash command.
 
 **Ejemplos en este pack**:
-- `context7` — resuelve library ID, recupera documentación actualizada (reemplaza los datos de entrenamiento)
+- `context7` - resuelve library ID, recupera documentación actualizada (reemplaza los datos de entrenamiento). **Opt-in**: `/mcp-on context7`
 - `anydoc` — convierte PDF/Word/PPT/Excel/CSV/EPUB/RTF a Markdown limpio
 
 ### 4. CLI / slash command (invocado por el usuario, sin prompt de agente)

@@ -325,3 +325,24 @@ Pendiente de decisión: commit de este bloque; poda B (skills sin referencias); 
 
 ### Verificaci?n
 10/10 gates verde ? lockfile re-pineado (102+68) ? `measure-tokens` TOTAL 4.683 tok.
+
+
+## Estado de ejecuci?n (2026-12-06, sesi?n 6) ? tracks 4 y 5
+
+### Track 4 ? empaquetado
+- `mergeJsonConservative`: los arrays de strings (`instructions`, `plugins`) se unen. Antes, un proyecto con su propio `instructions` nunca cargaba `.opencode/AGENTS.md` (el merge "conservador" se lo com?a en silencio).
+- `--prune`: respeta `agents/commands/plugins/tools` y reporta cu?ntos dej?; nuevo `--prune-all` para limpiarlos. Verificado con un proyecto temporal: el agente propio sobrevive.
+- Exit code 1 si `errors > 0` (antes siempre 0).
+- `mcpNamesOf`: soporta `mcp.servers` (V2) y el mapa plano V1.
+- `detectStack`: `build.gradle` ya no implica Kotlin (mira `.kts` y `src/main/kotlin`).
+- `COPY_SKIP_REL`: no copia `skills/archify/{examples,test}` (?5,4 MB por proyecto; `bin/` s?).
+- `docs/PROJECT.md`: conserva el EOL original en vez de forzar CRLF.
+- `installer-test`: la aserci?n de MCPs ya no falla cuando el pack declara 0 (52/52).
+
+### Track 5 ? tokens
+- context7 a opt-in: `opencode.json` sin bloque `mcp` ? boot 1.159 ? 759.
+- 10 skills de nicho a `disable-model-invocation` (archify, llm-as-judge, performance-budget, mcp-server-patterns, deep-research, dependency-audit, deployment-patterns, observability, environment-config, typescript-advanced-patterns): cat?logo 3.524 ? 2.953.
+- `mcp.optional.json` v3: secretos fuera de `command` (solo `env`), `SLACK_TEAM_ID`, `fetch` por `uvx`, `status`/`replacement` por entrada.
+
+### Verificaci?n
+10/10 gates verde ? lockfile re-pineado ? `measure-tokens` **TOTAL 3.712** (boot 759 ? cat?logo 2.953 ? router 0) vs 10.987 baseline = **?66%**.

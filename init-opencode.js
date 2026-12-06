@@ -16,8 +16,9 @@
  *   reported. Each install writes `.opencode/.pack-manifest.json`; on the next
  *   install, files listed there that the new pack no longer ships are removed
  *   (obsolete leftovers), without ever touching user files. For a manifest-less
- *   old install, `--prune` performs that cleanup once, removing any `.opencode/`
- *   file the new pack no longer ships (agents/commands included) — never
+ *   old install, `--prune` performs that cleanup once, removing `.opencode/`
+ *   files the new pack no longer ships but keeping agents/commands/plugins/tools
+ *   (they may be the project's own); `--prune-all` also cleans those. Never
  *   `.opencode/skills/`, `.agents/skills/` or `docs/`. It prints every path it removes.
  *
  * WHAT IT DOES NOT DO
@@ -42,7 +43,7 @@
  * Usage:
  *   node init-opencode.js [--project-path <dir>] [--pack-path <dir>]
  *                         [--stack <name>] [--all-agents]
- *                         [--skip-install] [--skip-docs] [--force] [--prune]
+ *                         [--skip-install] [--skip-docs] [--force] [--prune|--prune-all]
  *                         [--no-hooks] [--no-graph]
  *
  *   --project-path  target project            (default: process.cwd())
@@ -53,10 +54,11 @@
  *   --skip-install  skip the `npm install` of plugins
  *   --skip-docs     skip the docs/ skeleton
  *   --force         accepted for compatibility: the installer never prompts
- *   --prune         force cleanup of a manifest-less old install: removes every
- *                   .opencode/ file the new pack no longer ships (agents and
- *                   commands included). Also runs alongside a manifest. Never
- *                   touches .agents/skills/ or docs/. Prints every deletion.
+ *   --prune         cleanup of a manifest-less old install: removes .opencode/
+ *                   files the new pack no longer ships, except agents/commands/
+ *                   plugins/tools (may be the project's own). Never touches
+ *                   .opencode/skills/, .agents/skills/ or docs/. Prints deletions.
+ *   --prune-all     same, but also removes stale agents/commands/plugins/tools.
  *
  * Exit codes:
  *   0 = installed (possibly with warnings)
@@ -116,12 +118,18 @@ const STACK_KEEP = {
 // npm install phase (52 MB / 3.4k files in the pack), .git is the pack's own
 // history and must not leak into the target project.
 const SKIP_DIR_NAMES = new Set(['node_modules', '.git']);
-
 // Pack-maintenance-only files that must NOT land in an installed project:
 // eval-static.js asserts full-pack invariants (agents == 67, etc.) and needs
 // `evals/`, which is not shipped. Running it in a stack-filtered install would
 // always fail. It stays in the pack repo / CI, not in user projects.
 const SKIP_FILE_NAMES = new Set(['eval-static.js']);
+
+// Paths (relative to `.opencode/`) that are demos/tests of a skill, not runtime
+// assets: they add ~5.4 MB per installed project and nothing loads them.
+const COPY_SKIP_REL = new Set([
+  'skills/archify/examples',
+  'skills/archify/test',
+]);
 
 const SEP = '='.repeat(52);
 const DASH = '-'.repeat(52);
@@ -192,14 +200,15 @@ function countFilesDeep(dir) {
 function usage() {
   console.log('Uso: node init-opencode.js [--project-path <dir>] [--pack-path <dir>]');
   console.log('                           [--stack <name>] [--all-agents]');
-  console.log('                           [--skip-install] [--skip-docs] [--force] [--prune]');
+  console.log('                           [--skip-install] [--skip-docs] [--force] [--prune|--prune-all]');
   console.log('                           [--no-hooks] [--no-graph]');
   console.log('');
   console.log('  --no-hooks  no instala .githooks/ ni toca core.hooksPath');
   console.log('  --no-graph  no intenta instalar/construir el grafo Graphify (opt-in)');
-  console.log('  --prune   limpieza forzada de una instalacion vieja: borra TODO archivo');
-  console.log('            de .opencode/ que el pack nuevo ya no trae (incluye agents/commands).');
+  console.log('  --prune   limpieza de una instalacion vieja SIN manifest: borra lo que el pack');
+  console.log('            nuevo ya no trae, pero respeta agents/commands/plugins/tools (pueden ser tuyos).');
   console.log('            Nunca toca tus skills ni docs/. Imprime cada borrado.');
+  console.log('  --prune-all  como --prune, pero tambien limpia agents/commands/plugins/tools.');
 }
 
 // ---------------------------------------------------------------------------
@@ -207,9 +216,9 @@ function usage() {
 // ---------------------------------------------------------------------------
 
 function parseArgs(argv) {
-  const opts = { projectPath: '', packPath: '', stack: '', allAgents: false, skipInstall: false, skipDocs: false, prune: false, graph: true, hooks: true };
+  const opts = { projectPath: '', packPath: '', stack: '', allAgents: false, skipInstall: false, skipDocs: false, prune: false, pruneAll: false, graph: true, hooks: true };
   const valueFlags = { '--project-path': 'projectPath', '--pack-path': 'packPath', '--stack': 'stack' };
-  const boolFlags = { '--all-agents': 'allAgents', '--skip-install': 'skipInstall', '--skip-docs': 'skipDocs', '--prune': 'prune', '--force': true };
+  const boolFlags = { '--all-agents': 'allAgents', '--skip-install': 'skipInstall', '--skip-docs': 'skipDocs', '--prune': 'prune', '--prune-all': 'pruneAll', '--force': true };
 
   for (let i = 0; i < argv.length; i++) {
     let arg = argv[i];
@@ -276,7 +285,13 @@ function detectStack(p) {
     if (fs.readdirSync(p).some(f => f.toLowerCase().endsWith('.csproj'))) return 'csharp';
   } catch { /* dir ilegible -> seguimos */ }
   if (has('pom.xml')) return 'java';
-  if (has('build.gradle')) return 'kotlin';
+  // Gradle alone is ambiguous (Java or Kotlin). Only call it Kotlin when the
+  // sources say so; a plain `build.gradle` in a Java repo is Java.
+  if (has('build.gradle') || has('build.gradle.kts')) {
+    const kotlinSrc = ['src/main/kotlin', 'src/test/kotlin'].some((d) => fs.existsSync(path.join(p, d)));
+    if (has('build.gradle.kts') || kotlinSrc) return 'kotlin';
+    return 'java';
+  }
   if (has('composer.json')) return 'php';
   if (has('Package.swift')) return 'swift';
   if (has('package.json')) return 'node';
@@ -296,17 +311,19 @@ function detectStack(p) {
  *   - src === dest (installer run against the pack itself);
  *   - node_modules / .git (regenerated history or verbatim deps).
  */
-function copyDirChildren(src, dest) {
+function copyDirChildren(src, dest, rel = '') {
   fs.mkdirSync(dest, { recursive: true });
   for (const entry of fs.readdirSync(src, { withFileTypes: true })) {
     if (SKIP_DIR_NAMES.has(entry.name) || SKIP_FILE_NAMES.has(entry.name)) continue;
+    const childRel = rel ? rel + '/' + entry.name : entry.name;
+    if (COPY_SKIP_REL.has(childRel)) continue;
     const s = path.join(src, entry.name);
     const d = path.join(dest, entry.name);
     let st = null;
     try { st = fs.lstatSync(s); } catch { continue; }
     if (st.isSymbolicLink()) continue;
     if (path.resolve(s) === path.resolve(d)) continue;
-    if (st.isDirectory()) copyDirChildren(s, d);
+    if (st.isDirectory()) copyDirChildren(s, d, childRel);
     else if (st.isFile()) fs.copyFileSync(s, d);
   }
 }
@@ -360,6 +377,9 @@ const PACK_MANIFEST = '.opencode/.pack-manifest.json';
 // that are not in the pack, so it is opt-in and prints every deletion.
 const PRUNE_KEEP = new Set(['.opencode/.stack', '.opencode/.pack-manifest.json', '.opencode/.deps-guard.lock']);
 const PRUNE_KEEP_PREFIXES = ['.opencode/node_modules/', '.opencode/logs/', '.opencode/state/', '.opencode/skills/'];
+// User-owned surfaces inside .opencode/: a manifest-less --prune must not delete
+// someone's own agents/commands/plugins. `--prune-all` opts into that cleanup.
+const PRUNE_KEEP_USER = ['.opencode/agents/', '.opencode/commands/', '.opencode/plugins/', '.opencode/tools/'];
 
 /** Sorted posix-relative paths of every file under root (skips node_modules/.git,
  *  symlinks, and SKIP_FILE_NAMES), relative to `base`. */
@@ -483,10 +503,19 @@ function mergeJsonConservative(src, dest, description) {
     const srcObj = JSON.parse(srcText);
     let changed = false;
     const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
+    const isStrArr = (v) => Array.isArray(v) && v.every((x) => typeof x === 'string');
     for (const key of Object.keys(srcObj)) {
       if (!(key in dst)) {
         dst[key] = srcObj[key];
         changed = true;
+        continue;
+      }
+      // Additive arrays of strings (instructions, plugins): the project's entries
+      // must NOT shadow the pack's, or `.opencode/AGENTS.md` never loads.
+      if (isStrArr(srcObj[key]) && isStrArr(dst[key])) {
+        for (const v of srcObj[key]) {
+          if (!dst[key].includes(v)) { dst[key].push(v); changed = true; }
+        }
         continue;
       }
       // Nested objects that grow by key: mcp / skills / plugin
@@ -555,7 +584,12 @@ function runNodeStatus(args, cwd) {
 function mcpNamesOf(file) {
   try {
     const cfg = JSON.parse(readText(file) || '');
-    if (cfg && cfg.mcp && typeof cfg.mcp === 'object' && !Array.isArray(cfg.mcp)) return Object.keys(cfg.mcp);
+    const m = cfg && cfg.mcp;
+    if (!m || typeof m !== 'object' || Array.isArray(m)) return [];
+    // V2 shape: { mcp: { servers: { name: {...} } } }
+    if (m.servers && typeof m.servers === 'object' && !Array.isArray(m.servers)) return Object.keys(m.servers);
+    // V1 shape: { mcp: { name: {...} } }
+    return Object.keys(m).filter((k) => m[k] && typeof m[k] === 'object' && !Array.isArray(m[k]));
   } catch { /* sin config o JSON roto */ }
   return [];
 }
@@ -801,11 +835,18 @@ function main() {
     // Removes any .opencode/ file not in the new pack (except runtime/deps).
     if (opts.prune) {
       const projectFiles = walkFilesRel(path.join(projectPath, '.opencode'), projectPath);
+      let keptUser = 0;
       for (const rel of projectFiles) {
         if (packFileSet.has(rel)) continue;
         if (PRUNE_KEEP.has(rel)) continue;
         if (PRUNE_KEEP_PREFIXES.some((p) => rel.startsWith(p))) continue;
+        if (!opts.pruneAll && PRUNE_KEEP_USER.some((p) => rel.startsWith(p))) { keptUser++; continue; }
         obsoleteSet.add(rel);
+      }
+      if (keptUser > 0) {
+        console.log('');
+        console.log('[UPGRADE] --prune dejo ' + keptUser + ' archivo(s) en agents/commands/plugins/tools');
+        console.log('          (pueden ser tuyos). Para limpiarlos tambien: --prune-all');
       }
     }
     const obsolete = [...obsoleteSet].sort();
@@ -958,10 +999,11 @@ function main() {
           const marker = '## Recent Activity';
           const idx = raw.toLowerCase().indexOf(marker.toLowerCase());
           if (idx >= 0) {
+            const eol = raw.includes('\r\n') ? '\r\n' : '\n';
             const head = raw.slice(0, idx).replace(/[ \r\n]+$/, '');
-            const clean = head + '\r\n\r\n' + marker + '\r\n' +
-              '<!-- auto-managed: appended by project-init.js. Do not edit by hand. -->\r\n\r\n' +
-              '<!-- (no activity detected yet) -->\r\n';
+            const clean = head + eol + eol + marker + eol +
+              '<!-- auto-managed: appended by project-init.js. Do not edit by hand. -->' + eol + eol +
+              '<!-- (no activity detected yet) -->' + eol;
             fs.writeFileSync(projectDest, clean, 'utf8');
           }
         } catch (e) {
@@ -1270,6 +1312,8 @@ function main() {
 
   console.log('');
   console.log(SEP);
+  // A failed copy/merge must be visible to scripts and CI, not just in the log.
+  if (errors > 0) process.exitCode = 1;
 }
 
 try {

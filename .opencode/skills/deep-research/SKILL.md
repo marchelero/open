@@ -1,6 +1,7 @@
 ---
 name: deep-research
 description: "Use when the user needs thorough, multi-source research on a technical topic, library, architecture pattern, or market analysis."
+disable-model-invocation: true
 ---
 
 # Deep Research Skill

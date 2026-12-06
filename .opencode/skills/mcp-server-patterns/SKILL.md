@@ -3,6 +3,7 @@ name: mcp-server-patterns
 description: "Use this skill when building MCP servers with Node/TypeScript SDK. Covers tools, resources, prompts, Zod validation, stdio vs Streamable HTTP."
 triggers: [MCP, model-context-protocol, server, tool, resource, prompt, stdio]
 origin: starter-pack
+disable-model-invocation: true
 ---
 
 # MCP Server Patterns

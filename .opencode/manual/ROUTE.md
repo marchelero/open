@@ -103,7 +103,7 @@
 | Agente | Qué hace | Cuándo usarlo |
 |--------|----------|---------------|
 | `code-explorer` | Traza paths de ejecución, mapea capas, documenta dependencias | Onboarding en un repo nuevo, antes de un cambio grande |
-| `docs-lookup` | Recupera docs actualizadas de librerías vía Context7 | Cuando necesitas referencia actual de la API, no datos de entrenamiento |
+| `docs-lookup` | Recupera docs actualizadas de librerías vía Context7 (opt-in: `/mcp-on context7`) | Cuando necesitas referencia actual de la API, no datos de entrenamiento |
 
 ## "Quiero mantener / limpiar"
 

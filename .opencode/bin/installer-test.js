@@ -273,7 +273,9 @@ function t2() {
   const packMcpNames = Object.keys(mcpServers(packCfg));
   const destMcpNames = Object.keys(mcpServers(j));
   const missingMcp = packMcpNames.filter(n => destMcpNames.indexOf(n) === -1);
-  if (packMcpNames.length > 0 && missingMcp.length === 0) {
+  if (packMcpNames.length === 0) {
+    ok('el pack no declara MCPs activos (todos opt-in): 0 en boot');
+  } else if (missingMcp.length === 0) {
     ok('opencode.json anade los ' + packMcpNames.length + ' MCP(s) del pack: ' + packMcpNames.join(', '));
   } else {
     bad('faltan MCPs del pack (faltan: ' + missingMcp.join(', ') + ' / pack declara: ' + packMcpNames.join(', ') + ')');

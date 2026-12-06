@@ -15,7 +15,7 @@
 - **102** skills (.opencode/skills)
 - **27** native CLIs (.opencode/bin)
 - **1** npm plugins + **4** local plugin(s)
-- **1** active MCPs + **13** optional MCP(s)
+- **0** active MCPs + **13** optional MCP(s)
 <!-- COUNTS-END -->
 
 Detalles:

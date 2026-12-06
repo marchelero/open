@@ -3,6 +3,7 @@ name: typescript-advanced-patterns
 description: "Use this skill when working with advanced TypeScript patterns."
 triggers: [typescript, typescript patterns, zod, trpc, type safe, branded types, discriminated unions, runtime validation]
 origin: starter-pack
+disable-model-invocation: true
 ---
 
 # TypeScript Advanced Patterns

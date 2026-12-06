@@ -3,6 +3,7 @@ name: performance-budget
 description: "Use when defining or enforcing performance budgets for web pages: Core Web Vitals, bundle size, load time, and slow-page regressions."
 triggers: [performance, budget, LCP, FID, CLS, bundle size, load time, Core Web Vitals, threshold, metric, optimization, speed, slow, regresión, rendering, paint, TTI, TBT, FCP,ighthouse]
 origin: starter-pack
+disable-model-invocation: true
 ---
 
 # Performance Budget Skill

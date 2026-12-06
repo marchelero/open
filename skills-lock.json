@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "generated": "2026-12-06T17:57:20.358Z",
+  "generated": "2026-12-06T18:02:26.807Z",
   "skills": {
     "accessibility": {
       "path": ".opencode/skills/accessibility/SKILL.md",
@@ -24,7 +24,7 @@
     },
     "archify": {
       "path": ".opencode/skills/archify/SKILL.md",
-      "sha256": "db382e04e5ff99a096cb705348b68a7a7e5da090a8a7af35ef6ae1d9a58a1404"
+      "sha256": "fc57add0ebba588a32d18e37e2c1889433d3f203df92f864f41ee41ed78560e7"
     },
     "architecture-decision-records": {
       "path": ".opencode/skills/architecture-decision-records/SKILL.md",
@@ -102,15 +102,15 @@
     },
     "deep-research": {
       "path": ".opencode/skills/deep-research/SKILL.md",
-      "sha256": "839cb864dd05b7c3000e4862467d8c39ba595ae8e20ea0cbe885ddcc473b4ee6"
+      "sha256": "858171d337ceb6ddcf4a40621f7c365297190cfbbbf96c751c071430b31561e7"
     },
     "dependency-audit": {
       "path": ".opencode/skills/dependency-audit/SKILL.md",
-      "sha256": "d151c95b7b9cd93f1db653033146a11cc30a0b21616fb2a1f9526418bcd92bb7"
+      "sha256": "2aa5d593c9e3fe3bcad21200cf2e1128ea5bc315e040419e16b41913da0b5aa0"
     },
     "deployment-patterns": {
       "path": ".opencode/skills/deployment-patterns/SKILL.md",
-      "sha256": "e61fc7c74896b99135906782c60aae4bd2331e33f1f122b305ef0f98ae801e4e"
+      "sha256": "d1586271f633f7d14fb261e922bfcffd65addd170cfca3f32eb1687217444c52"
     },
     "django-patterns": {
       "path": ".opencode/skills/django-patterns/SKILL.md",
@@ -156,7 +156,7 @@
     },
     "environment-config": {
       "path": ".opencode/skills/environment-config/SKILL.md",
-      "sha256": "0fd10fc1d8574fa0abba55b577859302bbc8a064ba937b14ababd07acdad85f3"
+      "sha256": "1a7f916ed9fb0fb15cfec9076b850dca8627248ec5e4f8a97b5f78f951a7c51e"
     },
     "error-handling": {
       "path": ".opencode/skills/error-handling/SKILL.md",
@@ -234,11 +234,11 @@
     },
     "llm-as-judge": {
       "path": ".opencode/skills/llm-as-judge/SKILL.md",
-      "sha256": "ccb9edf8e6717065cbf256b31a175ec948f9df7b95f7b68409d2278e3282b3cf"
+      "sha256": "0088515e6983c7a59b5ca93b11608d57278f21d2f9c46fcf144d1ca9548284e8"
     },
     "mcp-server-patterns": {
       "path": ".opencode/skills/mcp-server-patterns/SKILL.md",
-      "sha256": "95cda06d856ea0a8bc65ffe28f3c69815b267fb6188823a3ea6fbaf2be58c960"
+      "sha256": "ababc318d9c76b525ec4422e91ab2b6648987348016f2ac443bd4e51432a4f37"
     },
     "message-queue-patterns": {
       "path": ".opencode/skills/message-queue-patterns/SKILL.md",
@@ -274,7 +274,7 @@
     },
     "observability": {
       "path": ".opencode/skills/observability/SKILL.md",
-      "sha256": "3c6e3d811b85e32be742ba71afa84d197d026de7a3cb8df39c533dbe61c8ed5a"
+      "sha256": "60503868a5a69e778b5c2dc9dd9ee6c46f2c4935f14f0b68addc452e8817a6c0"
     },
     "open-montage": {
       "path": ".opencode/skills/open-montage/SKILL.md",
@@ -297,7 +297,7 @@
     },
     "performance-budget": {
       "path": ".opencode/skills/performance-budget/SKILL.md",
-      "sha256": "3f316ce3bc231fe0f0f936cc7dd1869b6d013ebcd31d20173c68ebeea320f8c0"
+      "sha256": "322f2ffde29d89451b84bc25f56c85095ad8bce5e7978a5c5f81ff5ecd6a401a"
     },
     "persistent-memory": {
       "path": ".opencode/skills/persistent-memory/SKILL.md",
@@ -407,7 +407,7 @@
     },
     "typescript-advanced-patterns": {
       "path": ".opencode/skills/typescript-advanced-patterns/SKILL.md",
-      "sha256": "cb53ea836d38bb58b1c0806194fd17a1dfc0d590f2547699d6155d3b4a26ebd7"
+      "sha256": "80e0c00ec4f57fcc5d63ab72e92d0531f4f64f6fce74c568619dab5579646aa3"
     },
     "ui-design": {
       "path": ".opencode/skills/ui-design/SKILL.md",
