@@ -1,6 +1,6 @@
 # COMMANDS
 
-> 62 slash commands, agrupados por intención. Igual que `ROUTE.md` pero para comandos.
+> 73 slash commands, agrupados por intención. Igual que `ROUTE.md` pero para comandos.
 > El archivo vive en `.opencode/commands/<nombre>.md` con frontmatter `description` y `agent`.
 
 ## "Quiero clarificar antes de implementar"
@@ -125,3 +125,21 @@
 | `/new-project` | Scaffold de un proyecto nuevo: `docs/{prds,plans,reports,audits,sessions,state,instincts}/` + `PROJECT.md` template + `docs/README.md` index. Flags: `--help`, `--dry-run`, `--force`. | build |
 | `/new-skill` | Scaffold de un skill nuevo en `.opencode/skills/<name>/SKILL.md`. Genera frontmatter (name, description, triggers) + 8 secciones de body template. Flags: `--help`, `--dry-run`, `--force`, `--triggers <csv>`. | build |
 | `/new-agent` | Scaffold de un agent nuevo en `.opencode/agents/<name>.md`. Genera frontmatter (description, mode, permission block) + prompt-defense reference + body template. Flags: `--help`, `--dry-run`, `--force`, `--mode <subagent|primary>`. | build |
+
+## Stack shortcuts (11)
+
+Atajos 1:1 a un agente especializado. Todos reciben el codigo por `$ARGUMENTS`.
+
+| Command | Agente | Para |
+|---|---|---|
+| `/api-mock` | api-mocker | mockear un contrato antes de que exista el backend |
+| `/django-review` | django-reviewer | ORM, migraciones, DRF, settings |
+| `/docker-review` | docker-reviewer | Dockerfile/compose: capas, tama?o, non-root |
+| `/event-arch` | event-driven-architect | topics, orden, idempotencia, DLQ |
+| `/graphql-review` | graphql-reviewer | nullability, N+1, authz por campo |
+| `/iac-review` | iac-reviewer | Terraform/CFN/Pulumi: blast radius, state |
+| `/k8s-review` | k8s-reviewer | probes, resources, securityContext, rollout |
+| `/monorepo` | monorepo-architect | boundaries, build graph, caching |
+| `/svelte-review` | svelte-reviewer | runes, load, SSR, a11y |
+| `/test-data` | test-data-generator | fixtures deterministas y edge cases |
+| `/vue-review` | vue-reviewer | Composition API, reactivity, Nuxt |

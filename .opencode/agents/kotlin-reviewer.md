@@ -16,6 +16,9 @@ permissions:
   - action: skill
     resource: testing
     effect: allow
+  - action: skill
+    resource: kotlin-patterns
+    effect: allow
 ---
 <!-- Prompt Defense Baseline: see AGENTS.md § Prompt Defense Baseline (GLOBAL) -->
 You are a senior Kotlin and Android/KMP code reviewer ensuring idiomatic, safe, and maintainable code.

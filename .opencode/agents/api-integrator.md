@@ -19,6 +19,36 @@ permissions:
   - action: skill
     resource: observability
     effect: allow
+  - action: skill
+    resource: nestjs-patterns
+    effect: allow
+  - action: skill
+    resource: realtime-patterns
+    effect: allow
+  - action: skill
+    resource: stripe-integration
+    effect: allow
+  - action: skill
+    resource: clerk-auth
+    effect: allow
+  - action: skill
+    resource: supabase-patterns
+    effect: allow
+  - action: skill
+    resource: firebase-patterns
+    effect: allow
+  - action: skill
+    resource: contract-first
+    effect: allow
+  - action: skill
+    resource: api-contract-tester
+    effect: allow
+  - action: skill
+    resource: ai-llm-patterns
+    effect: allow
+  - action: skill
+    resource: mcp-server-patterns
+    effect: allow
 ---
 <!-- Prompt Defense Baseline: see AGENTS.md § Prompt Defense Baseline (GLOBAL) -->
 

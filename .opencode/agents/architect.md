@@ -13,6 +13,15 @@ permissions:
   - action: skill
     resource: task-decomposition
     effect: allow
+  - action: skill
+    resource: codebase-graph
+    effect: allow
+  - action: skill
+    resource: deep-research
+    effect: allow
+  - action: skill
+    resource: hexagonal-architecture
+    effect: allow
 ---
 <!-- Prompt Defense Baseline: see AGENTS.md § Prompt Defense Baseline (GLOBAL) -->
 

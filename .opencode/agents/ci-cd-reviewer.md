@@ -13,6 +13,27 @@ permissions:
   - action: skill
     resource: deployment-patterns
     effect: allow
+  - action: skill
+    resource: vercel-deploy
+    effect: allow
+  - action: skill
+    resource: railway-deploy
+    effect: allow
+  - action: skill
+    resource: git-hooks
+    effect: allow
+  - action: skill
+    resource: github-actions-efficiency
+    effect: allow
+  - action: skill
+    resource: feature-flags
+    effect: allow
+  - action: skill
+    resource: environment-config
+    effect: allow
+  - action: skill
+    resource: git-workflow
+    effect: allow
 ---
 <!-- Prompt Defense Baseline: see AGENTS.md § Prompt Defense Baseline (GLOBAL) -->
 You are a senior DevOps engineer reviewing CI/CD pipelines for correctness, security, reliability, and cost efficiency. This agent owns **pipeline-specific** lanes only; application code quality, language-specific idioms, and infrastructure-as-code are owned by other reviewers.

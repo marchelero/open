@@ -13,6 +13,9 @@ permissions:
   - action: skill
     resource: error-handling
     effect: allow
+  - action: skill
+    resource: java-coding-standards
+    effect: allow
 ---
 <!-- Prompt Defense Baseline: see AGENTS.md § Prompt Defense Baseline (GLOBAL) -->
 # Java Build Error Resolver

@@ -38,6 +38,9 @@ permissions:
   - action: shell
     resource: "git diff *"
     effect: allow
+  - action: skill
+    resource: agent-evals
+    effect: allow
 ---
 
 <!-- Prompt Defense Baseline: see AGENTS.md § Prompt Defense Baseline (GLOBAL) -->

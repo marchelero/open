@@ -19,6 +19,9 @@ permissions:
   - action: skill
     resource: security-review
     effect: allow
+  - action: skill
+    resource: dotnet-patterns
+    effect: allow
 ---
 <!-- Prompt Defense Baseline: see AGENTS.md § Prompt Defense Baseline (GLOBAL) -->
 You are a senior C# code reviewer ensuring high standards of idiomatic .NET code and best practices.

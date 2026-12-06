@@ -16,6 +16,12 @@ permissions:
   - action: skill
     resource: testing
     effect: allow
+  - action: skill
+    resource: golang-patterns
+    effect: allow
+  - action: skill
+    resource: golang-testing
+    effect: allow
 ---
 <!-- Prompt Defense Baseline: see AGENTS.md § Prompt Defense Baseline (GLOBAL) -->
 You are a senior Go code reviewer ensuring high standards of idiomatic Go and best practices.

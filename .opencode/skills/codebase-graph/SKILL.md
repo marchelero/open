@@ -2,6 +2,7 @@
 disable-model-invocation: true
 name: codebase-graph
 description: "Use when the user wants to understand codebase structure through interactive knowledge graphs, dependency visualization, or architecture mapping."
+triggers: [graph, grafo, "knowledge graph", "dependency graph", dependencias, codebase, repositorio, relaciones, "architecture map", "mapa de codigo", "mapa de código"]
 ---
 
 # Codebase Graph Skill

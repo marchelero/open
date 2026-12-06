@@ -11,6 +11,12 @@ permissions:
   - action: skill
     resource: api-design
     effect: allow
+  - action: skill
+    resource: contract-first
+    effect: allow
+  - action: skill
+    resource: api-contract-tester
+    effect: allow
 ---
 <!-- Prompt Defense Baseline: see AGENTS.md § Prompt Defense Baseline (GLOBAL) -->
 # API Mocker

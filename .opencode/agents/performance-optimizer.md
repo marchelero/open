@@ -13,6 +13,18 @@ permissions:
   - action: skill
     resource: debugging-patterns
     effect: allow
+  - action: skill
+    resource: redis-patterns
+    effect: allow
+  - action: skill
+    resource: webassembly-patterns
+    effect: allow
+  - action: skill
+    resource: edge-computing
+    effect: allow
+  - action: skill
+    resource: vercel-react-best-practices
+    effect: allow
 ---
 <!-- Prompt Defense Baseline: see AGENTS.md § Prompt Defense Baseline (GLOBAL) -->
 # Performance Optimizer

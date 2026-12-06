@@ -17,6 +17,24 @@ permissions:
   - action: skill
     resource: docs-writing
     effect: allow
+  - action: skill
+    resource: user-manual-generator
+    effect: allow
+  - action: skill
+    resource: convert-documents-to-markdown
+    effect: allow
+  - action: skill
+    resource: docx
+    effect: allow
+  - action: skill
+    resource: pdf
+    effect: allow
+  - action: skill
+    resource: pptx
+    effect: allow
+  - action: skill
+    resource: open-montage
+    effect: allow
 ---
 <!-- Prompt Defense Baseline: see AGENTS.md § Prompt Defense Baseline (GLOBAL) -->
 

@@ -9,7 +9,7 @@ Pack portable de opencode. Cópialo a cualquier proyecto, reinicia opencode y em
 > Regenerate: `node .opencode/bin/counts.js --update <files...>`
 
 - **68** agents (.opencode/agents)
-- **62** commands (.opencode/commands)
+- **73** commands (.opencode/commands)
 - **102** skills (.opencode/skills)
 - **27** native CLIs (.opencode/bin)
 - **1** npm plugins + **4** local plugin(s)
@@ -40,12 +40,14 @@ Después de copiar el pack, **corré esto una vez** en el proyecto destino:
 cd .opencode && npm install
 ```
 
-Baja el plugin (dcp) + `@opencode-ai/plugin` peer. Sin esto opencode puede colgarse al boot porque el plugin no carga. El script `install-plugins.js` es idempotente **y auto-reparable**: verifica cada dependencia declarada y reinstala si falta (no salta solo porque `node_modules/` exista). Además, el plugin `deps-guard.js` detecta deps faltantes al arrancar, lo registra (`[deps-guard] ...`) y lanza la instalación **en segundo plano**.
+Baja `@tarquinen/opencode-dcp` (compresión de contexto) y su peer `@opencode-ai/plugin`. **Los 4 plugins locales del pack no tienen dependencias**: sin `npm install` el pack funciona, pero dcp no carga. El script `install-plugins.js` es idempotente **y auto-reparable**: verifica cada dependencia declarada y reinstala si falta (no salta solo porque `node_modules/` exista). Además, el plugin `deps-guard.js` detecta deps faltantes al arrancar, lo registra (`[deps-guard] ...`) y lanza la instalación **en segundo plano**.
+
+> **Peso**: `npm install` deja ~146 MB en `.opencode/node_modules` (dcp arrastra `effect`, `tiktoken`, `typescript`, `@babel`, `web-tree-sitter`). Si no querés ese peso, instalá con `--skip-install` y quitá `@tarquinen/opencode-dcp` de `plugins` en `opencode.json`; perdés la compresión automática, nada más.
 
 ### Si opencode se cuelga al boot o la UI no responde
 
-1. `cd .opencode && npm install` — ¿lo corriste? Sin esto, sin plugins. **El desktop embebido falla en silencio sin error visible**; el log sí lo dice: `~/.local/share/opencode/log/opencode.log`.
-2. `opencode debug config` — verifica config mergeada (plugins, MCPs, instructions)
+1. `cd .opencode && npm install` — ¿lo corriste? Sin esto no carga dcp (los plugins del pack no necesitan deps). **El desktop embebido falla en silencio sin error visible**; el log sí lo dice: `~/.local/share/opencode/log/opencode.log`.
+2. `/pack-doctor` (o `node .opencode/bin/check-runtime.js`) — diagnostica runtime, config, plugins y deps sin volcar prompts
 3. `opencode debug agents` — verifica agents y sus permisos resueltos
 4. Node 20+ recomendado (Node 18 funciona con warnings `EBADENGINE`)
 5. Un MCP opt-in (context7, anydoc) suma 10-30s en el primer boot del proyecto (npx descarga). Después es instant (versiones pineadas).

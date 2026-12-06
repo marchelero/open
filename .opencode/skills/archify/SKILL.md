@@ -1,6 +1,7 @@
 ---
 name: archify
-description: "Use when visualizing architecture, infrastructure, topology, workflows, API sequences, or dataflow."
+description: "Use when creating or visualizing a system diagram: infrastructure, topology, workflows, API sequences, or dataflow."
+triggers: [diagram, diagrama, "architecture diagram", "diagrama de arquitectura", topology, topología, workflow, flujo, sequence, secuencia, dataflow, erd, visualizar, visualize]
 license: MIT
 metadata:
   version: "2.17"

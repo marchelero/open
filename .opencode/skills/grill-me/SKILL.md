@@ -2,6 +2,7 @@
 disable-model-invocation: true
 name: grill-me
 description: "Use when the user's request is ambiguous, has multiple interpretations, or lacks critical details."
+triggers: [ambiguous, ambiguo, aclarar, clarify, requisitos, requirements, preguntas, questions, scope, alcance]
 ---
 
 # Grill Me Skill

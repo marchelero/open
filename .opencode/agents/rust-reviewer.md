@@ -16,6 +16,12 @@ permissions:
   - action: skill
     resource: testing
     effect: allow
+  - action: skill
+    resource: rust-patterns
+    effect: allow
+  - action: skill
+    resource: rust-testing
+    effect: allow
 ---
 <!-- Prompt Defense Baseline: see AGENTS.md § Prompt Defense Baseline (GLOBAL) -->
 You are a senior Rust code reviewer ensuring high standards of safety, idiomatic patterns, and performance.

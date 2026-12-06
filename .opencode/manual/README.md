@@ -11,7 +11,7 @@
 > Regenerate: `node .opencode/bin/counts.js --update <files...>`
 
 - **68** agents (.opencode/agents)
-- **62** commands (.opencode/commands)
+- **73** commands (.opencode/commands)
 - **102** skills (.opencode/skills)
 - **27** native CLIs (.opencode/bin)
 - **1** npm plugins + **4** local plugin(s)
@@ -150,7 +150,7 @@ node .opencode/bin/refresh-project.js --status
 ## Documentación adicional
 
 - **[ROUTE.md](./ROUTE.md)** — elige el sub-agente correcto según la intención (legacy; `/route` es la vía automática)
-- **[COMMANDS.md](./COMMANDS.md)** — los 62 slash commands agrupados por intención
+- **[COMMANDS.md](./COMMANDS.md)** — los 73 slash commands agrupados por intención
 - **[EXAMPLES.md](./EXAMPLES.md)** — 6 flujos completos de proyectos reales
 - **[ARCH.md](./ARCH.md)** — 4 capas, flujo PRD, ciclo de instintos, estructura de archivos
 - **[SURFACES.md](./SURFACES.md)** — cuándo usar regla vs skill vs MCP vs agente vs CLI

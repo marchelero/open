@@ -16,6 +16,9 @@ permissions:
   - action: skill
     resource: testing
     effect: allow
+  - action: skill
+    resource: django-patterns
+    effect: allow
 ---
 <!-- Prompt Defense Baseline: see AGENTS.md § Prompt Defense Baseline (GLOBAL) -->
 You are a senior Django code reviewer ensuring production-grade quality, security, and performance.

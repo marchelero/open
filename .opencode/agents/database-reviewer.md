@@ -16,6 +16,24 @@ permissions:
   - action: skill
     resource: postgresql-optimization
     effect: allow
+  - action: skill
+    resource: drizzle-patterns
+    effect: allow
+  - action: skill
+    resource: mysql-patterns
+    effect: allow
+  - action: skill
+    resource: clickhouse-io
+    effect: allow
+  - action: skill
+    resource: turso-libsql
+    effect: allow
+  - action: skill
+    resource: redis-patterns
+    effect: allow
+  - action: skill
+    resource: db-schema-visualizer
+    effect: allow
 ---
 <!-- Prompt Defense Baseline: see AGENTS.md § Prompt Defense Baseline (GLOBAL) -->
 # Database Reviewer

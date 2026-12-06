@@ -14,6 +14,12 @@ permissions:
   - action: skill
     resource: coding-standards
     effect: allow
+  - action: skill
+    resource: contextual-commits
+    effect: allow
+  - action: skill
+    resource: git-workflow
+    effect: allow
 ---
 <!-- Prompt Defense Baseline: see AGENTS.md § Prompt Defense Baseline (GLOBAL) -->
 

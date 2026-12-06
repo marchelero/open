@@ -20,7 +20,7 @@ Aplicado a tu día a día, el pack cubre **cuatro prácticas** a la vez:
 > Regenerate: `node .opencode/bin/counts.js --update <files...>`
 
 - **68** agents (.opencode/agents)
-- **62** commands (.opencode/commands)
+- **73** commands (.opencode/commands)
 - **102** skills (.opencode/skills)
 - **27** native CLIs (.opencode/bin)
 - **1** npm plugins + **4** local plugin(s)

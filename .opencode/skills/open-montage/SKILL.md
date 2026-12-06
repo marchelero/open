@@ -2,6 +2,7 @@
 disable-model-invocation: true
 name: open-montage
 description: "Use when the user wants to create visual compositions, montages, or combined visual outputs from multiple sources."
+triggers: [montage, montaje, collage, composicion, "composición", composition, visual, imagenes, "imágenes", images, layout]
 ---
 
 # Open Montage Skill

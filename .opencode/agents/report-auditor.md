@@ -43,6 +43,12 @@ permissions:
   - action: shell
     resource: "git diff *"
     effect: allow
+  - action: skill
+    resource: persistent-memory
+    effect: allow
+  - action: skill
+    resource: xlsx
+    effect: allow
 ---
 
 <!-- Prompt Defense Baseline: see AGENTS.md § Prompt Defense Baseline (GLOBAL) -->

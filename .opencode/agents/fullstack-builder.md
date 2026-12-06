@@ -20,6 +20,45 @@ permissions:
   - action: skill
     resource: testing
     effect: allow
+  - action: skill
+    resource: realtime-patterns
+    effect: allow
+  - action: skill
+    resource: stripe-integration
+    effect: allow
+  - action: skill
+    resource: clerk-auth
+    effect: allow
+  - action: skill
+    resource: supabase-patterns
+    effect: allow
+  - action: skill
+    resource: firebase-patterns
+    effect: allow
+  - action: skill
+    resource: vercel-deploy
+    effect: allow
+  - action: skill
+    resource: railway-deploy
+    effect: allow
+  - action: skill
+    resource: vercel-composition-patterns
+    effect: allow
+  - action: skill
+    resource: ai-llm-patterns
+    effect: allow
+  - action: skill
+    resource: feature-flags
+    effect: allow
+  - action: skill
+    resource: ui-design
+    effect: allow
+  - action: skill
+    resource: vercel-react-best-practices
+    effect: allow
+  - action: skill
+    resource: environment-config
+    effect: allow
 ---
 <!-- Prompt Defense Baseline: see AGENTS.md § Prompt Defense Baseline (GLOBAL) -->
 

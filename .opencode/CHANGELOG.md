@@ -4,6 +4,20 @@ All notable changes to this starter pack are documented here. The format follows
 
 ## [Unreleased]
 
+_Nothing yet._
+
+## [0.6.0] - 2026-12-06
+
+### Changed (2026-12-06, sesión 9)
+
+- **Integridad real de skills**: `skills-lock.json` pasa a schema v3 y hashea el **árbol completo** de cada skill (SKILL.md + scripts/ + references/ + assets/): **423 archivos** pinneados en vez de 102 (antes cubría el 8,3% de los bytes). `verify-lockfile` compara el tree hash; E14 actualizado.
+- **Allowlist sin agujeros**: 56 skills no estaban permitidas a ningún subagente (solo el primary podía cargarlas). Se mapearon por dominio a los agentes que las necesitan (123 `allow` nuevos en 40 agentes): `pdf`/`docx`/`pptx`/`xlsx` → doc-updater/manual-writer, `stripe`/`supabase`/`firebase`/`clerk` → api-integrator, patrones de lenguaje → su revisor, etc. Cobertura: 102/102.
+- **11 comandos de stack** (62 → 73): `/api-mock`, `/django-review`, `/docker-review`, `/event-arch`, `/graphql-review`, `/iac-review`, `/k8s-review`, `/monorepo`, `/svelte-review`, `/test-data`, `/vue-review`. E13 actualizado.
+- **`loop-operator`** era el único agente sin `steps` (podía loopear sin tope): ahora 40.
+- **`package-hooks.json`** eliminado: no hay `package.json` raíz, husky/lint-staged/eslint nunca corrían.
+- **`archify/test`** eliminado (−1,4 MB en el repo; ya no se instalaba).
+- **`installer-test`**: `--only=tN` para depurar un escenario sin correr los 11, workdir por PID y reintentos de borrado (Windows retiene el handle del temp), y la expectativa de comandos ahora se deriva del stack instalado (los comandos con `agent: build`/`plan` son built-ins, no del pack).
+
 ## [0.5.0] - 2026-12-06
 
 ### Fixed (2026-12-06, cierre 0.5.0)
@@ -16,23 +30,23 @@ All notable changes to this starter pack are documented here. The format follows
 - **`measure-tokens --max=N`**: gate de presupuesto; CI deja de tratarlo como informativo.
 - **`INDEX.md` agrupado por dominio** (UI, Backend, Testing, Security, Infra, Docs, AI, Proceso): antes 89 de 102 skills caían en "Other", lo que hacía inútil el catálogo para descubrir skills ocultas.
 
-### Added (2026-12-06, sesi?n 8) ? migraci?n de skills viejas y descubribilidad
+### Added (2026-12-06, sesión 8) → migración de skills viejas y descubribilidad
 
-- **`init-opencode.js --migrate-skills`**: al reinstalar sobre una versi?n vieja, las skills del pack que quedaron en `.agents/skills` se resuelven en tres casos ? (a) registradas en el manifest como `.agents/skills/...` ? se **borran** (prueba de propiedad); (b) mismo nombre que una del pack sin manifest ? **aviso**, y con el flag se mueven a `.agents/.migrated-skills/<fecha>/` (recuperables); (c) nombre que el pack no tiene ? **se conserva y se reporta** como skill propia. Antes: `.agents/skills` se dejaba intacta siempre, as? que las copias viejas quedaban tapadas ocupando disco.
-- **Detecci?n de skills propias** ahora suma `.opencode/skills` + `.agents/skills` (antes solo la nativa).
-- **`installer-test` T10** (6 checks): manifest-owned borrada, colisi?n solo avisada, propia intacta, migraci?n recuperable.
-- **AGENTS.md**: el pointer al INDEX ahora dice *cu?ndo* consultarlo (dominio sin skill anunciada) en vez de "si falta una capacidad". Cuesta 0 tokens extra.
-- **README**: secci?n "Skills que quedaron en `.agents/skills`" con la tabla de los tres casos y el caveat de colisi?n de nombres.
+- **`init-opencode.js --migrate-skills`**: al reinstalar sobre una versión vieja, las skills del pack que quedaron en `.agents/skills` se resuelven en tres casos → (a) registradas en el manifest como `.agents/skills/...` → se **borran** (prueba de propiedad); (b) mismo nombre que una del pack sin manifest → **aviso**, y con el flag se mueven a `.agents/.migrated-skills/<fecha>/` (recuperables); (c) nombre que el pack no tiene → **se conserva y se reporta** como skill propia. Antes: `.agents/skills` se dejaba intacta siempre, así que las copias viejas quedaban tapadas ocupando disco.
+- **Detección de skills propias** ahora suma `.opencode/skills` + `.agents/skills` (antes solo la nativa).
+- **`installer-test` T10** (6 checks): manifest-owned borrada, colisión solo avisada, propia intacta, migración recuperable.
+- **AGENTS.md**: el pointer al INDEX ahora dice *cuándo* consultarlo (dominio sin skill anunciada) en vez de "si falta una capacidad". Cuesta 0 tokens extra.
+- **README**: sección "Skills que quedaron en `.agents/skills`" con la tabla de los tres casos y el caveat de colisión de nombres.
 
 
-### Fixed (2026-12-06, sesi?n 7) ? rutas post-migraci?n y docs que ment?an
+### Fixed (2026-12-06, sesión 7) → rutas post-migración y docs que mentían
 
-- **`wiring-test.js`**: W3?W6 apuntaban a `.agents/skills` (ya no existe) y pasaban con **0 skills**. Ahora resuelve por `catalog.skillRoots()` (ambas ra?ces, dedupe por nombre) y **falla si el cat?logo queda vac?o** (guard contra drift de ruta). Verificado: 102 skills en W3?W6.
+- **`wiring-test.js`**: W3–W6 apuntaban a `.agents/skills` (ya no existe) y pasaban con **0 skills**. Ahora resuelve por `catalog.skillRoots()` (ambas raíces, dedupe por nombre) y **falla si el catálogo queda vacío** (guard contra drift de ruta). Verificado: 102 skills en W3–W6.
 - **`context.js --skills`**: reportaba 0. Ahora lee `.opencode/skills` + `.agents/skills`.
-- **`measure-tokens.js`**: el baseline (ref git) filtraba `.agents/skills` ? subcontaba el cat?logo y reportaba un ?79% falso; el router del ref tampoco se encontraba. Ahora ambos se resuelven desde el ?rbol del ref. Con `--baseline=5446912`: 10.987 ? 3.712 tok (**?66%**, real).
-- **`AGENTS_INDEX.md`**: regenerado (62 commands, 0 MCPs) y su bloque de counts ahora lo renderiza `counts.js`, as? que `counts --check` lo verifica y volvi? a CI + pre-commit.
-- **`__pycache__`**: `.opencode/skills/docx/scripts/office/__pycache__/*.pyc` estaba trackeado; fuera del ?ndice y `__pycache__/` + `*.pyc` en `.gitignore`.
-- **Docs**: `manual/POLICY-ENGINE.md` eliminado y reemplazado por `manual/POLICIES.md` (policies vs permissions nativos); `manual/SANDBOX.md` reescrito (cerca l?gica real + recetas de contenedor); `pack-reference` y `manual/ARCH.md` ya no describen hookify/gateguard; counts 108/64 ? 102/62 en README, manual, help, pack-doctor y start-here.
+- **`measure-tokens.js`**: el baseline (ref git) filtraba `.agents/skills` → subcontaba el catálogo y reportaba un −79% falso; el router del ref tampoco se encontraba. Ahora ambos se resuelven desde el árbol del ref. Con `--baseline=5446912`: 10.987 → 3.712 tok (**−66%**, real).
+- **`AGENTS_INDEX.md`**: regenerado (62 commands, 0 MCPs) y su bloque de counts ahora lo renderiza `counts.js`, así que `counts --check` lo verifica y volvió a CI + pre-commit.
+- **`__pycache__`**: `.opencode/skills/docx/scripts/office/__pycache__/*.pyc` estaba trackeado; fuera del índice y `__pycache__/` + `*.pyc` en `.gitignore`.
+- **Docs**: `manual/POLICY-ENGINE.md` eliminado y reemplazado por `manual/POLICIES.md` (policies vs permissions nativos); `manual/SANDBOX.md` reescrito (cerca lógica real + recetas de contenedor); `pack-reference` y `manual/ARCH.md` ya no describen hookify/gateguard; counts 108/64 → 102/62 en README, manual, help, pack-doctor y start-here.
 
 
 
@@ -286,7 +300,7 @@ User-reported: paid-tier dashboard showed ~64–75K input tokens per request (5�
 **Expected per-request reduction 10–20K input tokens** (verified by user after restart; session `VyHnkcPo` will show lower `ENTRADA` next turn).
 
 ### Fixed — plugin crash (2026-08-12, follow-up)
-- **`.opencode/plugins/hookify.js`** — module was exporting `{ SecretBlocker, DestructiveWarner }` (an object), but the opencode plugin contract requires a factory function `(input, options?) => Promise<Hooks>`. Plugin silently failed to load every session; the two security hooks (secret-file blocker, destructive-command warner) were dead. Refactored to a single factory that returns one combined `tool.execute.before` handler dispatching to both. Verified load succeeds: `export type: function, hooks: ['tool.execute.before']`.
+- **`.opencode/plugins/hookify.js`** — module was exporting `{ SecretBlocker, DestructiveWarner }` (an object), but the opencode plugin contract requires a factory function `(input, optionsí) => Promise<Hooks>`. Plugin silently failed to load every session; the two security hooks (secret-file blocker, destructive-command warner) were dead. Refactored to a single factory that returns one combined `tool.execute.before` handler dispatching to both. Verified load succeeds: `export type: function, hooks: ['tool.execute.before']`.
 
 ### Fixed — Mandatory routing drained Zen free quota (2026-08-12, follow-up)
 User-reported: "Free usage exceeded, subscribe to Go" triggered on every project that loaded this pack, even on greetings ("hola") — but not when the pack was absent. Root cause: AGENTS.md behavior #8 was **Mandatory routing** ("dispatcha 1-3 sub-agentes + 1-2 skills **antes de responder**; leer >1 archivo = SIEMPRE route"). Every primary turn spawned 1–3 subagent sessions (each = its own LLM call + small-model title generation), multiplying API requests per turn and exhausting the Zen free tier quota in seconds. Log evidence: `general 1428 / explore 311 / tdd-guide 157 / prd-agent 98 / code-explorer 95 / planner 89` subagent streams over a single day.
@@ -373,7 +387,7 @@ Pack 1.1 polish: bug fixes, drift cleanup, scaffolding. **+1 primary, -11 trivia
 > Regenerate: `node .opencode/bin/counts.js --update <files...>`
 
 - **68** agents (.opencode/agents)
-- **62** commands (.opencode/commands)
+- **73** commands (.opencode/commands)
 - **102** skills (.opencode/skills)
 - **27** native CLIs (.opencode/bin)
 - **1** npm plugins + **4** local plugin(s)

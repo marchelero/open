@@ -19,6 +19,9 @@ permissions:
   - action: edit
     resource: "*"
     effect: ask
+  - action: skill
+    resource: clerk-auth
+    effect: allow
 ---
 <!-- Prompt Defense Baseline: see AGENTS.md § Prompt Defense Baseline (GLOBAL) -->
 # Security Reviewer

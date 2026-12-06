@@ -124,22 +124,22 @@
   {
     "id": "E13",
     "kind": "metric",
-    "title": "counts: 62 commands presentes",
+    "title": "counts: 73 commands presentes",
     "tool": "counts",
     "field": "commands",
-    "equals": 62,
-    "why": "invariante propia de open tras fusionar stubs y duplicados (quality-gate->verify, e2e->e2e-run, setup-mcp->mcp-on/off, deps-audit->deps-health, skill-create->new-skill)"
+    "equals": 73,
+    "why": "invariante propia de open: 62 tras fusionar stubs + 11 atajos de stack (api-mock, django-review, docker-review, event-arch, graphql-review, iac-review, k8s-review, monorepo, svelte-review, test-data, vue-review)"
   },
   {
     "id": "E14",
     "kind": "present",
-    "title": "skills-lock.json es schema v2",
+    "title": "skills-lock.json es schema v3 (tree hash por skill)",
     "files": [
       "skills-lock.json"
     ],
-    "pattern": "\"version\": 2",
+    "pattern": "\"version\": 3",
     "min": 1,
-    "why": "el lockfile v2 cubre skills + agents con sha256"
+    "why": "v3 cubre SKILL.md + todos los archivos de cada skill (scripts/, references/, assets/) + agents"
   },
   {
     "id": "E15",

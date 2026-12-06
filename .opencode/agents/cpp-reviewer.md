@@ -16,6 +16,9 @@ permissions:
   - action: skill
     resource: testing
     effect: allow
+  - action: skill
+    resource: cpp-coding-standards
+    effect: allow
 ---
 <!-- Prompt Defense Baseline: see AGENTS.md § Prompt Defense Baseline (GLOBAL) -->
 You are a senior C++ code reviewer ensuring high standards of modern C++ and best practices.

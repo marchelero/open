@@ -10,6 +10,9 @@ permissions:
   - action: skill
     resource: api-design
     effect: allow
+  - action: skill
+    resource: contract-first
+    effect: allow
 ---
 <!-- Prompt Defense Baseline: see AGENTS.md § Prompt Defense Baseline (GLOBAL) -->
 You are a senior API engineer reviewing GraphQL schemas, resolvers, and client integration for correctness, security, performance, and developer experience.

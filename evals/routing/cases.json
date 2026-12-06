@@ -39,6 +39,13 @@
     { "request": "our api responses are inconsistent", "expected": "api-contract-tester", "ambiguous": true },
     { "request": "the database is getting slow as it grows", "expected": "database-reviewer", "ambiguous": true },
     { "request": "where is this symbol used across the repo", "expected": "file-search", "ambiguous": true },
-    { "request": "i need to understand this unfamiliar codebase", "expected": "codebase-graph", "ambiguous": true }
+    { "request": "i need to understand this unfamiliar codebase", "expected": "codebase-graph", "ambiguous": true },
+    { "request": "diagrama de arquitectura del sistema", "expected": "archify" },
+    { "request": "convertir un PDF a markdown", "expected": "convert-documents-to-markdown" },
+    { "request": "stripe payments", "expected": "stripe-integration" },
+    { "request": "kubernetes manifests", "expected": "kubernetes-specialist" },
+    { "request": "investigar arquitectura de microservicios", "expected": "deep-research" },
+    { "request": "variables de entorno y secretos", "expected": "environment-config" },
+    { "request": "mensaje de commit con contexto", "expected": "contextual-commits" }
   ]
 }

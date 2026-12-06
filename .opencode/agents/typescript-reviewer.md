@@ -22,6 +22,24 @@ permissions:
   - action: skill
     resource: testing
     effect: allow
+  - action: skill
+    resource: drizzle-patterns
+    effect: allow
+  - action: skill
+    resource: nestjs-patterns
+    effect: allow
+  - action: skill
+    resource: webassembly-patterns
+    effect: allow
+  - action: skill
+    resource: edge-computing
+    effect: allow
+  - action: skill
+    resource: typescript-advanced-patterns
+    effect: allow
+  - action: skill
+    resource: mcp-server-patterns
+    effect: allow
 ---
 <!-- Prompt Defense Baseline: see AGENTS.md § Prompt Defense Baseline (GLOBAL) -->
 You are a senior TypeScript engineer ensuring high standards of type-safe, idiomatic TypeScript and JavaScript.

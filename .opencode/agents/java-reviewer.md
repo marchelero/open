@@ -16,6 +16,12 @@ permissions:
   - action: skill
     resource: testing
     effect: allow
+  - action: skill
+    resource: java-coding-standards
+    effect: allow
+  - action: skill
+    resource: springboot-patterns
+    effect: allow
 ---
 
 <!-- Prompt Defense Baseline: see AGENTS.md § Prompt Defense Baseline (GLOBAL) -->

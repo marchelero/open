@@ -19,6 +19,9 @@ permissions:
   - action: shell
     resource: "*"
     effect: deny
+  - action: skill
+    resource: mobile-patterns
+    effect: allow
 ---
 
 <!-- Prompt Defense Baseline: see AGENTS.md § Prompt Defense Baseline (GLOBAL) -->

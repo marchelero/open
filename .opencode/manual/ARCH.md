@@ -164,7 +164,7 @@ La regla global `{ "action": "skill", "resource": "*", "effect": "allow" }` en `
     ├── package-lock.json
     ├── .gitignore                   ignora node_modules y bun.lock
     ├── agents/                      67 sub-agentes (.md)
-    ├── commands/                    62 slash commands (.md)
+    ├── commands/                    73 slash commands (.md)
     ├── bin/                         20 CLIs cero-deps (solo Node stdlib)
     │   ├── instinct.js
     │   ├── context.js

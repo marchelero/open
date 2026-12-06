@@ -25,6 +25,9 @@ permissions:
   - action: shell
     resource: "test *"
     effect: ask
+  - action: skill
+    resource: grill-me
+    effect: allow
 ---
 
 <!-- Prompt Defense Baseline: see AGENTS.md § Prompt Defense Baseline (GLOBAL) -->

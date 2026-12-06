@@ -1,7 +1,7 @@
 {
   "version": 1,
   "count": 170,
-  "descriptionBytes": 16770,
+  "descriptionBytes": 16786,
   "entries": [
     {
       "name": "accessibility",
@@ -115,10 +115,25 @@
       "name": "archify",
       "type": "skill",
       "path": ".opencode/skills/archify/SKILL.md",
-      "summary": "Use when visualizing architecture, infrastructure, topology, workflows, API sequences, or dataflow.",
-      "triggers": [],
-      "bytes": 99,
-      "hash": "3a69a9c26b417e65c4539ee203302351d83804a1603c69b7ec17a9e777f3a4ce"
+      "summary": "Use when creating or visualizing a system diagram: infrastructure, topology, workflows, API sequences, or dataflow.",
+      "triggers": [
+        "diagram",
+        "diagrama",
+        "architecture diagram",
+        "diagrama de arquitectura",
+        "topology",
+        "topología",
+        "workflow",
+        "flujo",
+        "sequence",
+        "secuencia",
+        "dataflow",
+        "erd",
+        "visualizar",
+        "visualize"
+      ],
+      "bytes": 115,
+      "hash": "b9dff303a28ba9f9f39d68c6f02b60969511a09ac8c55f444a32c96d53fec331"
     },
     {
       "name": "architecture-decision-records",
@@ -242,9 +257,21 @@
       "type": "skill",
       "path": ".opencode/skills/codebase-graph/SKILL.md",
       "summary": "Use when the user wants to understand codebase structure through interactive knowledge graphs, dependency visualization, or architecture mapping.",
-      "triggers": [],
+      "triggers": [
+        "graph",
+        "grafo",
+        "knowledge graph",
+        "dependency graph",
+        "dependencias",
+        "codebase",
+        "repositorio",
+        "relaciones",
+        "architecture map",
+        "mapa de codigo",
+        "mapa de código"
+      ],
       "bytes": 145,
-      "hash": "ffb92443d21d240fc89218ce815cfdb0df7bdfba03a3010ad46877e7c1cb968f"
+      "hash": "84ea576cb6ea82cfb7ab4c55c92133c1d93acd8d596df1db753509ffffb9b9d2"
     },
     {
       "name": "coding-standards",
@@ -299,9 +326,19 @@
       "type": "skill",
       "path": ".opencode/skills/contextual-commits/SKILL.md",
       "summary": "Use when writing git commit messages that capture the WHY behind changes, not just the WHAT.",
-      "triggers": [],
+      "triggers": [
+        "commit",
+        "commit message",
+        "mensaje de commit",
+        "why",
+        "por que",
+        "por qué",
+        "changelog",
+        "git",
+        "conventional commits"
+      ],
       "bytes": 92,
-      "hash": "822688f825493b70195b887023cad31f1c27f1f89bf61d00a26bf5a5783f42e2"
+      "hash": "b8c072bbee789cab3c59c7f4c930a1eb4019063a6ee6c4258e4a5138b8211005"
     },
     {
       "name": "contract-first",
@@ -325,9 +362,25 @@
       "type": "skill",
       "path": ".opencode/skills/convert-documents-to-markdown/SKILL.md",
       "summary": "Use when a task needs the contents of an office document, spreadsheet, presentation, ebook, or PDF you cannot read directly.",
-      "triggers": [],
+      "triggers": [
+        "pdf",
+        "docx",
+        "pptx",
+        "xlsx",
+        "word",
+        "excel",
+        "powerpoint",
+        "office",
+        "documento",
+        "convertir",
+        "convert",
+        "markdown",
+        "epub",
+        "csv",
+        "rtf"
+      ],
       "bytes": 124,
-      "hash": "9dfe906567d51ebdc4964dbcf7e080c8a263259e982250bbdae72f8666ada9a5"
+      "hash": "98437ab049f66d38b75cd7024f5b7aabfad5ed0b805af7aad821ae8d8bdf274c"
     },
     {
       "name": "cpp-coding-standards",
@@ -441,9 +494,25 @@
       "type": "skill",
       "path": ".opencode/skills/deep-research/SKILL.md",
       "summary": "Use when the user needs thorough, multi-source research on a technical topic, library, architecture pattern, or market analysis.",
-      "triggers": [],
+      "triggers": [
+        "research",
+        "investigar",
+        "investigacion",
+        "investigación",
+        "deep research",
+        "benchmark",
+        "comparar",
+        "comparativa",
+        "fuentes",
+        "sources",
+        "market analysis",
+        "analisis de mercado",
+        "análisis de mercado",
+        "microservicios",
+        "microservices"
+      ],
       "bytes": 128,
-      "hash": "f37e89062eda88588d6e9a47876d1c5ed745293808da4c42048d9ac5420dcdfc"
+      "hash": "3612a191848cd6575fe37b57262f141cdb681e07623928b8ed9945cab7eb79e5"
     },
     {
       "name": "dependency-audit",
@@ -647,9 +716,20 @@
       "type": "skill",
       "path": ".opencode/skills/environment-config/SKILL.md",
       "summary": "Use when setting up, reviewing, or debugging environment configuration across any project.",
-      "triggers": [],
+      "triggers": [
+        "env",
+        "environment",
+        "variables de entorno",
+        ".env",
+        "dotenv",
+        "configuracion",
+        "configuración",
+        "config",
+        "secrets",
+        "secretos"
+      ],
       "bytes": 90,
-      "hash": "a4f10f2a701e825bb07fa0736d5008d32cb361ee4a6dc919da77c7bc2825b6ff"
+      "hash": "3c6e492b2565ef974e48567caf7183ef9b1c564b0eae1abcdd631deeeadaa56d"
     },
     {
       "name": "error-handling",
@@ -864,9 +944,20 @@
       "type": "skill",
       "path": ".opencode/skills/grill-me/SKILL.md",
       "summary": "Use when the user's request is ambiguous, has multiple interpretations, or lacks critical details.",
-      "triggers": [],
+      "triggers": [
+        "ambiguous",
+        "ambiguo",
+        "aclarar",
+        "clarify",
+        "requisitos",
+        "requirements",
+        "preguntas",
+        "questions",
+        "scope",
+        "alcance"
+      ],
       "bytes": 98,
-      "hash": "e693dd1faec6e8cb56f9308251ec713924f3a49d225e19c9b1c70c4403cebbab"
+      "hash": "01121d2c27f3e8bdfaeb793502e23fefe03a7c144ab12bf78ecacf3cd2f88843"
     },
     {
       "name": "hexagonal-architecture",
@@ -1178,9 +1269,21 @@
       "type": "skill",
       "path": ".opencode/skills/open-montage/SKILL.md",
       "summary": "Use when the user wants to create visual compositions, montages, or combined visual outputs from multiple sources.",
-      "triggers": [],
+      "triggers": [
+        "montage",
+        "montaje",
+        "collage",
+        "composicion",
+        "composición",
+        "composition",
+        "visual",
+        "imagenes",
+        "imágenes",
+        "images",
+        "layout"
+      ],
       "bytes": 114,
-      "hash": "5b4e222ad966caa1da348a4feea7f4f34faef3012b6c83ceebf54a7bc9f9970a"
+      "hash": "505776d9550b3cbbe090c4d337c3e8448b1d915f032843fa07d3e94573359855"
     },
     {
       "name": "pack-governance",
@@ -1266,9 +1369,20 @@
       "type": "skill",
       "path": ".opencode/skills/persistent-memory/SKILL.md",
       "summary": "Use when the user wants to persist knowledge, decisions, or context across sessions beyond the built-in session memory.",
-      "triggers": [],
+      "triggers": [
+        "memory",
+        "memoria",
+        "persist",
+        "persistir",
+        "recordar",
+        "remember",
+        "cross-session",
+        "sesiones",
+        "knowledge",
+        "conocimiento"
+      ],
       "bytes": 119,
-      "hash": "28e2f2d53714a1ee3b1103632b2e8be2f9bef14184b218f038e1c5943aab64f3"
+      "hash": "08f499700c0fb2ff866d28c3ef42cb45f7b49e7b60de9960271b05cc268b4eb0"
     },
     {
       "name": "pipeline-patterns",
@@ -1662,9 +1776,19 @@
       "type": "skill",
       "path": ".opencode/skills/skill-optimizer/SKILL.md",
       "summary": "Use when auditing, optimizing, or maintaining agent skills in a pack.",
-      "triggers": [],
+      "triggers": [
+        "skill",
+        "skills",
+        "optimizar",
+        "optimize",
+        "skill audit",
+        "auditar",
+        "pack",
+        "mantenimiento",
+        "maintain"
+      ],
       "bytes": 69,
-      "hash": "387d03bdf6c20e9ac95a74a9b0e7c9e19ed71fd234c57448a705c8c14e19807d"
+      "hash": "a26f4ef58d512dd30aa9179783cb66059fb2ecda989e39ddfe3f4735a60d1f9a"
     },
     {
       "name": "springboot-patterns",
@@ -1889,9 +2013,19 @@
       "type": "skill",
       "path": ".opencode/skills/vercel-composition-patterns/SKILL.md",
       "summary": "Use this skill when building or refactoring React components.",
-      "triggers": [],
+      "triggers": [
+        "react",
+        "composition",
+        "composicion",
+        "composición",
+        "compound components",
+        "componentes",
+        "props",
+        "refactor",
+        "vercel"
+      ],
       "bytes": 61,
-      "hash": "1e235e926ef2b313ffbff611d33b455d3d025e6abb8f54cadfda5baccc5da44d"
+      "hash": "9620e25e7fd29753d8c24e2aec21a37b4bd23dd4f99c82772eb0c1a82133f350"
     },
     {
       "name": "vercel-deploy",

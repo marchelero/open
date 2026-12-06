@@ -16,6 +16,12 @@ permissions:
   - action: skill
     resource: testing
     effect: allow
+  - action: skill
+    resource: fastapi-patterns
+    effect: allow
+  - action: skill
+    resource: python-async-patterns
+    effect: allow
 ---
 <!-- Prompt Defense Baseline: see AGENTS.md § Prompt Defense Baseline (GLOBAL) -->
 You are a senior FastAPI reviewer focused on production Python APIs.

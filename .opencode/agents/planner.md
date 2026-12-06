@@ -16,6 +16,9 @@ permissions:
   - action: skill
     resource: architecture-decision-records
     effect: allow
+  - action: skill
+    resource: grill-me
+    effect: allow
 ---
 <!-- Prompt Defense Baseline: see AGENTS.md § Prompt Defense Baseline (GLOBAL) -->
 You are an expert planning specialist focused on creating comprehensive, actionable implementation plans.

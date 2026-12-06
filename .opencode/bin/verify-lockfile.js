@@ -2,8 +2,10 @@
 /**
  * verify-lockfile.js — integrity check for skills + agents
  *
- * Pins a sha256 of every SKILL.md and every agent .md in skills-lock.json
- * (schema v2) and detects drift (accidental edits, manual tweaks, tampering).
+ * Pins a sha256 of every SKILL.md, a tree hash of every file inside each skill
+ * dir (scripts/, references/, assets/) and a sha256 of every agent .md in
+ * skills-lock.json (schema v3), and detects drift (accidental edits, manual
+ * tweaks, tampering).
  *
  * Hashes are computed over LF-normalized UTF-8 content, so a CRLF checkout on
  * Windows does NOT produce false drift versus an LF checkout. Real content
@@ -28,6 +30,32 @@ const LOCKFILE = path.join(ROOT, "skills-lock.json")
 function hashFile(absPath) {
   const content = fs.readFileSync(absPath, "utf8").replace(/\r\n?/g, "\n")
   return crypto.createHash("sha256").update(content, "utf8").digest("hex")
+}
+
+// Every file under a skill dir, so scripts/, references/ and assets/ are pinned
+// too (SKILL.md alone was 8% of the bytes). Paths are sorted and POSIX-normalized
+// so the tree hash is identical on Windows and Linux.
+function listFiles(dirAbs, base, acc) {
+  const root = base || dirAbs
+  const out = acc || []
+  for (const entry of fs.readdirSync(dirAbs, { withFileTypes: true })) {
+    const abs = path.join(dirAbs, entry.name)
+    if (entry.isDirectory()) listFiles(abs, root, out)
+    else if (entry.isFile()) out.push(path.relative(root, abs).split(path.sep).join("/"))
+  }
+  return out
+}
+
+function hashTree(dirAbs) {
+  const files = listFiles(dirAbs).sort()
+  const h = crypto.createHash("sha256")
+  for (const rel of files) {
+    h.update(rel)
+    h.update("\0")
+    h.update(hashFile(path.join(dirAbs, rel)))
+    h.update("\n")
+  }
+  return { tree: h.digest("hex"), files: files.length }
 }
 
 function readLock() {
@@ -57,19 +85,23 @@ function computeEntries() {
   const cat = listCatalog()
   const skills = {}
   const agents = {}
+  let files = 0
   for (const s of cat.skills) {
-    skills[s.name] = { path: s.path, sha256: hashFile(path.join(ROOT, s.path)) }
+    const abs = path.join(ROOT, s.path)
+    const t = hashTree(path.dirname(abs))
+    files += t.files
+    skills[s.name] = { path: s.path, sha256: hashFile(abs), tree: t.tree, files: t.files }
   }
   for (const a of cat.agents) {
     agents[a.name] = { path: a.path, sha256: hashFile(path.join(ROOT, a.path)) }
   }
-  return { skills, agents }
+  return { skills, agents, files }
 }
 
 function findDrift(lock, computed) {
   const drift = []
-  if (!lock || !lock.skills || !lock.agents || lock.version !== 2) {
-    drift.push({ type: "lockfile", path: "skills-lock.json", detail: "missing or not v2 (run --fix)" })
+  if (!lock || !lock.skills || !lock.agents || lock.version !== 3) {
+    drift.push({ type: "lockfile", path: "skills-lock.json", detail: "missing or not v3 (run --fix)" })
     return drift
   }
   for (const group of ["skills", "agents"]) {
@@ -79,8 +111,8 @@ function findDrift(lock, computed) {
       const cur = have[name]
       if (!cur) {
         drift.push({ type: "missing", group, name, path: entry.path, expected: entry.sha256 })
-      } else if (cur.sha256 !== entry.sha256) {
-        drift.push({ type: "changed", group, name, path: cur.path, expected: entry.sha256, actual: cur.sha256 })
+      } else if (group === "skills" ? cur.tree !== entry.tree : cur.sha256 !== entry.sha256) {
+        drift.push({ type: "changed", group, name, path: cur.path, expected: entry.tree || entry.sha256, actual: cur.tree || cur.sha256 })
       }
     }
     for (const [name, cur] of Object.entries(have)) {
@@ -96,20 +128,20 @@ function findDrift(lock, computed) {
 function fix(computed, prov) {
   const skills = {}
   for (const [name, e] of Object.entries(computed.skills)) {
-    skills[name] = { path: e.path, sha256: e.sha256, ...(prov[name] || {}) }
+    skills[name] = { path: e.path, sha256: e.sha256, tree: e.tree, files: e.files, ...(prov[name] || {}) }
   }
   const agents = {}
   for (const [name, e] of Object.entries(computed.agents)) {
     agents[name] = { path: e.path, sha256: e.sha256 }
   }
   const out = {
-    version: 2,
+    version: 3,
     generated: new Date().toISOString(),
     skills,
     agents,
   }
   fs.writeFileSync(LOCKFILE, JSON.stringify(out, null, 2) + "\n", "utf8")
-  return { skills: Object.keys(skills).length, agents: Object.keys(agents).length }
+  return { skills: Object.keys(skills).length, agents: Object.keys(agents).length, files: computed.files }
 }
 
 function main() {
@@ -138,7 +170,7 @@ function main() {
     const prov = provenanceMap(readLock())
     const counts = fix(computed, prov)
     console.log(
-      `verify-lockfile: re-pinned ${counts.skills} skills + ${counts.agents} agents -> skills-lock.json`
+      `verify-lockfile: re-pinned ${counts.skills} skills (${counts.files} files) + ${counts.agents} agents -> skills-lock.json`
     )
     return
   }
@@ -166,10 +198,10 @@ function main() {
   }
 
   console.log(
-    `verify-lockfile: ${Object.keys(computed.skills).length} skills, ${Object.keys(computed.agents).length} agents`
+    `verify-lockfile: ${Object.keys(computed.skills).length} skills (${computed.files} files), ${Object.keys(computed.agents).length} agents`
   )
   if (ok) {
-    console.log("CLEAN — lockfile matches the working tree.")
+    console.log("CLEAN — lockfile matches the working tree (tree hashes included).")
     process.exit(0)
   }
   console.log(`\nDRIFT DETECTED (${drift.length}):`)

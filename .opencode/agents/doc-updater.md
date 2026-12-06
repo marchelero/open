@@ -13,6 +13,45 @@ permissions:
   - action: skill
     resource: architecture-decision-records
     effect: allow
+  - action: skill
+    resource: db-schema-visualizer
+    effect: allow
+  - action: skill
+    resource: persistent-memory
+    effect: allow
+  - action: skill
+    resource: contextual-commits
+    effect: allow
+  - action: skill
+    resource: changelog-automation
+    effect: allow
+  - action: skill
+    resource: git-hooks
+    effect: allow
+  - action: skill
+    resource: user-manual-generator
+    effect: allow
+  - action: skill
+    resource: convert-documents-to-markdown
+    effect: allow
+  - action: skill
+    resource: docx
+    effect: allow
+  - action: skill
+    resource: pdf
+    effect: allow
+  - action: skill
+    resource: pptx
+    effect: allow
+  - action: skill
+    resource: xlsx
+    effect: allow
+  - action: skill
+    resource: environment-config
+    effect: allow
+  - action: skill
+    resource: git-workflow
+    effect: allow
 ---
 <!-- Prompt Defense Baseline: see AGENTS.md § Prompt Defense Baseline (GLOBAL) -->
 # Documentation & Codemap Specialist

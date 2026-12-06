@@ -13,6 +13,9 @@ permissions:
   - action: skill
     resource: error-handling
     effect: allow
+  - action: skill
+    resource: golang-patterns
+    effect: allow
 ---
 <!-- Prompt Defense Baseline: see AGENTS.md § Prompt Defense Baseline (GLOBAL) -->
 # Go Build Error Resolver

@@ -202,8 +202,8 @@ Coste por skill en el prompt ≈ 85 B andamiaje + 2×nombre + descripción ≈ *
 
 | # | Decisión | Impacto |
 |---|---|---|
-| D1 | ¿Borrar las 62 skills sin referencias, o archivarlas? | peso + ruido de catálogo |
-| D2 | ¿Ocultar (`hidden`) o borrar los 15 revisores por lenguaje y los 11 agents huérfanos? | tokens |
+| D1 | ¿Borrar las 62 skills sin referencias, o archivarlasí | peso + ruido de catálogo |
+| D2 | ¿Ocultar (`hidden`) o borrar los 15 revisores por lenguaje y los 11 agents huérfanosí | tokens |
 | D3 | ¿Borrar `.opencode/tools/` (888 líneas inertes) o portarlas a un plugin? | mantenimiento |
 | D4 | ¿Router como CLI-only (borra el skill `router`) o mantenerlo como skill recortada? | 1,450 tok/dispatch |
 | D5 | ¿Bloquear `rea`/`spotify` con `policies` `mcp.use` en los proyectos con el pack, o solo sacarlos de tu config global? | tokens + ruido |
@@ -285,74 +285,94 @@ Hecho en este bloque (sin commit):
 Pendiente de decisión: commit de este bloque; poda B (skills sin referencias); empaquetado F.
 
 
-## Estado de ejecuci?n (2026-12-06, sesi?n 4) ? track D + limpieza global
+## Estado de ejecución (2026-12-06, sesión 4) → track D + limpieza global
 
-### Gates que ment?an: arreglados
+### Gates que mentían: arreglados
 - `counts.js`: un archivo pasado a `--check` sin marcadores ahora FALLA (antes `continue` silencioso); `.opencode/AGENTS_INDEX.md` fuera de los args de CI (no tiene bloque).
-- `release-notes.js`: el heading se compara por prefijo (`## [1.2.0] - fecha` ya matchea) y con `--version` falla si la secci?n no existe (nunca m?s publica `[Unreleased]` bajo un tag).
-- `validate-frontmatter.js`: ROOT por `__dirname` (no `process.cwd()`); skills desde ambos roots (`.opencode/skills` + `.agents/skills`); el patr?n de links captura el DESTINO, no el texto; contadores ya no quedan en 0 con `--quiet`.
-- `smoke-test.js`: check tautol?gico reemplazado por `node --check` sobre todos los bin; walk en Node (sin PowerShell, funciona en Linux); `knownSkills` derivado del cat?logo (antes 14 hardcodeados); URLs y code fences excluidos del scan; se quit? el heur?stico `rules/` (ahora es un subdir leg?timo de skills).
+- `release-notes.js`: el heading se compara por prefijo (`## [1.2.0] - fecha` ya matchea) y con `--version` falla si la sección no existe (nunca más publica `[Unreleased]` bajo un tag).
+- `validate-frontmatter.js`: ROOT por `__dirname` (no `process.cwd()`); skills desde ambos roots (`.opencode/skills` + `.agents/skills`); el patrón de links captura el DESTINO, no el texto; contadores ya no quedan en 0 con `--quiet`.
+- `smoke-test.js`: check tautológico reemplazado por `node --check` sobre todos los bin; walk en Node (sin PowerShell, funciona en Linux); `knownSkills` derivado del catálogo (antes 14 hardcodeados); URLs y code fences excluidos del scan; se quitó el heurístico `rules/` (ahora es un subdir legítimo de skills).
 - `embeddings.js`: `destroy()` en overflow y timeout ahora rechaza la promesa (antes colgaba `route-match --json`).
-- `knowledge.js`: el patr?n de "token opaco" exige mixto+digito y excluye hex puro (los SHA de git ya no se rechazan).
-- `context.js`: `--files` implementado (top 20 por mtime + tama?o).
+- `knowledge.js`: el patrón de "token opaco" exige mixto+digito y excluye hex puro (los SHA de git ya no se rechazan).
+- `context.js`: `--files` implementado (top 20 por mtime + tamaño).
 - `refresh-project.js`: ahora es shim de `project-init.js` (una sola fuente de formato; conserva `--init/--refresh/--status/--check/--dry-run`).
 
 ### Config global (fuera del repo)
 - `~/.config/opencode/opencode.jsonc`: sin MCPs; `update: disable`. `rea` y `spotify` movidos a `mcp.optional.jsonc` con `SPOTIFY_CLIENT_ID` por `{env:...}`.
 - Pendiente del usuario: rotar el Client ID de Spotify (estuvo en texto plano) y exportar `SPOTIFY_CLIENT_ID` si quiere reactivarlo.
 
-### Verificaci?n
-10/10 gates verde ? `measure-tokens` TOTAL 4.675 tok (boot 1.159 ? cat?logo 3.516 ? router 0).
+### Verificación
+10/10 gates verde → `measure-tokens` TOTAL 4.675 tok (boot 1.159 → catálogo 3.516 → router 0).
 
 
-## Estado de ejecuci?n (2026-12-06, sesi?n 5) ? track 3: comandos y agentes
+## Estado de ejecución (2026-12-06, sesión 5) → track 3: comandos y agentes
 
-### Borrados (67 ? 62 comandos)
-`/quality-gate` (stub de 1 l?nea; `/verify` ya corre el loop) ? `/e2e` (generaci?n fusionada en `/e2e-run`, que ahora tiene secci?n "Two modes") ? `/setup-mcp` (duplicaba `/mcp-on`/`/mcp-off` sobre el mismo CLI) ? `/deps-audit` (duplicaba `/deps-health`) ? `/skill-create` (duplicaba `/new-skill` + `self-improving`).
+### Borrados (67 → 62 comandos)
+`/quality-gate` (stub de 1 línea; `/verify` ya corre el loop) → `/e2e` (generación fusionada en `/e2e-run`, que ahora tiene sección "Two modes") → `/setup-mcp` (duplicaba `/mcp-on`/`/mcp-off` sobre el mismo CLI) → `/deps-audit` (duplicaba `/deps-health`) → `/skill-create` (duplicaba `/new-skill` + `self-improving`).
 
 ### Reescritos
-- `/checkpoint`: antes solo imprim?a un formato; ahora corre git/tests/build/lint, escribe `docs/state/checkpoint-<ISO>.md` y resume. Read-only; el veredicto sigue siendo `/verify`.
-- `/security-scan`: fuera el `npx -y ecc-agentshield` sin pin. Ahora `scan-secrets.js` (tree + `--staged`) + audit del stack + revisi?n de `policies`/`permissions`/MCPs. AgentShield opcional, action pinneada por SHA.
+- `/checkpoint`: antes solo imprimía un formato; ahora corre git/tests/build/lint, escribe `docs/state/checkpoint-<ISO>.md` y resume. Read-only; el veredicto sigue siendo `/verify`.
+- `/security-scan`: fuera el `npx -y ecc-agentshield` sin pin. Ahora `scan-secrets.js` (tree + `--staged`) + audit del stack + revisión de `policies`/`permissions`/MCPs. AgentShield opcional, action pinneada por SHA.
 
 ### Corregidos
-- `architect` vs `code-architect`: descripciones id?nticas ? sistema vs m?dulo.
+- `architect` vs `code-architect`: descripciones idénticas → sistema vs módulo.
 - `/quick-prd`: los criterios ahora llevan `AC-NN` (los enlazan `/spec-to-tests` y `/trace`).
-- `code-quality-analyzer`: modo `simplify` dec?a "edits allowed" con `shell: deny`.
-- `prd-agent`: ejemplo de fecha `2026-06-23-1430` ? `2026-06-23_1430`.
-- Refs muertas: `flutter-dart-code-review`, `/harness-audit`, `/react-build`, `/react-test`, `/audit-quick` (? `/audit-report --quick`), `typescript-build-resolver` (? `build-error-resolver`), `network-config-reviewer` (marcado "not in pack").
+- `code-quality-analyzer`: modo `simplify` decía "edits allowed" con `shell: deny`.
+- `prd-agent`: ejemplo de fecha `2026-06-23-1430` → `2026-06-23_1430`.
+- Refs muertas: `flutter-dart-code-review`, `/harness-audit`, `/react-build`, `/react-test`, `/audit-quick` (− `/audit-report --quick`), `typescript-build-resolver` (− `build-error-resolver`), `network-config-reviewer` (marcado "not in pack").
 - Docs: `COMMANDS.md` (62), `START-HERE.md` (62), `list-mcps.md`, `mcp-on.md`, `env-sync.md`, `EXAMPLES.md`.
-- E13: 67 ? 62 con el motivo de cada fusi?n.
+- E13: 67 → 62 con el motivo de cada fusión.
 
-### Verificaci?n
-10/10 gates verde ? lockfile re-pineado (102+68) ? `measure-tokens` TOTAL 4.683 tok.
+### Verificación
+10/10 gates verde → lockfile re-pineado (102+68) → `measure-tokens` TOTAL 4.683 tok.
 
 
-## Estado de ejecuci?n (2026-12-06, sesi?n 6) ? tracks 4 y 5
+## Estado de ejecución (2026-12-06, sesión 6) → tracks 4 y 5
 
-### Track 4 ? empaquetado
-- `mergeJsonConservative`: los arrays de strings (`instructions`, `plugins`) se unen. Antes, un proyecto con su propio `instructions` nunca cargaba `.opencode/AGENTS.md` (el merge "conservador" se lo com?a en silencio).
-- `--prune`: respeta `agents/commands/plugins/tools` y reporta cu?ntos dej?; nuevo `--prune-all` para limpiarlos. Verificado con un proyecto temporal: el agente propio sobrevive.
+### Track 4 → empaquetado
+- `mergeJsonConservative`: los arrays de strings (`instructions`, `plugins`) se unen. Antes, un proyecto con su propio `instructions` nunca cargaba `.opencode/AGENTS.md` (el merge "conservador" se lo comía en silencio).
+- `--prune`: respeta `agents/commands/plugins/tools` y reporta cuántos dejó; nuevo `--prune-all` para limpiarlos. Verificado con un proyecto temporal: el agente propio sobrevive.
 - Exit code 1 si `errors > 0` (antes siempre 0).
 - `mcpNamesOf`: soporta `mcp.servers` (V2) y el mapa plano V1.
 - `detectStack`: `build.gradle` ya no implica Kotlin (mira `.kts` y `src/main/kotlin`).
-- `COPY_SKIP_REL`: no copia `skills/archify/{examples,test}` (?5,4 MB por proyecto; `bin/` s?).
+- `COPY_SKIP_REL`: no copia `skills/archify/{examples,test}` (−5,4 MB por proyecto; `bin/` sí).
 - `docs/PROJECT.md`: conserva el EOL original en vez de forzar CRLF.
-- `installer-test`: la aserci?n de MCPs ya no falla cuando el pack declara 0 (52/52).
+- `installer-test`: la aserción de MCPs ya no falla cuando el pack declara 0 (52/52).
 
-### Track 5 ? tokens
-- context7 a opt-in: `opencode.json` sin bloque `mcp` ? boot 1.159 ? 759.
-- 10 skills de nicho a `disable-model-invocation` (archify, llm-as-judge, performance-budget, mcp-server-patterns, deep-research, dependency-audit, deployment-patterns, observability, environment-config, typescript-advanced-patterns): cat?logo 3.524 ? 2.953.
+### Track 5 → tokens
+- context7 a opt-in: `opencode.json` sin bloque `mcp` → boot 1.159 → 759.
+- 10 skills de nicho a `disable-model-invocation` (archify, llm-as-judge, performance-budget, mcp-server-patterns, deep-research, dependency-audit, deployment-patterns, observability, environment-config, typescript-advanced-patterns): catálogo 3.524 → 2.953.
 - `mcp.optional.json` v3: secretos fuera de `command` (solo `env`), `SLACK_TEAM_ID`, `fetch` por `uvx`, `status`/`replacement` por entrada.
 
-### Verificaci?n
-10/10 gates verde ? lockfile re-pineado ? `measure-tokens` **TOTAL 3.712** (boot 759 ? cat?logo 2.953 ? router 0) vs 10.987 baseline = **?66%**.
+### Verificación
+10/10 gates verde → lockfile re-pineado → `measure-tokens` **TOTAL 3.712** (boot 759 → catálogo 2.953 → router 0) vs 10.987 baseline = **−66%**.
 
 
-## Estado de ejecuci?n (2026-12-06, sesi?n 9) ? cierre 0.5.0
+## Estado de ejecución (2026-12-06, sesión 9) → cierre 0.5.0
 
 - `setup-mcp.js`: secretos como `{env:VAR}` (nunca el valor en disco) + lista de `export` al terminar; `promptSecret` eliminado.
-- `init-opencode.js`: merge de arrays de objetos (permissions/policies) + verificaci?n final sobre `.opencode/skills` (antes daba "advertencias" con 0 errores) + mensaje de MCPs a `/mcp-on`.
+- `init-opencode.js`: merge de arrays de objetos (permissions/policies) + verificación final sobre `.opencode/skills` (antes daba "advertencias" con 0 errores) + mensaje de MCPs a `/mcp-on`.
 - `verification-loop`: sin Claude Code ni `set -o pipefail`; secretos con `bin/scan-secrets.js`.
 - `caveman`: default `lite`.
-- `measure-tokens --max=N`: gate de presupuesto; CI lo corre con `--max=4200` (dej? de ser informativo).
-- `pack.json` 0.5.0 ? CHANGELOG con secci?n 0.5.0 ? `installer-test` T11 (merge) ? 62/62.
+- `measure-tokens --max=N`: gate de presupuesto; CI lo corre con `--max=4200` (dejó de ser informativo).
+- `pack.json` 0.5.0 → CHANGELOG con sección 0.5.0 → `installer-test` T11 (merge) → 62/62.
+
+
+## Estado de ejecución (2026-12-06, sesión 9) → lista de tareas cerrada
+
+### Hecho
+- `loop-operator`: `steps: 40` (era el único de 68 sin tope de pasos).
+- 11 comandos nuevos para los agentes que no tenían atajo: `/api-mock`, `/django-review`, `/docker-review`, `/event-arch`, `/graphql-review`, `/iac-review`, `/k8s-review`, `/monorepo`, `/svelte-review`, `/test-data`, `/vue-review` (62 → 73).
+- `verify-lockfile` schema v3: cada skill se pinnea como **árbol** (sha256 de todos sus archivos) → 102 skills / 423 archivos verificados (antes 102 = 8,3% de los bytes).
+- Allowlist por agente completa: 56 skills no eran cargables por ningún subagente; ahora **102/102** cubiertas (solo caveman/router/self-improving quedan como meta del primary).
+- `package-hooks.json` borrado (sin `package.json` raíz nunca corría).
+- `archify/test` borrado (−1,4 MB, dev-only, no se instalaba).
+- Docs 62 → 73 en 6 archivos + sección "Stack shortcuts" en `COMMANDS.md`.
+
+### Decisiones
+- `catalog-digest.json` se queda trackeado: es el artefacto que `measure-tokens --digest --check` valida en CI.
+- Duplicación (4 parsers de frontmatter, 2 BM25, 3 detectores de stack, 3 listas de secretos): refactor pendiente, sin bug activo.
+- `node_modules` ~146 MB viene de dcp; documentado `--skip-install` + quitar el plugin.
+
+### Pendiente del usuario
+- Rotar el Client ID de Spotify en el dashboard (el backup ya está redactado) y `opencode service restart`.

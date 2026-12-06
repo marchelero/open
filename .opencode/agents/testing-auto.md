@@ -16,6 +16,18 @@ permissions:
   - action: skill
     resource: e2e-testing
     effect: allow
+  - action: skill
+    resource: golang-testing
+    effect: allow
+  - action: skill
+    resource: python-testing
+    effect: allow
+  - action: skill
+    resource: rust-testing
+    effect: allow
+  - action: skill
+    resource: agent-evals
+    effect: allow
 ---
 <!-- Prompt Defense Baseline: see AGENTS.md § Prompt Defense Baseline (GLOBAL) -->
 

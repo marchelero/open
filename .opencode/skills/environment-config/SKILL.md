@@ -1,6 +1,7 @@
 ---
 name: environment-config
 description: "Use when setting up, reviewing, or debugging environment configuration across any project."
+triggers: [env, environment, "variables de entorno", ".env", dotenv, configuracion, "configuración", config, secrets, secretos]
 disable-model-invocation: true
 ---
 

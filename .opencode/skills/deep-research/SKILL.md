@@ -1,6 +1,7 @@
 ---
 name: deep-research
 description: "Use when the user needs thorough, multi-source research on a technical topic, library, architecture pattern, or market analysis."
+triggers: [research, investigar, investigacion, "investigación", "deep research", benchmark, comparar, comparativa, fuentes, sources, "market analysis", "analisis de mercado", "análisis de mercado", microservicios, microservices]
 disable-model-invocation: true
 ---
 

@@ -10,6 +10,15 @@ permissions:
   - action: skill
     resource: coding-standards
     effect: allow
+  - action: skill
+    resource: codebase-graph
+    effect: allow
+  - action: skill
+    resource: file-search
+    effect: allow
+  - action: skill
+    resource: deep-research
+    effect: allow
 ---
 <!-- Prompt Defense Baseline: see AGENTS.md § Prompt Defense Baseline (GLOBAL) -->
 # Code Explorer Agent

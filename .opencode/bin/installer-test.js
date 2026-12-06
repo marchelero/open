@@ -3,10 +3,13 @@
  * installer-test.js - verifies init-opencode.js breaks nothing
  *
  * WHY THIS EXISTS
- *   init-opencode.js installs the 102-skill / 68-agent / 62-command pack into
+ *   init-opencode.js installs the 102-skill / 68-agent / 73-command pack into
  *   another project. The risks are the historical ones (nesting, over-filter,
  *   destructive merge), so this suite runs the Node installer from Node with
  *   zero dependencies and adapted assertions.
+ *
+ * Usage: node installer-test.js [--quiet] [--json] [--only=t1..t11]
+ *   --only runs one scenario (debugging a single failure without the 5-min suite).
  *
  * Scenarios:
  *   T1  clean install (flutter filter) -> 0 orphans, .stack, all skills, no
@@ -44,7 +47,21 @@ const { execFileSync } = require('child_process');
 
 const PACK = path.resolve(__dirname, '..', '..');
 const INIT = path.join(PACK, 'init-opencode.js');
-const WORK = path.join(os.tmpdir(), 'opencode', 'installer-test');
+// Windows can hold a handle on a temp dir for a moment after the child exits
+// (antivirus, indexer). Retry instead of crashing the whole gate.
+function rmrf(dir) {
+  for (let i = 0; i < 6; i++) {
+    try {
+      fs.rmSync(dir, { recursive: true, force: true });
+      return true;
+    } catch {
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 250);
+    }
+  }
+  return false;
+}
+
+const WORK = path.join(os.tmpdir(), 'opencode', 'installer-test-' + process.pid);
 
 const AS_JSON = process.argv.includes('--json');
 const QUIET = process.argv.includes('--quiet');
@@ -198,6 +215,29 @@ function runNodeIn(p, script, args = []) {
 // Scenarios
 // ---------------------------------------------------------------------------
 
+
+// The installer drops commands whose frontmatter agent: was filtered out by the
+// stack, so the expected count depends on the installed agents, not the pack total.
+function expectedCommandsFor(projectDir) {
+  const packAgents = new Set(
+    listMd(path.join(PACK, '.opencode', 'agents')).map((f) => f.replace(/\.md$/, ''))
+  );
+  const installed = new Set(
+    listMd(path.join(projectDir, '.opencode', 'agents')).map((f) => f.replace(/\.md$/, ''))
+  );
+  const dir = path.join(PACK, '.opencode', 'commands');
+  let n = 0;
+  for (const f of fs.readdirSync(dir)) {
+    if (!f.endsWith('.md')) continue;
+    const raw = fs.readFileSync(path.join(dir, f), 'utf8');
+    const m = /^[ \t]*agent:[ \t]*(\S+)/m.exec(raw);
+    // No agent -> primary. Agent outside the pack -> built-in (build/plan/...): kept.
+    // Pack agent -> kept only if the stack filter installed it.
+    if (!m || !packAgents.has(m[1]) || installed.has(m[1])) n++;
+  }
+  return n;
+}
+
 function t1() {
   head('T1 - instalacion limpia con filtro de stack (flutter)');
   const t1 = newProject(path.join(WORK, 't1-flutter'));
@@ -208,8 +248,9 @@ function t1() {
   else bad('agents=' + ag + ', se esperaba 30..' + (EXPECT_AGENTS_ALL - 1));
 
   const cm = listMd(path.join(t1, '.opencode', 'commands')).length;
-  if (cm === EXPECT_COMMANDS) ok('commands: ' + cm);
-  else bad('commands=' + cm + ', se esperaba ' + EXPECT_COMMANDS);
+  const wantCm = expectedCommandsFor(t1);
+  if (cm === wantCm) ok('commands: ' + cm + ' (los del stack; pack=' + EXPECT_COMMANDS + ')');
+  else bad('commands=' + cm + ', se esperaba ' + wantCm + ' para este stack');
 
   const or = getOrphans(t1);
   if (or.length === 0) ok('0 comandos huerfanos');
@@ -355,7 +396,7 @@ function t4() {
 function t5() {
   head('T5 - valida un --pack-path invalido (falla limpio)');
   const t5 = path.join(WORK, 't5-badpack');
-  fs.rmSync(t5, { recursive: true, force: true });
+  rmrf(t5);
   fs.mkdirSync(t5, { recursive: true });
   fs.writeFileSync(path.join(t5, 'pubspec.yaml'), 'name: x\n');
 
@@ -586,6 +627,8 @@ function t11() {
 }
 
 const SCENARIOS = [t1, t2, t3, t4, t5, t6, t7, t8, t9, t10, t11];
+const ONLY = (process.argv.find((a) => a.startsWith('--only=')) || '').slice(7);
+const SELECTED = ONLY ? SCENARIOS.filter((t) => t.name === ONLY) : SCENARIOS;
 
 // ---------------------------------------------------------------------------
 // Run
@@ -598,7 +641,7 @@ function run() {
     process.exit(1);
   }
 
-  fs.rmSync(WORK, { recursive: true, force: true });
+  rmrf(WORK);
   fs.mkdirSync(WORK, { recursive: true });
 
   if (!QUIET && !AS_JSON) {
@@ -606,7 +649,7 @@ function run() {
     console.log('Work: ' + WORK);
   }
 
-  for (const t of SCENARIOS) {
+  for (const t of SELECTED) {
     try {
       t();
     } catch (e) {
@@ -630,7 +673,7 @@ try {
   run();
 } finally {
   // Scratch projects never stay behind.
-  try { fs.rmSync(WORK, { recursive: true, force: true }); } catch { /* best effort */ }
+  rmrf(WORK);
 }
 
 process.exit(fail > 0 ? 1 : 0);
