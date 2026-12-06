@@ -4,6 +4,25 @@ All notable changes to this starter pack are documented here. The format follows
 
 ## [Unreleased]
 
+### Added (2026-12-06, sesi?n 8) ? migraci?n de skills viejas y descubribilidad
+
+- **`init-opencode.js --migrate-skills`**: al reinstalar sobre una versi?n vieja, las skills del pack que quedaron en `.agents/skills` se resuelven en tres casos ? (a) registradas en el manifest como `.agents/skills/...` ? se **borran** (prueba de propiedad); (b) mismo nombre que una del pack sin manifest ? **aviso**, y con el flag se mueven a `.agents/.migrated-skills/<fecha>/` (recuperables); (c) nombre que el pack no tiene ? **se conserva y se reporta** como skill propia. Antes: `.agents/skills` se dejaba intacta siempre, as? que las copias viejas quedaban tapadas ocupando disco.
+- **Detecci?n de skills propias** ahora suma `.opencode/skills` + `.agents/skills` (antes solo la nativa).
+- **`installer-test` T10** (6 checks): manifest-owned borrada, colisi?n solo avisada, propia intacta, migraci?n recuperable.
+- **AGENTS.md**: el pointer al INDEX ahora dice *cu?ndo* consultarlo (dominio sin skill anunciada) en vez de "si falta una capacidad". Cuesta 0 tokens extra.
+- **README**: secci?n "Skills que quedaron en `.agents/skills`" con la tabla de los tres casos y el caveat de colisi?n de nombres.
+
+
+### Fixed (2026-12-06, sesi?n 7) ? rutas post-migraci?n y docs que ment?an
+
+- **`wiring-test.js`**: W3?W6 apuntaban a `.agents/skills` (ya no existe) y pasaban con **0 skills**. Ahora resuelve por `catalog.skillRoots()` (ambas ra?ces, dedupe por nombre) y **falla si el cat?logo queda vac?o** (guard contra drift de ruta). Verificado: 102 skills en W3?W6.
+- **`context.js --skills`**: reportaba 0. Ahora lee `.opencode/skills` + `.agents/skills`.
+- **`measure-tokens.js`**: el baseline (ref git) filtraba `.agents/skills` ? subcontaba el cat?logo y reportaba un ?79% falso; el router del ref tampoco se encontraba. Ahora ambos se resuelven desde el ?rbol del ref. Con `--baseline=5446912`: 10.987 ? 3.712 tok (**?66%**, real).
+- **`AGENTS_INDEX.md`**: regenerado (62 commands, 0 MCPs) y su bloque de counts ahora lo renderiza `counts.js`, as? que `counts --check` lo verifica y volvi? a CI + pre-commit.
+- **`__pycache__`**: `.opencode/skills/docx/scripts/office/__pycache__/*.pyc` estaba trackeado; fuera del ?ndice y `__pycache__/` + `*.pyc` en `.gitignore`.
+- **Docs**: `manual/POLICY-ENGINE.md` eliminado y reemplazado por `manual/POLICIES.md` (policies vs permissions nativos); `manual/SANDBOX.md` reescrito (cerca l?gica real + recetas de contenedor); `pack-reference` y `manual/ARCH.md` ya no describen hookify/gateguard; counts 108/64 ? 102/62 en README, manual, help, pack-doctor y start-here.
+
+
 
 ### Changed (2026-12-06, sesión 6) — empaquetado (track 4) y tokens (track 5)
 

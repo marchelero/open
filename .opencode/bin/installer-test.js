@@ -3,23 +3,24 @@
  * installer-test.js - verifies init-opencode.js breaks nothing
  *
  * WHY THIS EXISTS
- *   init-opencode.js installs the 108-skill / 68-agent / 67-command pack into
+ *   init-opencode.js installs the 102-skill / 68-agent / 62-command pack into
  *   another project. The risks are the historical ones (nesting, over-filter,
  *   destructive merge), so this suite runs the Node installer from Node with
  *   zero dependencies and adapted assertions.
  *
  * Scenarios:
- *   T1  clean install (flutter filter) -> 0 orphans, .stack, 108 skills, no
+ *   T1  clean install (flutter filter) -> 0 orphans, .stack, all skills, no
  *       nesting, regenerated counts, smoke-test PASS
  *   T2  conservative merge -> does NOT overwrite .gitignore / opencode.json
  *   T3  idempotency -> 2nd run changes nothing (gitignore / opencode.json /
  *       skills-lock.json stable), no nesting
  *   T4  --all-agents -> 68 agents, no .stack marker
  *   T5  bad --pack-path -> fails cleanly, installs nothing half-way
- *   T6  stack not detected -> keeps all 68 agents and all 108 skills
+ *   T6  stack not detected -> keeps all 68 agents and all pack skills
  *   T7  scaffolders produce valid frontmatter and refresh ## Counts
  *   T8  upgrade in-place -> replaces pack files, keeps project skills, prunes
  *       obsolete pack files via the manifest (never touches user files)
+ *   T10 migration of stale pack skills in .agents/skills (manifest-owned vs user)
  *
  * Scratch projects live under os.tmpdir() (never inside the repo) and are
  * removed when the run ends. The installer is invoked as
@@ -513,7 +514,49 @@ function t9() {
   else bad('skill propia PERDIDA');
 }
 
-const SCENARIOS = [t1, t2, t3, t4, t5, t6, t7, t8, t9];
+function t10() {
+  head('T10 - migracion de skills viejas en .agents/skills (pack-owned vs propias)');
+  const t10 = newProject(path.join(WORK, 't10-migrate'));
+  runInit(t10);
+
+  const manifestPath = path.join(t10, '.opencode', '.pack-manifest.json');
+  const mk = (name) => {
+    const d = path.join(t10, '.agents', 'skills', name);
+    fs.mkdirSync(d, { recursive: true });
+    fs.writeFileSync(path.join(d, 'SKILL.md'),
+      '---\nname: ' + name + '\ndescription: "Use when ' + name + '."\n---\n\n# ' + name + '\n');
+  };
+
+  mk('pdf');        // nombre del pack + registrado en el manifest -> se borra solo
+  mk('testing');    // nombre del pack, sin prueba -> aviso / --migrate-skills
+  mk('zz-mine');    // propia -> nunca se toca
+
+  const man = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+  man.files.push('.agents/skills/pdf/SKILL.md');
+  man.files.sort();
+  fs.writeFileSync(manifestPath, JSON.stringify(man, null, 2) + '\n');
+
+  runInit(t10);
+  if (!fs.existsSync(path.join(t10, '.agents', 'skills', 'pdf'))) ok('skill del pack probada por el manifest eliminada');
+  else bad('skill del pack probada por el manifest NO eliminada');
+  if (fs.existsSync(path.join(t10, '.agents', 'skills', 'testing'))) ok('colision sin prueba solo avisa (no borra)');
+  else bad('colision sin prueba borrada sin consentimiento');
+  if (fs.existsSync(path.join(t10, '.agents', 'skills', 'zz-mine'))) ok('skill propia conservada');
+  else bad('skill propia PERDIDA');
+
+  runInit(t10, ['--migrate-skills']);
+  if (!fs.existsSync(path.join(t10, '.agents', 'skills', 'testing'))) ok('--migrate-skills saca la skill tapada');
+  else bad('--migrate-skills no movio la skill tapada');
+  const migRoot = path.join(t10, '.agents', '.migrated-skills');
+  let recovered = false;
+  try { recovered = fs.readdirSync(migRoot).some(d => fs.existsSync(path.join(migRoot, d, 'testing', 'SKILL.md'))); } catch {}
+  if (recovered) ok('copia recuperable en .agents/.migrated-skills/');
+  else bad('sin copia recuperable de la skill migrada');
+  if (fs.existsSync(path.join(t10, '.agents', 'skills', 'zz-mine'))) ok('skill propia intacta tras migrar');
+  else bad('skill propia PERDIDA tras migrar');
+}
+
+const SCENARIOS = [t1, t2, t3, t4, t5, t6, t7, t8, t9, t10];
 
 // ---------------------------------------------------------------------------
 // Run

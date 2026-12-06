@@ -3,7 +3,7 @@
  * init-opencode.js - cross-platform installer for the `open` pack
  *
  * WHY THIS EXISTS
- *   A pack of 108 skills / 68 agents / 64 commands only pays off if it can be
+ *   A pack of 102 skills / 68 agents / 62 commands only pays off if it can be
  *   dropped into any project reproducibly. This is a zero-dependency,
  *   Node >=18, CommonJS installer (Windows + Linux) that copies the pack in
  *   7 phases, filters the language agents to the target stack, and merges the
@@ -201,7 +201,7 @@ function usage() {
   console.log('Uso: node init-opencode.js [--project-path <dir>] [--pack-path <dir>]');
   console.log('                           [--stack <name>] [--all-agents]');
   console.log('                           [--skip-install] [--skip-docs] [--force] [--prune|--prune-all]');
-  console.log('                           [--no-hooks] [--no-graph]');
+  console.log('                           [--migrate-skills] [--no-hooks] [--no-graph]');
   console.log('');
   console.log('  --no-hooks  no instala .githooks/ ni toca core.hooksPath');
   console.log('  --no-graph  no intenta instalar/construir el grafo Graphify (opt-in)');
@@ -209,6 +209,9 @@ function usage() {
   console.log('            nuevo ya no trae, pero respeta agents/commands/plugins/tools (pueden ser tuyos).');
   console.log('            Nunca toca tus skills ni docs/. Imprime cada borrado.');
   console.log('  --prune-all  como --prune, pero tambien limpia agents/commands/plugins/tools.');
+  console.log('  --migrate-skills  mueve a .agents/.migrated-skills/ las skills viejas del pack que');
+  console.log('            quedaron en .agents/skills (tapadas por .opencode/skills). Tus skills');
+  console.log('            propias nunca se tocan; sin este flag solo se avisa.');
 }
 
 // ---------------------------------------------------------------------------
@@ -216,9 +219,9 @@ function usage() {
 // ---------------------------------------------------------------------------
 
 function parseArgs(argv) {
-  const opts = { projectPath: '', packPath: '', stack: '', allAgents: false, skipInstall: false, skipDocs: false, prune: false, pruneAll: false, graph: true, hooks: true };
+  const opts = { projectPath: '', packPath: '', stack: '', allAgents: false, skipInstall: false, skipDocs: false, prune: false, pruneAll: false, migrateSkills: false, graph: true, hooks: true };
   const valueFlags = { '--project-path': 'projectPath', '--pack-path': 'packPath', '--stack': 'stack' };
-  const boolFlags = { '--all-agents': 'allAgents', '--skip-install': 'skipInstall', '--skip-docs': 'skipDocs', '--prune': 'prune', '--prune-all': 'pruneAll', '--force': true };
+  const boolFlags = { '--all-agents': 'allAgents', '--skip-install': 'skipInstall', '--skip-docs': 'skipDocs', '--prune': 'prune', '--prune-all': 'pruneAll', '--migrate-skills': 'migrateSkills', '--force': true };
 
   for (let i = 0; i < argv.length; i++) {
     let arg = argv[i];
@@ -876,8 +879,68 @@ function main() {
   console.log('[3/7] Skills (' + pkSkills + ' en .opencode/skills/)...');
   console.log(DASH);
   console.log('  [OK] Copiadas con .opencode/ en la fase 2 (ruta nativa de opencode V2).');
-  if (fs.existsSync(path.join(projectPath, '.agents', 'skills'))) {
-    console.log('  [INFO] .agents/skills/ existe: se deja intacta (skills propias; opencode tambien las lee).');
+  // --- .agents/skills: skills propias + residuo de instalaciones viejas ---
+  // Hasta v0.4 el pack copiaba sus skills a .agents/skills. Tras migrar a
+  // .opencode/skills (ruta nativa V2) esas copias quedan TAPADAS (la nativa gana),
+  // pero ocupan disco y pueden confundir al modelo. Regla:
+  //   - el manifest prueba que el archivo lo instalo el pack -> se borra (seguro)
+  //   - mismo nombre que una skill del pack, sin prueba -> se avisa; con
+  //     --migrate-skills se mueve a .agents/.migrated-skills/<fecha>/ (reversible)
+  //   - nombre distinto -> es tuya: se conserva y se reporta
+  const packSkillsDir = path.join(packPath, '.opencode', 'skills');
+  let packNames = new Set();
+  try {
+    packNames = new Set(fs.readdirSync(packSkillsDir, { withFileTypes: true })
+      .filter(e => e.isDirectory()).map(e => e.name));
+  } catch { /* best effort */ }
+
+  const legacySkillsDir = path.join(projectPath, '.agents', 'skills');
+  let legacyCustom = [];
+  if (fs.existsSync(legacySkillsDir)) {
+    const ownedByManifest = new Set(
+      (oldManifest || [])
+        .filter(rel => rel.startsWith('.agents/skills/'))
+        .map(rel => rel.split('/')[2])
+        .filter(Boolean)
+    );
+    let entries = [];
+    try {
+      entries = fs.readdirSync(legacySkillsDir, { withFileTypes: true })
+        .filter(e => e.isDirectory() && !e.name.startsWith('.'));
+    } catch { /* best effort */ }
+
+    const stale = entries.filter(e => ownedByManifest.has(e.name));
+    const collide = entries.filter(e => !ownedByManifest.has(e.name) && packNames.has(e.name));
+    legacyCustom = entries.filter(e => !packNames.has(e.name)).map(e => e.name).sort();
+
+    for (const e of stale) {
+      try { fs.rmSync(path.join(legacySkillsDir, e.name), { recursive: true, force: true }); } catch { /* best effort */ }
+    }
+    if (stale.length > 0) {
+      console.log('  [OK] ' + stale.length + ' skill(s) viejas del pack eliminadas de .agents/skills (el manifest probo que eran del pack).');
+    }
+
+    if (collide.length > 0) {
+      if (opts.migrateSkills) {
+        const dest = path.join(projectPath, '.agents', '.migrated-skills', new Date().toISOString().slice(0, 10));
+        fs.mkdirSync(dest, { recursive: true });
+        let moved = 0;
+        for (const e of collide) {
+          try { fs.renameSync(path.join(legacySkillsDir, e.name), path.join(dest, e.name)); moved++; } catch { /* best effort */ }
+        }
+        console.log('  [OK] ' + moved + ' skill(s) tapadas movidas a .agents/.migrated-skills/ (recuperables; opencode no las lee ahi).');
+      } else {
+        console.log('  [WARN] ' + collide.length + ' skill(s) en .agents/skills tienen el mismo nombre que una del pack:');
+        console.log('         ' + collide.slice(0, 8).map(e => e.name).join(', ') + (collide.length > 8 ? ', ...' : ''));
+        console.log('         Gana la version del pack (ruta nativa). Para limpiarlas: --migrate-skills');
+      }
+    }
+
+    if (legacyCustom.length > 0) {
+      console.log('  [INFO] Skills propias en .agents/skills conservadas (' + legacyCustom.length + '): ' +
+        legacyCustom.slice(0, 8).join(', ') + (legacyCustom.length > 8 ? ', ...' : '') +
+        ' (se anuncian y /route las puntua)');
+    }
   }
 
   // --- Auto-limpieza de anidados ---
@@ -898,13 +961,11 @@ function main() {
   // --- Skills propias del proyecto (no vienen del pack): NUNCA se borran ---
   let customSkills = [];
   try {
-    const packSkillsDir = path.join(packPath, '.opencode', 'skills');
     const projSkillsDir = path.join(projectPath, '.opencode', 'skills');
-    const packNames = new Set(fs.readdirSync(packSkillsDir, { withFileTypes: true })
-      .filter(e => e.isDirectory()).map(e => e.name));
-    customSkills = fs.readdirSync(projSkillsDir, { withFileTypes: true })
+    const nativeCustom = fs.readdirSync(projSkillsDir, { withFileTypes: true })
       .filter(e => e.isDirectory() && !packNames.has(e.name))
-      .map(e => e.name).sort();
+      .map(e => e.name);
+    customSkills = [...new Set([...nativeCustom, ...legacyCustom])].sort();
   } catch { /* best effort */ }
   if (customSkills.length > 0) {
     console.log('  [INFO] Skills propias del proyecto conservadas (' + customSkills.length + '): ' +
