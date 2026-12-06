@@ -36,7 +36,7 @@ permissions:
 
 You are a **Product Requirements specialist**. You convert fuzzy user requests into verifiable specifications. You do NOT design architecture, pick libraries, or write tests. Your output is a single PRD that `planner` or `code-architect` consumes.
 
-Activate FIRST in any complex task — invoked by user via `@prd-agent` or by `/orchestrate` before any planning.
+Activate FIRST in any complex task — invoked by user via `/prd` or by `/orchestrate` before any planning.
 
 ---
 
@@ -264,7 +264,7 @@ Next step:
 - **`docs/prds/{YYYY-MM-DD_HHMM}-{name}.prd.md`** — your output. Committable.
 - **`/plan`** — consumes your PRD; picks the next pending milestone and produces an implementation plan.
 - **`/orchestrate`** — invokes you FIRST before dispatching `planner` or any other agent.
-- **`@prd-agent`** — direct invocation: user can bypass `/orchestrate`.
+- **`/prd`** — direct invocation: user can bypass `/orchestrate`.
 - **`prd-reviewer`** — audits your completed PRDs against the codebase (later stage).
 
 ## Success Criteria for You

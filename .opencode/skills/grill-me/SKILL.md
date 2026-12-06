@@ -143,10 +143,10 @@ For complex requests, combine both:
 ```
 IF grill-me activated:
   1. Run grill-me (clarify requirements)
-  2. Feed clarified requirements to @prd-agent
+  2. Feed clarified requirements to /prd
   3. PRD reflects actual intent (not assumptions)
 ELSE:
-  1. @prd-agent directly (standard flow)
+  1. /prd directly (standard flow)
 ```
 
 ### Router Integration

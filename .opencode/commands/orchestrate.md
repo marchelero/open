@@ -25,10 +25,10 @@ Orchestrate multiple specialized agents for this complex task: $ARGUMENTS
 2. Run the Understanding Protocol (active listening, intention map, ambiguity resolution, confirmation)
 3. Produce `docs/prds/{YYYY-MM-DD_HHMM}-{name}.prd.md`
 
-**Dispatch via task tool:**
+**Dispatch via subagent tool (V2):**
 
 ```
-task { subagent_type: "prd-agent", prompt: "$ARGUMENTS" }
+subagent { agent: "prd-agent", description: "Clarify intent and write PRD", prompt: "$ARGUMENTS" }
 ```
 
 **Wait for prd-agent to finish.** Do not start planning until the user has confirmed the Intention Map and a PRD file exists.

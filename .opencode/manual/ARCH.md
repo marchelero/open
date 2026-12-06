@@ -22,7 +22,7 @@ El usuario dice: "construir X" / "crear Y" / "agregar Z" / "implementar W"
        ↓
 build (primary) detecta el verbo de intención
        ↓
-task { subagent_type: "prd-agent" }
+subagent { agent: "prd-agent", description: "...", prompt: "..." }
        ↓
 prd-agent ejecuta el Protocolo de Entendimiento:
   Fase 0: verifica/crea docs/PROJECT.md

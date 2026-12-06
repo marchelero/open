@@ -14,7 +14,7 @@
 /prd "endpoint GET /users/:id con perfil, auth JWT, rate limit"
 ```
 
-Dispara: `@prd-agent` (Understanding Protocol). Genera `docs/prds/YYYY-MM-DD_HHMM-users-profile.prd.md`.
+Dispara: `/prd` (Understanding Protocol). Genera `docs/prds/YYYY-MM-DD_HHMM-users-profile.prd.md`.
 
 ### Paso 2 — planear
 
@@ -84,7 +84,7 @@ Dispara build con skill `git-workflow` auto. Conventional commit. **No push** (v
 /orchestrate "app Flutter quiz: 10 preguntas, scoring, animaciones, dark mode"
 ```
 
-Dispara el flujo completo: `@prd-agent` (Phase 0) → `@planner` (síntesis) → dispatch paralelo a `@code-architect`, `@flutter-reviewer`, `@tdd-guide`. La skill `intent-driven-development` se auto-carga para producir criterios de aceptación.
+Dispara el flujo completo: `/prd` (Phase 0) → `@planner` (síntesis) → dispatch paralelo a `@code-architect`, `@flutter-reviewer`, `@tdd-guide`. La skill `intent-driven-development` se auto-carga para producir criterios de aceptación.
 
 Cada sub-agente devuelve su parte en caveman mode:
 ```
@@ -255,7 +255,7 @@ Dispara build:
 /prd "refactor reports.py en módulos, 100% tests, comportamiento preservado"
 ```
 
-`@prd-agent` se enfoca aquí en definir qué cuenta como "comportamiento preservado" (golden tests? snapshot tests? comparación byte a byte?).
+`/prd` se enfoca aquí en definir qué cuenta como "comportamiento preservado" (golden tests? snapshot tests? comparación byte a byte?).
 
 ### Paso 2 — mapear el código antes de tocarlo
 
@@ -332,7 +332,7 @@ Dispara `@code-quality-analyzer --mode simplify` que corre `knip`, `depcheck`, `
 /quick-prd "logout button no funciona en mobile"
 ```
 
-`@prd-agent` genera un mini-PRD de ~10 lineas: scope exacto, criterios de aceptación, archivos sospechosos. Si el scope crece, auto-regenera a PRD completo.
+`/prd` genera un mini-PRD de ~10 lineas: scope exacto, criterios de aceptación, archivos sospechosos. Si el scope crece, auto-regenera a PRD completo.
 
 ### Paso 2 — fix directo
 

@@ -80,10 +80,8 @@ const DANGLING = new Set([
 ]);
 
 const V1_PATTERNS = [
-  // Only the genuinely outdated form `task { subagent: ... }` (without _type).
-  // `subagent_type` and the phrase "task tool" describe the CURRENT Task tool
-  // API, so they are not defects and are deliberately NOT flagged.
-  { re: /\btask\s*\{\s*subagent\b/i, what: 'task { subagent } (V1)' },
+  // V1 Task tool shape. OpenCode V2 uses `subagent { agent, description, prompt }`.
+  { re: /\btask\s*\{\s*subagent(?:_type)?\b/i, what: 'task { subagent_type } (V1; use subagent tool)' },
 ];
 
 const LINK_RE = /\]\(([^)\s]+)\)/g;

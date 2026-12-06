@@ -19,7 +19,7 @@ test -f docs/PROJECT.md && cat docs/PROJECT.md || echo "NO_PROJECT"
 
 If `NO_PROJECT`:
 - Note: project context not yet created
-- Suggest running `@prd-agent` first to generate `docs/PROJECT.md`, OR continue without it
+- Suggest running `/prd` first to generate `docs/PROJECT.md`, OR continue without it
 
 ### Step 2 — Find most recent session snapshot
 
@@ -100,6 +100,6 @@ Do not start working. Wait for the user to confirm direction.
 ## Integration
 
 - `/session-end` — write the snapshot this command reads next time
-- `@prd-agent` — generate `docs/PROJECT.md` if missing
+- `/prd` — generate `docs/PROJECT.md` if missing
 - `dynamic-context-pruning` plugin — auto-prunes chat history mid-session
 - Sub-agents via `task` tool — keep heavy work out of the main context

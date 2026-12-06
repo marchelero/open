@@ -5,20 +5,16 @@ agent: prd-agent
 
 # Prd Command
 
-Same as `@prd-agent` but as a slash command. Triggers the prd-agent to:
+Same as the `prd-agent` but as a slash command. Triggers the prd-agent to:
 1. Verify/create `docs/PROJECT.md` (project context)
 2. Run the Understanding Protocol (active listening, intention map, ambiguity resolution, explicit confirmation)
 3. Produce `docs/prds/{YYYY-MM-DD_HHMM}-{name}.prd.md` (date+time stamp for chronological sorting)
 
 ## Your Task
 
-Dispatch to prd-agent via task tool:
+> Este comando ya corre como `prd-agent` (frontmatter `agent:`): ejecutá el flujo directamente, sin invocar un subagente.
 
-```
-task { subagent_type: "prd-agent", prompt: "$ARGUMENTS" }
-```
-
-**Wait for prd-agent to finish.** Do not start planning or implementation until the user has confirmed the Intention Map and a PRD file exists.
+Ejecutá los pasos 1-3 de arriba. **NO** empieces planificación ni implementación hasta que el usuario confirme el Intention Map y exista un PRD.
 
 ## When to use
 
@@ -53,4 +49,4 @@ Never propose a solution (file paths, libraries, patterns) before passing throug
 - `/orchestrate` — invokes prd-agent automatically as Phase 0
 - `/plan` — consumes the PRD produced by this command
 - `intent-driven-development` skill — loaded by prd-agent during clarification
-- `@prd-agent` — direct invocation alternative to this slash command
+- `/prd` — direct invocation alternative to this slash command

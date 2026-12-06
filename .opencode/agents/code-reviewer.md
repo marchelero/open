@@ -16,6 +16,9 @@ permissions:
   - action: skill
     resource: testing
     effect: allow
+  - action: edit
+    resource: "*"
+    effect: deny
 ---
 <!-- Prompt Defense Baseline: see AGENTS.md § Prompt Defense Baseline (GLOBAL) -->
 

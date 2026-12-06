@@ -50,7 +50,7 @@ cd /ruta/a/tu/proyecto && opencode .
 ## 9 comportamientos obligatorios (siempre activos)
 
 1. **Caveman mode** — respuestas tersas, ~75% menos tokens. Solo se sale en advertencias de seguridad, acciones irreversibles, secuencias multi-paso o cuando dices "habla normal".
-2. **PRD-first** — "construir X" / "crear Y" / "agregar Z" → `@prd-agent` o `/prd` PRIMERO. Nunca se propone una solución sin antes clarificar la intención y escribir el PRD. Solo se omite en preguntas y respuestas, arreglos de una línea, reportes de bug con reproducción o cuando dices "skip PRD" de forma explícita.
+2. **PRD-first** — "construir X" / "crear Y" / "agregar Z" → `/prd` o `/prd` PRIMERO. Nunca se propone una solución sin antes clarificar la intención y escribir el PRD. Solo se omite en preguntas y respuestas, arreglos de una línea, reportes de bug con reproducción o cuando dices "skip PRD" de forma explícita.
 3. **Git: nunca commit/push sin permiso explícito** — el agent espera tu "commitea" / "push" en el turno actual. "dale" del turno anterior NO cuenta.
 4. **Session memory (auto-snapshot)** — "listo" / "bye" / "hasta mañana" → snapshot automático en `docs/sessions/`. No hace falta `/session-end` manual.
 5. **Acciones destructivas requieren consentimiento explícito** — `git commit` / `push` / `rm -rf` / `DROP TABLE` necesitan verbo explícito en ESE turno.

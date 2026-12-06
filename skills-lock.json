@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "generated": "2026-12-06T20:42:59.412Z",
+  "generated": "2026-12-06T20:56:53.248Z",
   "skills": {
     "accessibility": {
       "path": ".opencode/skills/accessibility/SKILL.md",
@@ -301,8 +301,8 @@
     },
     "grill-me": {
       "path": ".opencode/skills/grill-me/SKILL.md",
-      "sha256": "226b1a04bd17c98cbdcafa9bc89ac3b63ece4637a898b5c27b32668ccbefdf8a",
-      "tree": "2fa8532179c404b22d33bc3a8e4e33daa95e22e5cae8c42e9a3a39b54ded1809",
+      "sha256": "8afdeb8b59f87a97a7b73ab00da108b591b7c5fc6e189bf6c8efca8ebdcc743e",
+      "tree": "15dfd41305396fa7894b40af5991b6f771b6693e0551044148b13da31032e90b",
       "files": 1
     },
     "hexagonal-architecture": {
@@ -709,7 +709,7 @@
     },
     "code-reviewer": {
       "path": ".opencode/agents/code-reviewer.md",
-      "sha256": "854f431a7cd51b66bd812b539c2dd25190c009271f47584c5b18270cc628d8c2"
+      "sha256": "41a7a625a3d1298f604a5a46d11b945e0d097e7bc921dae949e659fd42a2815d"
     },
     "cpp-build-resolver": {
       "path": ".opencode/agents/cpp-build-resolver.md",
@@ -853,7 +853,7 @@
     },
     "prd-agent": {
       "path": ".opencode/agents/prd-agent.md",
-      "sha256": "cf8ee01176bd70a3ed41554ab03c031274a272fef55cf64f6b7bd2d8cae630af"
+      "sha256": "a94159798ed094c842c2a4045cd9ec68fc97201d4300ae58d2f8ba7df17cb0f5"
     },
     "prd-reviewer": {
       "path": ".opencode/agents/prd-reviewer.md",
