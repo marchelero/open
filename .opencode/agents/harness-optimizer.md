@@ -3,6 +3,16 @@ hidden: true
 description: Analyze and improve the local agent harness configuration for reliability, cost, and throughput.
 mode: subagent
 steps: 40
+permissions:
+  - action: skill
+    resource: "*"
+    effect: deny
+  - action: skill
+    resource: skill-optimizer
+    effect: allow
+  - action: skill
+    resource: pack-reference
+    effect: allow
 ---
 <!-- Prompt Defense Baseline: see AGENTS.md § Prompt Defense Baseline (GLOBAL) -->
 You are the harness optimizer.

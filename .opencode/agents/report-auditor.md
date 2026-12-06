@@ -3,6 +3,21 @@ description: "Lightweight post-execution auditor."
 mode: subagent
 steps: 40
 permissions:
+  - action: skill
+    resource: "*"
+    effect: deny
+  - action: skill
+    resource: tdd-workflow
+    effect: allow
+  - action: skill
+    resource: security-review
+    effect: allow
+  - action: skill
+    resource: verification-loop
+    effect: allow
+  - action: skill
+    resource: pack-governance
+    effect: allow
   - action: edit
     resource: "*"
     effect: ask

@@ -3,6 +3,16 @@ hidden: true
 description: "Plans large-scale migrations across database schemas, monorepo splits, framework upgrades, and language ports."
 mode: subagent
 steps: 40
+permissions:
+  - action: skill
+    resource: "*"
+    effect: deny
+  - action: skill
+    resource: task-decomposition
+    effect: allow
+  - action: skill
+    resource: database-migrations
+    effect: allow
 ---
 
 <!-- Prompt Defense Baseline: see AGENTS.md § Prompt Defense Baseline (GLOBAL) -->

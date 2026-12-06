@@ -3,6 +3,13 @@ hidden: true
 description: "Generates mock APIs for testing without a backend."
 mode: subagent
 steps: 40
+permissions:
+  - action: skill
+    resource: "*"
+    effect: deny
+  - action: skill
+    resource: api-design
+    effect: allow
 ---
 <!-- Prompt Defense Baseline: see AGENTS.md § Prompt Defense Baseline (GLOBAL) -->
 # API Mocker

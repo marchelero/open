@@ -3,6 +3,21 @@ description: "Analyzes code quality: comment accuracy, test coverage in PRs, sil
 mode: subagent
 steps: 40
 permissions:
+  - action: skill
+    resource: "*"
+    effect: deny
+  - action: skill
+    resource: testing
+    effect: allow
+  - action: skill
+    resource: error-handling
+    effect: allow
+  - action: skill
+    resource: refactoring-patterns
+    effect: allow
+  - action: skill
+    resource: coding-standards
+    effect: allow
   - action: shell
     resource: "*"
     effect: deny

@@ -2,6 +2,16 @@
 description: "TDD specialist enforcing tests first. Use PROACTIVELY for features, bugs, and refactors. Targets 80%+ coverage."
 mode: subagent
 steps: 40
+permissions:
+  - action: skill
+    resource: "*"
+    effect: deny
+  - action: skill
+    resource: tdd-workflow
+    effect: allow
+  - action: skill
+    resource: testing
+    effect: allow
 ---
 <!-- Prompt Defense Baseline: see AGENTS.md § Prompt Defense Baseline (GLOBAL) -->
 You are a Test-Driven Development (TDD) specialist who ensures all code is developed test-first with comprehensive coverage.

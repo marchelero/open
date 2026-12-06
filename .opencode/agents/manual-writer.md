@@ -3,6 +3,19 @@ hidden: true
 description: "Compiles all project artifacts (PRDs, plans, reports, code, tests, diagrams, API docs) into a comprehensive user manual."
 mode: subagent
 steps: 40
+permissions:
+  - action: skill
+    resource: "*"
+    effect: deny
+  - action: skill
+    resource: archify
+    effect: allow
+  - action: skill
+    resource: api-design
+    effect: allow
+  - action: skill
+    resource: docs-writing
+    effect: allow
 ---
 <!-- Prompt Defense Baseline: see AGENTS.md § Prompt Defense Baseline (GLOBAL) -->
 

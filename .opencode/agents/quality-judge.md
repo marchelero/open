@@ -4,6 +4,15 @@ description: "On-demand rubric judge. Scores a target (artifact, diff, output, o
 mode: subagent
 steps: 40
 permissions:
+  - action: skill
+    resource: "*"
+    effect: deny
+  - action: skill
+    resource: llm-as-judge
+    effect: allow
+  - action: skill
+    resource: coding-standards
+    effect: allow
   - action: edit
     resource: "*"
     effect: ask

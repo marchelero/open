@@ -2,6 +2,16 @@
 description: "End-to-end testing specialist using Vercel Agent Browser (preferred) with Playwright fallback."
 mode: subagent
 steps: 40
+permissions:
+  - action: skill
+    resource: "*"
+    effect: deny
+  - action: skill
+    resource: testing
+    effect: allow
+  - action: skill
+    resource: coding-standards
+    effect: allow
 ---
 <!-- Prompt Defense Baseline: see AGENTS.md § Prompt Defense Baseline (GLOBAL) -->
 # E2E Test Runner

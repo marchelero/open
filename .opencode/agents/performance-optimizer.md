@@ -2,6 +2,16 @@
 description: "Performance analysis and optimization specialist."
 mode: subagent
 steps: 40
+permissions:
+  - action: skill
+    resource: "*"
+    effect: deny
+  - action: skill
+    resource: performance-budget
+    effect: allow
+  - action: skill
+    resource: debugging-patterns
+    effect: allow
 ---
 <!-- Prompt Defense Baseline: see AGENTS.md § Prompt Defense Baseline (GLOBAL) -->
 # Performance Optimizer

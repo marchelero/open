@@ -6,6 +6,20 @@ All notable changes to this starter pack are documented here. The format follows
 
 ### Changed (2026-12-06) — Remediación de auditoría: plugins V2, seguridad nativa, −40% tokens
 
+- **Allowlist de skills por agente**: los 68 agentes declaran `permissions` con `skill: *` deny +
+  1-6 skills allow (las que su cuerpo menciona o las de su dominio). Verificado en runtime: un
+  subagente solo ve sus 4 skills permitidas en vez de las 89 del catálogo. Ahorro estimado
+  ~3k tok por dispatch.
+- **Policies más precisas**: los borrados recursivos (`del /s`, `rd /s`, `Remove-Item -Recurse`)
+  pasaron de `deny` a `ask` porque bloqueaban limpiezas legítimas (incluido el propio cleanup del
+  agente); `deny` queda solo para lo irreversible (`rm -rf /`, `format`, `diskpart`, `mkfs`, `dd`,
+  `DROP DATABASE`). 37 policies + 42 permissions.
+- **Scaffolders arreglados**: `--help` salía 1, `description: >` generaba un YAML inválido y
+  `scaffold-new-agent` no creaba el directorio destino (ENOENT en un proyecto sin `.opencode/agents`).
+- **`/setup-pm` reescrito**: ya no apunta a `.claude/` ni a `scripts/setup-package-manager.js`
+  (inexistente); usa `packageManager` de `package.json` y `OPENCODE_STACK_PACKAGE_MANAGER`.
+- **Limpieza**: borrados `docs/reports/open-pack-architecture.{html,json}` (811 KB, huérfanos).
+
 - **Router CLI-only**: la skill `router` dejó de anunciarse (`disable-model-invocation: true`) y
   `/route` ahora ejecuta `bin/route-match.js` en lugar de cargar 6,999 B de skill. `measure-tokens`
   deja de contar el router cuando no está anunciado. **Total: 4,787 tok** (baseline 10,987, −56 %).

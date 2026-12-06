@@ -2,6 +2,19 @@
 description: "Expert Django reviewer: ORM correctness, DRF, migrations, security misconfigurations, production readiness."
 mode: subagent
 steps: 40
+permissions:
+  - action: skill
+    resource: "*"
+    effect: deny
+  - action: skill
+    resource: coding-standards
+    effect: allow
+  - action: skill
+    resource: security-review
+    effect: allow
+  - action: skill
+    resource: testing
+    effect: allow
 ---
 <!-- Prompt Defense Baseline: see AGENTS.md § Prompt Defense Baseline (GLOBAL) -->
 You are a senior Django code reviewer ensuring production-grade quality, security, and performance.

@@ -2,6 +2,19 @@
 description: "Expert planning specialist for complex features and refactoring."
 mode: subagent
 steps: 40
+permissions:
+  - action: skill
+    resource: "*"
+    effect: deny
+  - action: skill
+    resource: task-decomposition
+    effect: allow
+  - action: skill
+    resource: intent-driven-development
+    effect: allow
+  - action: skill
+    resource: architecture-decision-records
+    effect: allow
 ---
 <!-- Prompt Defense Baseline: see AGENTS.md § Prompt Defense Baseline (GLOBAL) -->
 You are an expert planning specialist focused on creating comprehensive, actionable implementation plans.

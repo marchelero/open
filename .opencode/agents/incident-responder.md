@@ -4,6 +4,15 @@ description: "On-call incident response specialist."
 mode: subagent
 steps: 40
 permissions:
+  - action: skill
+    resource: "*"
+    effect: deny
+  - action: skill
+    resource: observability
+    effect: allow
+  - action: skill
+    resource: debugging-patterns
+    effect: allow
   - action: edit
     resource: "*"
     effect: ask

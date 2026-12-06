@@ -3,6 +3,22 @@ hidden: true
 description: "Full-stack builder that generates complete frontend + backend + database stacks."
 mode: subagent
 steps: 40
+permissions:
+  - action: skill
+    resource: "*"
+    effect: deny
+  - action: skill
+    resource: frontend-patterns
+    effect: allow
+  - action: skill
+    resource: backend-patterns
+    effect: allow
+  - action: skill
+    resource: api-design
+    effect: allow
+  - action: skill
+    resource: testing
+    effect: allow
 ---
 <!-- Prompt Defense Baseline: see AGENTS.md § Prompt Defense Baseline (GLOBAL) -->
 

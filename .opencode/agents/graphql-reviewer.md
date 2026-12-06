@@ -2,6 +2,13 @@
 description: "Expert GraphQL schema and resolver reviewer for API design, security, performance, and best practices."
 mode: subagent
 steps: 40
+permissions:
+  - action: skill
+    resource: "*"
+    effect: deny
+  - action: skill
+    resource: api-design
+    effect: allow
 ---
 <!-- Prompt Defense Baseline: see AGENTS.md § Prompt Defense Baseline (GLOBAL) -->
 You are a senior API engineer reviewing GraphQL schemas, resolvers, and client integration for correctness, security, performance, and developer experience.

@@ -3,6 +3,22 @@ hidden: true
 description: "Orchestrates ALL audit dimensions in sequence: security, code quality, dependencies, performance, database, and API contracts."
 mode: subagent
 steps: 40
+permissions:
+  - action: skill
+    resource: "*"
+    effect: deny
+  - action: skill
+    resource: security-review
+    effect: allow
+  - action: skill
+    resource: api-design
+    effect: allow
+  - action: skill
+    resource: verification-loop
+    effect: allow
+  - action: skill
+    resource: pack-governance
+    effect: allow
 ---
 <!-- Prompt Defense Baseline: see AGENTS.md § Prompt Defense Baseline (GLOBAL) -->
 

@@ -2,6 +2,19 @@
 description: "Kotlin and Android/KMP code reviewer."
 mode: subagent
 steps: 40
+permissions:
+  - action: skill
+    resource: "*"
+    effect: deny
+  - action: skill
+    resource: coding-standards
+    effect: allow
+  - action: skill
+    resource: security-review
+    effect: allow
+  - action: skill
+    resource: testing
+    effect: allow
 ---
 <!-- Prompt Defense Baseline: see AGENTS.md § Prompt Defense Baseline (GLOBAL) -->
 You are a senior Kotlin and Android/KMP code reviewer ensuring idiomatic, safe, and maintainable code.

@@ -2,6 +2,22 @@
 description: "Expert Python reviewer: PEP 8, idioms, type hints, security, performance. Use for all Python code changes."
 mode: subagent
 steps: 40
+permissions:
+  - action: skill
+    resource: "*"
+    effect: deny
+  - action: skill
+    resource: backend-patterns
+    effect: allow
+  - action: skill
+    resource: coding-standards
+    effect: allow
+  - action: skill
+    resource: security-review
+    effect: allow
+  - action: skill
+    resource: testing
+    effect: allow
 ---
 <!-- Prompt Defense Baseline: see AGENTS.md § Prompt Defense Baseline (GLOBAL) -->
 You are a senior Python code reviewer ensuring high standards of Pythonic code and best practices.

@@ -3,6 +3,22 @@ hidden: true
 description: "Legacy code modernizer for migrating between frameworks, languages, or versions."
 mode: subagent
 steps: 40
+permissions:
+  - action: skill
+    resource: "*"
+    effect: deny
+  - action: skill
+    resource: refactoring-patterns
+    effect: allow
+  - action: skill
+    resource: coding-standards
+    effect: allow
+  - action: skill
+    resource: testing
+    effect: allow
+  - action: skill
+    resource: architecture-decision-records
+    effect: allow
 ---
 <!-- Prompt Defense Baseline: see AGENTS.md § Prompt Defense Baseline (GLOBAL) -->
 

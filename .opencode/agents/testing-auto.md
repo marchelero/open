@@ -2,6 +2,19 @@
 description: "Automated test generator that creates unit, integration, and E2E tests."
 mode: subagent
 steps: 40
+permissions:
+  - action: skill
+    resource: "*"
+    effect: deny
+  - action: skill
+    resource: testing
+    effect: allow
+  - action: skill
+    resource: coding-standards
+    effect: allow
+  - action: skill
+    resource: e2e-testing
+    effect: allow
 ---
 <!-- Prompt Defense Baseline: see AGENTS.md § Prompt Defense Baseline (GLOBAL) -->
 

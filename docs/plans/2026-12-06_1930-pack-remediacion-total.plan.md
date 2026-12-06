@@ -248,3 +248,23 @@ digest FRESH, counts FRESH.
 
 **Siguiente**: allowlist de `skill` por agente (mayor ahorro restante por subagente),
 `triggers:` en los 68 agentes, `compaction.buffer`, y luego F4 (migración a `.opencode/skills`).
+
+## Estado de ejecución (2026-12-06, sesión 4)
+
+**Allowlist de `skill` por agente aplicada a los 68.** Cada agente tiene `skill: *` deny +
+1-6 allows derivados de las skills que su cuerpo menciona y de su dominio (`*-reviewer`,
+`*-build-resolver`, planners, etc.). Probado en vivo: el subagente `report-auditor` reportó
+exactamente sus 4 skills permitidas — el deny del agente gana sobre el `allow` global, así que
+el catálogo por subagente bajó de ~89 a ~4 entradas.
+
+**Revisión externa verificada punto por punto** (el informe del tercero describía el estado
+anterior a F0/F1): CI con plugins borrados → ya corregido; lockfile drift → re-pinado; counts
+stale → regenerados; 4 R6 → eliminado el duplicado; instalador 9 fallos → 52/52 verde;
+scaffolders exit 1 → corregidos (help 0, YAML válido, mkdir); `manual/README` con anydoc/6
+plugins/hookify → corregido; `/setup-pm` con `.claude/` → reescrito; reporte HTML 811 KB →
+borrado. Queda como cierto: 3.3 MB de schemas Office duplicados, 8 skills de UI solapadas y el
+digest de 86 KB trackeado (decisión D6, catálogo HTTP).
+
+**Corrección al informe externo**: los 7 tools de `.opencode/tools/` **no se cargan en V2** (V2
+no descubre esa ruta; los tools se añaden vía plugin `ctx.tool.transform`). No son una ventaja
+real hasta portarlos; el eval E21 los cuenta como archivos, no como tools vivas.

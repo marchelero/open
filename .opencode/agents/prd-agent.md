@@ -3,6 +3,15 @@ description: "MANDATORY FIRST STEP for any non-trivial task."
 mode: subagent
 steps: 40
 permissions:
+  - action: skill
+    resource: "*"
+    effect: deny
+  - action: skill
+    resource: intent-driven-development
+    effect: allow
+  - action: skill
+    resource: task-decomposition
+    effect: allow
   - action: shell
     resource: "*"
     effect: deny

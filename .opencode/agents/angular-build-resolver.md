@@ -2,6 +2,16 @@
 description: "Diagnose and fix Angular build failures: ng build/serve/test, CLI workspace, Ivy, esbuild, SSR, standalone."
 mode: subagent
 steps: 40
+permissions:
+  - action: skill
+    resource: "*"
+    effect: deny
+  - action: skill
+    resource: debugging-patterns
+    effect: allow
+  - action: skill
+    resource: error-handling
+    effect: allow
 ---
 <!-- Prompt Defense Baseline: see AGENTS.md § Prompt Defense Baseline (GLOBAL) -->
 # Angular Build Resolver

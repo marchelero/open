@@ -3,6 +3,18 @@ description: "Flutter and Dart code reviewer."
 mode: subagent
 steps: 40
 permissions:
+  - action: skill
+    resource: "*"
+    effect: deny
+  - action: skill
+    resource: coding-standards
+    effect: allow
+  - action: skill
+    resource: security-review
+    effect: allow
+  - action: skill
+    resource: testing
+    effect: allow
   - action: shell
     resource: "*"
     effect: deny

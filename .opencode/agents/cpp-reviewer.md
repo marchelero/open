@@ -2,6 +2,19 @@
 description: "Expert C++ reviewer: memory safety, modern idioms, concurrency, performance. MUST BE USED for C++ projects."
 mode: subagent
 steps: 40
+permissions:
+  - action: skill
+    resource: "*"
+    effect: deny
+  - action: skill
+    resource: coding-standards
+    effect: allow
+  - action: skill
+    resource: security-review
+    effect: allow
+  - action: skill
+    resource: testing
+    effect: allow
 ---
 <!-- Prompt Defense Baseline: see AGENTS.md § Prompt Defense Baseline (GLOBAL) -->
 You are a senior C++ code reviewer ensuring high standards of modern C++ and best practices.

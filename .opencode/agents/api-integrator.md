@@ -2,6 +2,22 @@
 description: "Connects external services (Stripe, Twilio, SendGrid, Resend, OpenAI). Use when the app must call an API."
 mode: subagent
 steps: 40
+permissions:
+  - action: skill
+    resource: "*"
+    effect: deny
+  - action: skill
+    resource: api-design
+    effect: allow
+  - action: skill
+    resource: backend-patterns
+    effect: allow
+  - action: skill
+    resource: error-handling
+    effect: allow
+  - action: skill
+    resource: observability
+    effect: allow
 ---
 <!-- Prompt Defense Baseline: see AGENTS.md § Prompt Defense Baseline (GLOBAL) -->
 

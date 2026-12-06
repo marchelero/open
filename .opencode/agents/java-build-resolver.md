@@ -2,6 +2,16 @@
 description: "Java/Maven/Gradle build, compilation, and dependency error resolution specialist."
 mode: subagent
 steps: 40
+permissions:
+  - action: skill
+    resource: "*"
+    effect: deny
+  - action: skill
+    resource: debugging-patterns
+    effect: allow
+  - action: skill
+    resource: error-handling
+    effect: allow
 ---
 <!-- Prompt Defense Baseline: see AGENTS.md § Prompt Defense Baseline (GLOBAL) -->
 # Java Build Error Resolver

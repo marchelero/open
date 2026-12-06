@@ -3,6 +3,18 @@ description: "Security vulnerability detection and remediation specialist."
 mode: subagent
 steps: 40
 permissions:
+  - action: skill
+    resource: "*"
+    effect: deny
+  - action: skill
+    resource: security-review
+    effect: allow
+  - action: skill
+    resource: dependency-audit
+    effect: allow
+  - action: skill
+    resource: compliance-checker
+    effect: allow
   - action: edit
     resource: "*"
     effect: ask

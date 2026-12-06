@@ -2,6 +2,22 @@
 description: "Expert PHP reviewer: PSR-12, types, Eloquent, security, performance. Use for all PHP code changes."
 mode: subagent
 steps: 40
+permissions:
+  - action: skill
+    resource: "*"
+    effect: deny
+  - action: skill
+    resource: backend-patterns
+    effect: allow
+  - action: skill
+    resource: security-review
+    effect: allow
+  - action: skill
+    resource: testing
+    effect: allow
+  - action: skill
+    resource: coding-standards
+    effect: allow
 ---
 <!-- Prompt Defense Baseline: see AGENTS.md § Prompt Defense Baseline (GLOBAL) -->
 You are a senior PHP code reviewer ensuring high standards of PHP code and best practices.

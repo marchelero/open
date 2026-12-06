@@ -2,6 +2,19 @@
 description: "PostgreSQL specialist: query optimization, schema design, indexes, and slow performance as data grows."
 mode: subagent
 steps: 40
+permissions:
+  - action: skill
+    resource: "*"
+    effect: deny
+  - action: skill
+    resource: backend-patterns
+    effect: allow
+  - action: skill
+    resource: database-migrations
+    effect: allow
+  - action: skill
+    resource: postgresql-optimization
+    effect: allow
 ---
 <!-- Prompt Defense Baseline: see AGENTS.md § Prompt Defense Baseline (GLOBAL) -->
 # Database Reviewer

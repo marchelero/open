@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "generated": "2026-12-06T16:33:47.132Z",
+  "generated": "2026-12-06T16:50:10.428Z",
   "skills": {
     "accessibility": {
       "path": ".agents/skills/accessibility/SKILL.md",
@@ -471,275 +471,275 @@
   "agents": {
     "a11y-architect": {
       "path": ".opencode/agents/a11y-architect.md",
-      "sha256": "89f955440d4c484363dcd8e576df45c2a09954882b139a6a0f4f656720e40583"
+      "sha256": "2df1a4d2bf59d8453aa95cbc38ff4c5d63fd6b1849e34b20a3aee044e19e1bcd"
     },
     "angular-build-resolver": {
       "path": ".opencode/agents/angular-build-resolver.md",
-      "sha256": "8f8dfb3ab135ecfcca9247da9e090bf721af85bde5145b5dc5032a51e491a368"
+      "sha256": "637a1c82eb2efac62b44e4aba101b1df0243638e882c526b74e26d593983e563"
     },
     "angular-reviewer": {
       "path": ".opencode/agents/angular-reviewer.md",
-      "sha256": "522c07f21c28c8ba750ee2ed7ba77d4796cff19ee204f2b47eb576429c665b0b"
+      "sha256": "3b2bc54b300f8621977e6914eed194aacc73b15db65c2a96b15dc010c720893f"
     },
     "api-integrator": {
       "path": ".opencode/agents/api-integrator.md",
-      "sha256": "d350f789abaaf1e8534d82083804ffda91c9b9048d86ace516e4df21705ec862"
+      "sha256": "6d6cd959e30eb313d69168b964da7bd76a3f2d9d798b973624afb654e7bbb81d"
     },
     "api-mocker": {
       "path": ".opencode/agents/api-mocker.md",
-      "sha256": "60d531d28b144c3d3317e634804081093e38883f9b3add7ed44692677332ff95"
+      "sha256": "8a5f850614e453cfe2d590a58fa5c0427cf2a5988730c08837cb3d4ddde832e8"
     },
     "architect": {
       "path": ".opencode/agents/architect.md",
-      "sha256": "ebf4747e1ede4948c4a84e9a3c2f43a1f7fd485aa6a8acb079297536e53689af"
+      "sha256": "c4cb0ee51d818f92ffc138f17db1ca1efcdd9e231db3d61e04f9339cf1f29cc1"
     },
     "audit-orchestrator": {
       "path": ".opencode/agents/audit-orchestrator.md",
-      "sha256": "b8b36191b3acff52d25bc43e2b33b257bb434bd4992e06f9a1af152d84f7997c"
+      "sha256": "00639dbeb648b42551308b676f2d53ad2750aa22f74b5d91a3bef7bccfaedc6c"
     },
     "build-error-resolver": {
       "path": ".opencode/agents/build-error-resolver.md",
-      "sha256": "63290efddadf8d6d9291c26dde38535d74ae240f46a979656ba9dc176576ceb3"
+      "sha256": "51c855a644e33cbc7fb29ac56e556cbce20eed8825b612b586a171aaa8f5d03b"
     },
     "ci-cd-reviewer": {
       "path": ".opencode/agents/ci-cd-reviewer.md",
-      "sha256": "e31c3be95ce73d7c9ac11fd7b592732c42bc6e4fdf9eefaf3bc2457a50d52514"
+      "sha256": "bd5fc20b042454600606ece2691adc42b8d6652dbdc907a5d2497ad6b641c3f0"
     },
     "code-architect": {
       "path": ".opencode/agents/code-architect.md",
-      "sha256": "f2c0a1bb544f904a82bf22b6a96ad12939e2fa82dd16170a9ca19aad9770c28e"
+      "sha256": "28b8e5f6a710d8cab3f7d08b342eb874db9fdf5b7b00d79ed8ae316fb6308bc6"
     },
     "code-explorer": {
       "path": ".opencode/agents/code-explorer.md",
-      "sha256": "b0c57ba89340092ed42899fb72f17554d57b09cd71072dbfd8c2de66fd87583d"
+      "sha256": "4607d7738cbf74364c98d632e0edbe514701ecb05ef5cff03037152cbb807cff"
     },
     "code-quality-analyzer": {
       "path": ".opencode/agents/code-quality-analyzer.md",
-      "sha256": "e387fab80e7848413bfed13a7201e64cf816d546718350d52b31e0eb208b9299"
+      "sha256": "43d5261bb39fa9dba47b0ee1bcd95ada23c62ca26955c21dd195990e2e276fba"
     },
     "code-reviewer": {
       "path": ".opencode/agents/code-reviewer.md",
-      "sha256": "c202f3cd190212e2af326ae737084b73229c0f134f23b456eed05f81e7e9372f"
+      "sha256": "4860d64c1262b3399b276adfb5ac7cb047e7b02e297fa36ced1752de3beec6d8"
     },
     "cpp-build-resolver": {
       "path": ".opencode/agents/cpp-build-resolver.md",
-      "sha256": "2037caee1eed27614745b089ba4a859c7c52cc716ed31a3302cdf9bd6319683c"
+      "sha256": "e08a27934a90027afb4baf6051f91df95fa4c0c0c671a618b616706f453895b3"
     },
     "cpp-reviewer": {
       "path": ".opencode/agents/cpp-reviewer.md",
-      "sha256": "319eaa28161a24c47d92aaecd4265237fafe9800dbdb62ef101494f89435b774"
+      "sha256": "6eaff2103cacbb335057da4738d56a7dbd193ad3593fd0cc6835b96f78922b9f"
     },
     "csharp-reviewer": {
       "path": ".opencode/agents/csharp-reviewer.md",
-      "sha256": "f9bc84e3ff12ae326208e2354648faa07a1fe8516deed9e313a2dd743259bc16"
+      "sha256": "6b988c4a7c78ddb41a3c179b7a3472a708d7f1849652f792b92f2564c7b47422"
     },
     "dart-build-resolver": {
       "path": ".opencode/agents/dart-build-resolver.md",
-      "sha256": "d693fa93e6b7a2c550703793dd97b9d3e6db01a13d0eacfae54be40cdedacb84"
+      "sha256": "53cbbee80d50c843072e4a703ddc1c4f440ebb60798f43489527c6ab46de723c"
     },
     "database-reviewer": {
       "path": ".opencode/agents/database-reviewer.md",
-      "sha256": "61a8326cef9cce0d0d4a761487c672f81dff02c4cad189d0aee89ddba996740d"
+      "sha256": "c9d266e1e8aaed939d54f102f8432913054a040c4f3690249d7a2f71f6e21711"
     },
     "django-build-resolver": {
       "path": ".opencode/agents/django-build-resolver.md",
-      "sha256": "6eb603234fc43a90bf4ba1ab5c8ffc0f1398dfd350b58ea2eb05b008a9cb1237"
+      "sha256": "0d08cae904b12728cf94f8b329ed1aec27bc80a93c0798bb81494b1b1881dada"
     },
     "django-reviewer": {
       "path": ".opencode/agents/django-reviewer.md",
-      "sha256": "823a72a9d61d11376fcd15612cf0b17b98d57beb84ad10a9ca476a933e8ec204"
+      "sha256": "2b03e47457bdcd04ee00a86e7ad25d1ee8a8d35d72dabf4cb1a350d658d968b9"
     },
     "doc-updater": {
       "path": ".opencode/agents/doc-updater.md",
-      "sha256": "0407ee0df0a88b6a3932968da921412fc9750af7d86715ca00ceb44d099ae17f"
+      "sha256": "9df37f837009c677cedb42877cef5e401ba8efa35f397a69ee3d7fecbbf688a4"
     },
     "docker-reviewer": {
       "path": ".opencode/agents/docker-reviewer.md",
-      "sha256": "72f9a4987cba6235fda47e1a79c9ccd9740bb574e89782ec1576b24f0e38ea07"
+      "sha256": "5f7306042db730830a743f3b1f1912455fc84ae50f731d965dc59476e617736d"
     },
     "docs-lookup": {
       "path": ".opencode/agents/docs-lookup.md",
-      "sha256": "115347db54a96467bfce99cd2b1f9c634bca27b4d062b87a1bd4c9795bca5137"
+      "sha256": "3043bd4acd12cfb5e550ec967eefc247619e4b0c627738b4125cf4a66ab2fa69"
     },
     "e2e-runner": {
       "path": ".opencode/agents/e2e-runner.md",
-      "sha256": "36c5487ec57150f391909a7ebdccbaad268cc880bc0ac76212a6024f1fe7e498"
+      "sha256": "447be0cd3e6f8a8bcb39644e72eab14221f9babcd90c22db230bc35f40de4e2d"
     },
     "event-driven-architect": {
       "path": ".opencode/agents/event-driven-architect.md",
-      "sha256": "3815793888bf1b0f3732e2b5fd4fec07a71c3f6a18eabc9cc78ef362fd9d82cf"
+      "sha256": "7242fc2776da825701ca9e3c473c1e3664beadefb3a02b5013207d5de33bdc57"
     },
     "fastapi-reviewer": {
       "path": ".opencode/agents/fastapi-reviewer.md",
-      "sha256": "642e8f32662d6470ebebba75835cc94059e58c72d14c62cea3a20fd39e819d66"
+      "sha256": "9556ce65c97d1a7e5974e34b38bc2a6d1fc7cda8a0fa11bf9fb6b1b27de3f788"
     },
     "flutter-reviewer": {
       "path": ".opencode/agents/flutter-reviewer.md",
-      "sha256": "cb956b14bb169cbc58f4db8ff3bc031e1d15fc88ac00de370420b119e2426b3b"
+      "sha256": "01c8e08dc55eca40126d95f5c5b5c846fc4e122ec7f7a1d2971e7ecc841217db"
     },
     "fullstack-builder": {
       "path": ".opencode/agents/fullstack-builder.md",
-      "sha256": "b0ad3643b1b6568b6dc1b9a50ae01c549381d0b4db8c8d8fb9c3beb3b27f951a"
+      "sha256": "4aea5c7acda3eaf806f0a6bd88b28936b3d5a49efed67c17ba92abe74de48897"
     },
     "go-build-resolver": {
       "path": ".opencode/agents/go-build-resolver.md",
-      "sha256": "5b03b0c22377ab746c6a19d2cda7aee463dc7dbdf255b7a2dfca916ecbb4f5dd"
+      "sha256": "f84583eab6288d34ce1ebbe82726fc5a6e88941bd1142d28fe2be39ec75e0bf1"
     },
     "go-reviewer": {
       "path": ".opencode/agents/go-reviewer.md",
-      "sha256": "ca4ce3a9a019e203957b32cc8076a0f594fb760c7c65673dc519017b04f376e7"
+      "sha256": "6327156e2d95306f720873aae89220c1faa21f317c9a88b9b9ec7df87ff1c415"
     },
     "graphql-reviewer": {
       "path": ".opencode/agents/graphql-reviewer.md",
-      "sha256": "10e21a3bcd073d31c4a75c9197c34c9dc29eaa6b0615b0200c1e38a47f6c110e"
+      "sha256": "26dbbbaba439a6ac216806224416313c4cc1e38cfea72ae14252bb756fb777c4"
     },
     "harness-optimizer": {
       "path": ".opencode/agents/harness-optimizer.md",
-      "sha256": "8e424773ec88a8571eca8154503536f7df3e26e5f41fadc7dfae138b678292ba"
+      "sha256": "166f37d0c454f40f6d296c338807d5d45a1c96caa86a90248fa73008e16829be"
     },
     "iac-reviewer": {
       "path": ".opencode/agents/iac-reviewer.md",
-      "sha256": "7844cfb0c6ad55b5e35662788c270819358c8fa01485886404a23b579bbab191"
+      "sha256": "c4da9aebf22daa04403b9b00ac097fbaaaa2be6ac4181dd6e979d56ad48a6b45"
     },
     "incident-responder": {
       "path": ".opencode/agents/incident-responder.md",
-      "sha256": "47ee2c36c1953ed7cf0a6734673b9bbe78e38a75ba7874198471456493e6427f"
+      "sha256": "945bf173ff50e8f3b11c0f4d2fd4072811a0e7422aea9db79956d318b0d95231"
     },
     "java-build-resolver": {
       "path": ".opencode/agents/java-build-resolver.md",
-      "sha256": "d0c1f14b00b274d3b3947d086e8df14ca4a75878be5c9e2665515b00bf787a08"
+      "sha256": "294dbf3f9ca33c5400e794995c4c9599ec74e378ec3b48be04f785d838497685"
     },
     "java-reviewer": {
       "path": ".opencode/agents/java-reviewer.md",
-      "sha256": "de740fa46db57fa40a3800ae5468e6b5047678524357581a76c5a7b45b6957b0"
+      "sha256": "861981be67b70f5621721bbff7981d3ee0d1e6fbbc8adcd3a814ee536b03f826"
     },
     "k8s-reviewer": {
       "path": ".opencode/agents/k8s-reviewer.md",
-      "sha256": "0a8ed7ed2c8d5896c9323597bd0bf974fd5f85eb2085f26eadfe1a7c6a57f9fa"
+      "sha256": "0f3428d22ff812084da98181cf651c089f0aa814d533b1edc5b3559abbcc5033"
     },
     "kotlin-build-resolver": {
       "path": ".opencode/agents/kotlin-build-resolver.md",
-      "sha256": "72981f134b3368594feaf5d9e39309226d18744fa9347393b6863effed4e227c"
+      "sha256": "b90724a6580ea42ce92b9b96734cc4ed17dc3880aca4ecb54ac2d4bba848c1e6"
     },
     "kotlin-reviewer": {
       "path": ".opencode/agents/kotlin-reviewer.md",
-      "sha256": "f0bed89b01c173d3f918060ed17138c6b4e6a7b98e93d93b79860e95216140c7"
+      "sha256": "0a83ab3e6e4bdf35d0ea434eb7551152195cc5eb6fb5b64141a2b34636dc2576"
     },
     "legacy-modernizer": {
       "path": ".opencode/agents/legacy-modernizer.md",
-      "sha256": "a1af7631b679fcd96c110a6e24bad46dce07594878a9c979f3db4d3ef454fb8f"
+      "sha256": "630235665043d837070e6b19ee2bda66e748c8725e4d9c1ef75d5a980d0c6c3a"
     },
     "loop-operator": {
       "path": ".opencode/agents/loop-operator.md",
-      "sha256": "eca28204c2967252ee085b73eeac227adcf6750315ca9b82ac4aeb0cb80a458a"
+      "sha256": "d241fdd071b1290129728349dd4b507ddecb975d25c79fd4690919ffc7c025ba"
     },
     "manual-writer": {
       "path": ".opencode/agents/manual-writer.md",
-      "sha256": "34d2765edef0423c242b1c8b92c9b05257664a5e685d8e9ea521ab69243c4337"
+      "sha256": "dee21b1fd1a4faa058324991871ab707edf71bbecfd4de4d1e5f68cc9c14a6c5"
     },
     "migration-planner": {
       "path": ".opencode/agents/migration-planner.md",
-      "sha256": "868d1e355e1de122c6018c55fa0cc83a37dc7cac1c694233ab2de20bcc7eb3ba"
+      "sha256": "adf6be4ddb27c45f77f2f62efdb6449362e4433a5a95fa631f78e0451d96fec0"
     },
     "mle-reviewer": {
       "path": ".opencode/agents/mle-reviewer.md",
-      "sha256": "216fbaf94e50200bc22d5bc31440174bcd85a49dc37d7e07ffa8cd7871326e42"
+      "sha256": "dd463161f51d86835b58de48143718a97915cf99dbc23b7423182e4352685985"
     },
     "monorepo-architect": {
       "path": ".opencode/agents/monorepo-architect.md",
-      "sha256": "89d60d8923fe26c40f1d7c82e32d694a391907d2587b016ebba840e1566508b9"
+      "sha256": "20fdf3d0eaa79b13e955c57e2a47bd5be8151f23e375276c6f9aad942b4f3e5f"
     },
     "performance-optimizer": {
       "path": ".opencode/agents/performance-optimizer.md",
-      "sha256": "6af8c33dfc61e89e2e02dfb5c7b88c282570e708625272d5990e16ab3f1c62ae"
+      "sha256": "dd36238cdcd3dd6cad00d1a093a809c1e7283b54a3529759e12b56395a986869"
     },
     "php-reviewer": {
       "path": ".opencode/agents/php-reviewer.md",
-      "sha256": "e0c0713562145f992c6635aa7d1b9707337d9859816065388b6b19576ea09794"
+      "sha256": "371ef5efce553d94d2e83598872b9a064c7d5a46af97dbf664335fe92eb240bb"
     },
     "planner": {
       "path": ".opencode/agents/planner.md",
-      "sha256": "498cf459a071eef71c53caeeacb2eb9b82463ddaf9014a15e14633f11638b5ea"
+      "sha256": "d544ac5a8f9652c635441aeeca22a009dc385d8f0fb2e213daeb7087d16f4f01"
     },
     "prd-agent": {
       "path": ".opencode/agents/prd-agent.md",
-      "sha256": "352cff717f4519ea901b492f7901c9346bc97977f6f4f5b996002077660760bf"
+      "sha256": "23f8b5abd18e05faab74a6bea75dc9cfb8d8eca2ba03c13f09d3425dae6a6c9e"
     },
     "prd-reviewer": {
       "path": ".opencode/agents/prd-reviewer.md",
-      "sha256": "243cad55eaf560b3cc8ed943292c2c5900a673dbdc55e172418821c9ca908cef"
+      "sha256": "b9d40d88aab7cbe9a9770f9f5abca40d95e57099f675b928149d8aa6323cf830"
     },
     "python-reviewer": {
       "path": ".opencode/agents/python-reviewer.md",
-      "sha256": "83234af4d3856d708b6f6c573ea97b734df93ce5bf56d773cbae91c9c5359276"
+      "sha256": "832fad83cb62ac6125fc2e0292c7a355befd8322b6d673440bd1a6e055d44a16"
     },
     "pytorch-build-resolver": {
       "path": ".opencode/agents/pytorch-build-resolver.md",
-      "sha256": "b11e2602de8dfa01004dd6b07c6a3e535e9cf8083654dc3e87b7fe7f1faf47b3"
+      "sha256": "1d72ef48937e76d1f611c5ac1ec18eba1821357abebf53b5a3cf1d14c9d2a055"
     },
     "quality-judge": {
       "path": ".opencode/agents/quality-judge.md",
-      "sha256": "f661c7fd6227f6cb3b0f22568775c4318e19b670f696a74e06900f3e78216cfb"
+      "sha256": "909f6cd9f9e31efbc2b9f6e8b8efe9447027c50a1c465576211795aec51607f9"
     },
     "react-build-resolver": {
       "path": ".opencode/agents/react-build-resolver.md",
-      "sha256": "9382a4bd55461460df1134763fafa810aa7d4a39fc5c009bbb81e46b8245d247"
+      "sha256": "f672ee84f1b211265f8f2ee4caf2b00a0424c888b4e0336edefd704e5bd64ad3"
     },
     "react-reviewer": {
       "path": ".opencode/agents/react-reviewer.md",
-      "sha256": "a377602d9caa26074015bddf2a4db98d198131478630f34133489432f44c4196"
+      "sha256": "9d8e04325fdb379fe9f024c27b067eeb1c7be2289f1cd899ac8bacffef2d01d7"
     },
     "refactor-cleaner": {
       "path": ".opencode/agents/refactor-cleaner.md",
-      "sha256": "e0028c1134b87030cdabeaf8d736f3263fc4d44486ece6abca5dccac646d7ba2"
+      "sha256": "85ceaaf061f995bff3fc818e15626513b9d140d3cc1055e2aad41a49c60f4d4d"
     },
     "report-auditor": {
       "path": ".opencode/agents/report-auditor.md",
-      "sha256": "c93cba9ce29712382d62e706d4a72cc1c48288e1e49a1790539c5c9cbeacae09"
+      "sha256": "73a46c9e0a8e6c5e80de7bd6b331e5ecd0070208ef6f94d759bb2db397780c49"
     },
     "rust-build-resolver": {
       "path": ".opencode/agents/rust-build-resolver.md",
-      "sha256": "83c99ea02720487af618bd337ecb2bf25ec79233887824beb1081485e46ec2a9"
+      "sha256": "fc359ce033eb0cb572e83ff4a9658e18934dfbe0598b7c0f9327693305104693"
     },
     "rust-reviewer": {
       "path": ".opencode/agents/rust-reviewer.md",
-      "sha256": "190bb6c60990db28d0b4b133c6e450f2b5538e9eb84f1e2769b925b7e7c15ce6"
+      "sha256": "86d471a6a9231fac61659bd0d5fefb35e2146c00d14b40b859c29b9c02f3ce72"
     },
     "security-reviewer": {
       "path": ".opencode/agents/security-reviewer.md",
-      "sha256": "3fbb1afebc2c39864286d941dddb999e37d603a57e54767d4395232c91796586"
+      "sha256": "0f87679803013e80f31b62395192f9818302b3e37c92bbd3c73381626a1c7327"
     },
     "svelte-reviewer": {
       "path": ".opencode/agents/svelte-reviewer.md",
-      "sha256": "8aabf618d07103a20626b90995aca4dd9c5eb2491fd52e0f77ea695631b557b7"
+      "sha256": "2a6b4ac3e990151928891ddc404d6ad915364cda6c46a3c88a384fb73f5b4cec"
     },
     "swift-build-resolver": {
       "path": ".opencode/agents/swift-build-resolver.md",
-      "sha256": "4f76b880bc85b42423497ef0e8ef15e0c48d6612d0ce8b7064ea0181034c967b"
+      "sha256": "cb845ca05be203756d1724ad53245d89350c26321d86053ac8f5db0b28b0128e"
     },
     "swift-reviewer": {
       "path": ".opencode/agents/swift-reviewer.md",
-      "sha256": "c7905ca20ed0c677c844dbd0eaf1e280575b9c1e4d17bdc6a3a5ce9bc5849c0b"
+      "sha256": "47ef5d146f5e63358bc5b4af9ecf056a370c88f13ddbe5537db37e61bd14784d"
     },
     "tdd-guide": {
       "path": ".opencode/agents/tdd-guide.md",
-      "sha256": "dbb0a105aea72f57f8e840e470e85ed46cd56a2839bdae10916a59065c96a76a"
+      "sha256": "78b078c2803221824fd01405638d3a5b7de7de4fe35bebad20d59fd265e796ae"
     },
     "test-data-generator": {
       "path": ".opencode/agents/test-data-generator.md",
-      "sha256": "9d8e2c790f1cddda5cfa2a517a0fba7d67e6cf8d85cfd8b01dcda4bdef4454bc"
+      "sha256": "39925ebf623ee43bf4cd8b93c11f6c272c91647a4521e261f4702e89878f1b8f"
     },
     "testing-auto": {
       "path": ".opencode/agents/testing-auto.md",
-      "sha256": "db1d722903a6ff27b33a055cf0896bc6249c2396df79d106ff29dd7d67eb5e1d"
+      "sha256": "8b04e44d7a33bba1c5937a7905917859891ac152e1f45048e5c45f656df57ca4"
     },
     "typescript-reviewer": {
       "path": ".opencode/agents/typescript-reviewer.md",
-      "sha256": "0a72f186fbebcf0c9de394731bbc08fbc2a4caf6ef734062a2db893d4bf6c2b2"
+      "sha256": "b9094aa82f64ce3240b3382a953fa119301fd36648149a86d0f460d0940ffbc7"
     },
     "vue-reviewer": {
       "path": ".opencode/agents/vue-reviewer.md",
-      "sha256": "73a45a1ec2231fe9bf101c01ff67606016920bd04834858c0a343f85b7f70009"
+      "sha256": "de45802d673076cb3023c223a4f0afdeb2dc6bc7caa03926be15880e3994c2c9"
     }
   }
 }

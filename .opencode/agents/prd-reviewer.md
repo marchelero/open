@@ -3,6 +3,13 @@ hidden: true
 description: "Audits completed PRDs against the codebase to determine whether planned behavior was delivered or not."
 mode: subagent
 steps: 40
+permissions:
+  - action: skill
+    resource: "*"
+    effect: deny
+  - action: skill
+    resource: intent-driven-development
+    effect: allow
 ---
 
 <!-- Prompt Defense Baseline: see AGENTS.md § Prompt Defense Baseline (GLOBAL) -->

@@ -3,6 +3,16 @@ hidden: true
 description: "Software architecture specialist for system design, scalability, and technical decision-making."
 mode: subagent
 steps: 40
+permissions:
+  - action: skill
+    resource: "*"
+    effect: deny
+  - action: skill
+    resource: architecture-decision-records
+    effect: allow
+  - action: skill
+    resource: task-decomposition
+    effect: allow
 ---
 <!-- Prompt Defense Baseline: see AGENTS.md § Prompt Defense Baseline (GLOBAL) -->
 # Code Architect Agent

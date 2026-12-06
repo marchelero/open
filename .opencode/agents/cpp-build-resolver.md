@@ -2,6 +2,16 @@
 description: "Fixes C++ build, CMake, linker, and template errors with minimal changes. Use when C++ builds fail."
 mode: subagent
 steps: 40
+permissions:
+  - action: skill
+    resource: "*"
+    effect: deny
+  - action: skill
+    resource: debugging-patterns
+    effect: allow
+  - action: skill
+    resource: error-handling
+    effect: allow
 ---
 <!-- Prompt Defense Baseline: see AGENTS.md § Prompt Defense Baseline (GLOBAL) -->
 # C++ Build Error Resolver

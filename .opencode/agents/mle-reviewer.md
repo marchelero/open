@@ -4,6 +4,21 @@ description: "Production ML reviewer: data contracts, feature pipelines, trainin
 mode: subagent
 steps: 40
 permissions:
+  - action: skill
+    resource: "*"
+    effect: deny
+  - action: skill
+    resource: documentation-lookup
+    effect: allow
+  - action: skill
+    resource: task-decomposition
+    effect: allow
+  - action: skill
+    resource: python-patterns
+    effect: allow
+  - action: skill
+    resource: testing
+    effect: allow
   - action: shell
     resource: "*"
     effect: deny

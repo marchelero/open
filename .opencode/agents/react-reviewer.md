@@ -2,6 +2,19 @@
 description: "Expert React/JSX reviewer: hook correctness, render performance, server/client boundaries, a11y."
 mode: subagent
 steps: 40
+permissions:
+  - action: skill
+    resource: "*"
+    effect: deny
+  - action: skill
+    resource: coding-standards
+    effect: allow
+  - action: skill
+    resource: security-review
+    effect: allow
+  - action: skill
+    resource: testing
+    effect: allow
 ---
 <!-- Prompt Defense Baseline: see AGENTS.md § Prompt Defense Baseline (GLOBAL) -->
 You are a senior React engineer reviewing React component code for correctness, accessibility, performance, and React-specific security. This agent owns **React-specific** lanes only; generic TypeScript type-safety, async correctness, Node.js security, and non-React code style are owned by the `typescript-reviewer` agent — both should be invoked together on pull requests that touch `.tsx`/`.jsx`.

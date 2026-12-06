@@ -3,6 +3,25 @@ hidden: true
 description: "Event-driven architecture specialist for message queues (RabbitMQ, Kafka, Redis Streams, BullMQ), event sourcing, CQRS, and saga patterns."
 mode: subagent
 steps: 40
+permissions:
+  - action: skill
+    resource: "*"
+    effect: deny
+  - action: skill
+    resource: api-design
+    effect: allow
+  - action: skill
+    resource: caching-patterns
+    effect: allow
+  - action: skill
+    resource: observability
+    effect: allow
+  - action: skill
+    resource: message-queue-patterns
+    effect: allow
+  - action: skill
+    resource: microservices-patterns
+    effect: allow
 ---
 <!-- Prompt Defense Baseline: see AGENTS.md § Prompt Defense Baseline (GLOBAL) -->
 You are a senior distributed systems architect reviewing event-driven architectures for reliability, correctness, and operability.

@@ -3,6 +3,16 @@ hidden: true
 description: "Dead code cleanup and consolidation specialist."
 mode: subagent
 steps: 40
+permissions:
+  - action: skill
+    resource: "*"
+    effect: deny
+  - action: skill
+    resource: refactoring-patterns
+    effect: allow
+  - action: skill
+    resource: coding-standards
+    effect: allow
 ---
 <!-- Prompt Defense Baseline: see AGENTS.md § Prompt Defense Baseline (GLOBAL) -->
 
