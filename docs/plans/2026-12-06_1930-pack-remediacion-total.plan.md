@@ -283,3 +283,23 @@ Hecho en este bloque (sin commit):
 | Router: ES→EN + meta excluidos | hecho | `route-engine.js` |
 
 Pendiente de decisión: commit de este bloque; poda B (skills sin referencias); empaquetado F.
+
+
+## Estado de ejecuci?n (2026-12-06, sesi?n 4) ? track D + limpieza global
+
+### Gates que ment?an: arreglados
+- `counts.js`: un archivo pasado a `--check` sin marcadores ahora FALLA (antes `continue` silencioso); `.opencode/AGENTS_INDEX.md` fuera de los args de CI (no tiene bloque).
+- `release-notes.js`: el heading se compara por prefijo (`## [1.2.0] - fecha` ya matchea) y con `--version` falla si la secci?n no existe (nunca m?s publica `[Unreleased]` bajo un tag).
+- `validate-frontmatter.js`: ROOT por `__dirname` (no `process.cwd()`); skills desde ambos roots (`.opencode/skills` + `.agents/skills`); el patr?n de links captura el DESTINO, no el texto; contadores ya no quedan en 0 con `--quiet`.
+- `smoke-test.js`: check tautol?gico reemplazado por `node --check` sobre todos los bin; walk en Node (sin PowerShell, funciona en Linux); `knownSkills` derivado del cat?logo (antes 14 hardcodeados); URLs y code fences excluidos del scan; se quit? el heur?stico `rules/` (ahora es un subdir leg?timo de skills).
+- `embeddings.js`: `destroy()` en overflow y timeout ahora rechaza la promesa (antes colgaba `route-match --json`).
+- `knowledge.js`: el patr?n de "token opaco" exige mixto+digito y excluye hex puro (los SHA de git ya no se rechazan).
+- `context.js`: `--files` implementado (top 20 por mtime + tama?o).
+- `refresh-project.js`: ahora es shim de `project-init.js` (una sola fuente de formato; conserva `--init/--refresh/--status/--check/--dry-run`).
+
+### Config global (fuera del repo)
+- `~/.config/opencode/opencode.jsonc`: sin MCPs; `update: disable`. `rea` y `spotify` movidos a `mcp.optional.jsonc` con `SPOTIFY_CLIENT_ID` por `{env:...}`.
+- Pendiente del usuario: rotar el Client ID de Spotify (estuvo en texto plano) y exportar `SPOTIFY_CLIENT_ID` si quiere reactivarlo.
+
+### Verificaci?n
+10/10 gates verde ? `measure-tokens` TOTAL 4.675 tok (boot 1.159 ? cat?logo 3.516 ? router 0).

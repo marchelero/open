@@ -206,8 +206,40 @@ function onlyCost() {
   }
 }
 
+// --files: recent files by mtime, with sizes. Skips heavy/generated dirs.
+function onlyFiles() {
+  const skip = new Set(['node_modules', '.git', 'dist', 'build', 'out', 'target', '.next', 'coverage', '__pycache__', '.venv', '.opencode', 'docs']);
+  const out = [];
+  (function walk(dir, depth) {
+    if (depth > 4 || out.length > 5000) return;
+    let entries;
+    try { entries = fs.readdirSync(dir, { withFileTypes: true }); } catch { return; }
+    for (const e of entries) {
+      if (skip.has(e.name)) continue;
+      const p = path.join(dir, e.name);
+      if (e.isDirectory()) walk(p, depth + 1);
+      else if (e.isFile()) {
+        try { const st = fs.statSync(p); out.push({ p, size: st.size, mtime: st.mtimeMs }); } catch { /* ignore */ }
+      }
+    }
+  })(CWD, 0);
+  const recent = out.sort((a, b) => b.mtime - a.mtime).slice(0, 20);
+  console.log('Recent files (top 20 by mtime)');
+  console.log('==============================');
+  if (recent.length === 0) { console.log('No files found.'); return; }
+  for (const f of recent) {
+    const rel = path.relative(CWD, f.p);
+    const kb = (f.size / 1024).toFixed(1);
+    console.log(`  ${kb.padStart(8)} KB  ${rel}`);
+  }
+  const total = out.reduce((n, f) => n + f.size, 0);
+  console.log('');
+  console.log(`Scanned ${out.length} files, ${(total / 1024 / 1024).toFixed(1)} MB`);
+}
+
 const arg = process.argv[2];
 if (arg === '--skills') onlySkills();
 else if (arg === '--recommend') onlyRecommend();
 else if (arg === '--cost') onlyCost();
+else if (arg === '--files') onlyFiles();
 else full();

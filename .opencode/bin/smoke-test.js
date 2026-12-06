@@ -22,7 +22,7 @@ const fs = require('fs');
 const path = require('path');
 const { execSync } = require('child_process');
 
-const CWD = process.cwd();
+const CWD = path.resolve(__dirname, '..', '..');
 const QUIET = process.argv.includes('--quiet');
 
 let passed = 0, failed = 0, warnings = 0;
@@ -129,7 +129,19 @@ console.log('');
 console.log('[Bin scripts]');
 check('instinct.js runs (help command)', () => testScript('.opencode/bin/instinct.js', 'help'));
 check('context.js runs (--skills)', () => testScript('.opencode/bin/context.js', '--skills'));
-check('smoke-test.js itself runs', () => true);
+check('bin scripts parse (node --check)', () => {
+  const dir = path.join(CWD, '.opencode', 'bin');
+  const files = fs.readdirSync(dir).filter(f => f.endsWith('.js'));
+  if (files.length === 0) return false;
+  for (const f of files) {
+    try {
+      execSync(`"${process.execPath}" --check "${path.join(dir, f)}"`, { stdio: 'pipe' });
+    } catch {
+      return false;
+    }
+  }
+  return true;
+});
 
 console.log('');
 console.log('[Frontmatter]');
@@ -152,24 +164,45 @@ check('validate-frontmatter.js runs', () => testScript('.opencode/bin/validate-f
 console.log('');
 console.log('[No broken paths in pack]');
 function findBrokenRefs() {
-  if (!fs.existsSync('.opencode')) return [];
-  const knownSkills = ['api-design', 'backend-patterns', 'coding-standards', 'documentation-lookup', 'error-handling', 'frontend-patterns', 'git-workflow', 'intent-driven-development', 'mcp-server-patterns', 'security-review', 'task-decomposition', 'tdd-workflow', 'verification-loop', 'caveman'];
+  const root = path.join(CWD, '.opencode');
+  if (!fs.existsSync(root)) return [];
+  const knownSkills = ['.opencode', '.agents']
+    .map(d => path.join(CWD, d, 'skills'))
+    .filter(d => fs.existsSync(d))
+    .flatMap(d => fs.readdirSync(d).filter(x => {
+      try { return fs.statSync(path.join(d, x)).isDirectory(); } catch { return false; }
+    }));
   const broken = [];
-  const files = require('child_process').execSync(
-    `powershell -NoProfile -Command "Get-ChildItem -Path .opencode -Recurse -File -Force | Where-Object { $_.FullName -notmatch 'node_modules' } | Select-Object -ExpandProperty FullName"`,
-    { encoding: 'utf8', stdio: 'pipe' }
-  ).split('\n').filter(Boolean);
+  const walk = (dir, out) => {
+    for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+      if (e.name === 'node_modules' || e.name === '.git') continue;
+      const p = path.join(dir, e.name);
+      if (e.isDirectory()) walk(p, out);
+      else out.push(p);
+    }
+    return out;
+  };
+  const files = walk(root, []);
+  // Skip this checker (it contains the patterns) and the changelog (prose).
+  const skip = new Set(['smoke-test.js', 'CHANGELOG.md']);
   for (const f of files) {
+    if (skip.has(path.basename(f))) continue;
     const c = readFile(f);
-    const matches = c.match(/skills\/([\w-]+)\//g);
+    if (!c) continue;
+    // Strip URLs and code fences: docs legitimately link to external sites
+    // that contain `skills/<name>/` in their path.
+    const scan = c
+      .replace(/```[\s\S]*?```/g, '')
+      .replace(/`[^`\n]+`/g, '')
+      .replace(/https?:\/\/\S+/g, '');
+    const matches = scan.match(/skills\/([\w-]+)\//g);
     if (matches) {
       for (const m of matches) {
         const name = m.replace('skills/', '').replace('/', '');
         if (!knownSkills.includes(name)) broken.push(`${path.basename(f)}: skills/${name}/`);
       }
     }
-    if (c.match(/rules\//)) broken.push(`${path.basename(f)}: rules/`);
-    if (c.match(/CLAUDE_PLUGIN_ROOT/)) broken.push(`${path.basename(f)}: CLAUDE_PLUGIN_ROOT`);
+    if (scan.match(/CLAUDE_PLUGIN_ROOT/)) broken.push(`${path.basename(f)}: CLAUDE_PLUGIN_ROOT`);
   }
   return broken;
 }

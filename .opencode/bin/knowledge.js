@@ -42,7 +42,9 @@ const SECRET_PATTERNS = [
   { re: /AKIA[0-9A-Z]{12,}/, what: 'aws access key (AKIA...)' },
   { re: /BEGIN[ A-Z]*PRIVATE KEY/, what: 'private key block' },
   { re: /password\s*[=:]/i, what: 'inline password' },
-  { re: /[A-Za-z0-9_-]{32,}/, what: 'long opaque token' },
+  // Long opaque token: require mixed case + a digit and exclude pure hex so
+  // git SHAs and hex digests (40/64 chars) are not refused as secrets.
+  { re: /\b(?=[A-Za-z0-9_-]{32,}\b)(?=[A-Za-z0-9_-]*[a-z])(?=[A-Za-z0-9_-]*[A-Z])(?=[A-Za-z0-9_-]*\d)(?![0-9a-f]{32,}\b)[A-Za-z0-9_-]{32,}\b/, what: 'long opaque token' },
 ];
 
 const VALUE_FLAGS = new Set([

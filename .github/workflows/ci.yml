@@ -71,7 +71,7 @@ jobs:
         run: node .opencode/bin/scan-secrets.js
 
       - name: "counts --check"
-        run: node .opencode/bin/counts.js --check README.md .opencode/README.md .opencode/manual/README.md .opencode/CHANGELOG.md .opencode/AGENTS_INDEX.md
+        run: node .opencode/bin/counts.js --check README.md .opencode/README.md .opencode/manual/README.md .opencode/CHANGELOG.md
 
       - name: "validate-frontmatter"
         run: node .opencode/bin/validate-frontmatter.js
@@ -123,7 +123,7 @@ jobs:
         run: node .opencode/bin/scan-secrets.js
 
       - name: "counts --check"
-        run: node .opencode/bin/counts.js --check README.md .opencode/README.md .opencode/manual/README.md .opencode/CHANGELOG.md .opencode/AGENTS_INDEX.md
+        run: node .opencode/bin/counts.js --check README.md .opencode/README.md .opencode/manual/README.md .opencode/CHANGELOG.md
 
       - name: "validate-frontmatter"
         run: node .opencode/bin/validate-frontmatter.js

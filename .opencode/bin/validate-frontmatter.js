@@ -25,24 +25,32 @@
 const fs = require('fs');
 const path = require('path');
 
-const CWD = process.cwd();
+// Resolve the pack root from this file, not from cwd: running the validator
+// from a subdirectory used to find 0 files and print PASS.
+const CWD = path.resolve(__dirname, '..', '..');
 const QUIET = process.argv.includes('--quiet');
 
 const AGENTS_DIR = path.join(CWD, '.opencode', 'agents');
-const SKILLS_DIR = path.join(CWD, '.agents', 'skills');
+// Skills live in .opencode/skills (native V2) but user skills may still be in
+// .agents/skills, so validate both.
+const SKILL_DIRS = [
+  path.join(CWD, '.opencode', 'skills'),
+  path.join(CWD, '.agents', 'skills'),
+].filter(d => fs.existsSync(d));
+const SKILLS_DIR = SKILL_DIRS[0] || path.join(CWD, '.opencode', 'skills');
 const COMMANDS_DIR = path.join(CWD, '.opencode', 'commands');
 const MANUAL_DIR = path.join(CWD, '.opencode', 'manual');
 
 let passed = 0, failed = 0, warnings = 0;
 
 function log(level, name, msg) {
+  if (level === 'fail') failed++;
+  else if (level === 'warn') warnings++;
+  else passed++;
   if (QUIET && level === 'ok') return;
   const tag = level === 'fail' ? 'FAIL' : level === 'warn' ? 'WARN' : 'ok  ';
   const extra = msg ? `: ${msg}` : '';
   console.log(`  ${tag}  ${name}${extra}`);
-  if (level === 'fail') failed++;
-  else if (level === 'warn') warnings++;
-  else passed++;
 }
 
 function readFile(p) {
@@ -236,7 +244,9 @@ function validateCrossRefs() {
   const refPattern = /\.(?:opencode|agents)\/(skills|agents|commands)\/([a-z0-9-]+)/g;
   // Also check relative markdown links to other docs in .opencode/manual/
   // and to the root README/AGENTS (e.g. `[x](./foo.md)`, `[x](.opencode/manual/foo.md)`).
-  const docLinkPattern = /\[([^\]]+)\]\((?:\.{1,2}\/|\.opencode\/docs\/|#?[\w./-]+\.md)\)/g;
+  // Capture the link TARGET (group 1), not the link text: the old pattern
+  // captured `[text]` and then tried to resolve the text as a path.
+  const docLinkPattern = /\[[^\]]*\]\(([^)\s]+)\)/g;
   const checkDirs = [
     path.join(CWD, '.opencode', 'agents'),
     path.join(CWD, '.opencode', 'commands'),
@@ -326,8 +336,8 @@ function validateCrossRefs() {
 }
 
 function validateBodySkillRefs() {
-  // Build the catalog of known skill names from .agents/skills/
-  const skillNames = listDirs(SKILLS_DIR).map(d => path.basename(d));
+  // Build the catalog of known skill names from every skill root.
+  const skillNames = SKILL_DIRS.flatMap(d => listDirs(d).map(x => path.basename(x)));
   const skillSet = new Set(skillNames);
   // Find positions of "skill:" / "skills:" (with optional preceding word
   // like "Reference", "see", "See also", "Use"). Then within the rest of

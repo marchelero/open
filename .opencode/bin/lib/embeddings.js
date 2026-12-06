@@ -156,7 +156,12 @@ function postEmbeddings(c, inputs) {
           res.setEncoding('utf8');
           res.on('data', (chunk) => {
             raw += chunk;
-            if (raw.length > MAX_RESPONSE_BYTES) req.destroy();
+            if (raw.length > MAX_RESPONSE_BYTES) {
+              // destroy() alone may not emit 'error', which left the promise
+              // pending forever and made `route-match --json` hang.
+              done(reject, new Error('response_too_large'));
+              req.destroy();
+            }
           });
           res.on('end', () => {
             if (res.statusCode < 200 || res.statusCode >= 300) {
@@ -173,7 +178,10 @@ function postEmbeddings(c, inputs) {
 
     // Generic error: no err object propagated (it could carry the host).
     req.on('error', () => done(reject, new Error('network_error')));
-    req.setTimeout(c.timeout, () => req.destroy());
+    req.setTimeout(c.timeout, () => {
+      done(reject, new Error('timeout'));
+      req.destroy();
+    });
     try {
       req.write(payload);
       req.end();

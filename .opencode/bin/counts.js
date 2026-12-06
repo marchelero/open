@@ -175,7 +175,14 @@ function main() {
     let bad = 0;
     for (const f of files) {
       const text = fs.readFileSync(f, 'utf8');
-      if (!text.includes('<!-- COUNTS-START -->') || !text.includes('<!-- COUNTS-END -->')) continue;
+      // A file passed to --check without markers can never be verified, so
+      // treat it as a failure instead of silently skipping (that made 2 of the
+      // 5 files CI passes a no-op).
+      if (!text.includes('<!-- COUNTS-START -->') || !text.includes('<!-- COUNTS-END -->')) {
+        process.stdout.write(`NO MARKERS: ${f} (add <!-- COUNTS-START --> ... <!-- COUNTS-END --> or drop it from the check)\n`);
+        bad++;
+        continue;
+      }
       // Compare after normalizing CRLF so Windows checkouts (autocrlf=true) do
       // not report a stale block that is byte-identical apart from line endings.
       if (!text.replace(/\r\n/g, '\n').includes(block)) {

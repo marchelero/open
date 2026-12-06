@@ -46,7 +46,12 @@ function readChangelog() {
 
 function section(text, heading) {
   const lines = text.split(/\r?\n/)
-  const start = lines.findIndex((l) => l.trim() === heading)
+  // CHANGELOG headings carry a trailing date (`## [1.2.0] - 2026-07-28`) and
+  // some are plain (`## 1.2.0`), so match on the heading prefix, not equality.
+  const start = lines.findIndex((l) => {
+    const t = l.trim()
+    return t === heading || t.startsWith(heading + " ")
+  })
   if (start < 0) return null
   const body = []
   for (let i = start + 1; i < lines.length; i++) {
@@ -64,9 +69,13 @@ if (version) {
   body = section(text, `## [${version}]`) || section(text, `## ${version}`)
   if (body) source = version
 }
-if (!body) {
+if (!body && !version) {
   body = section(text, "## [Unreleased]")
   if (body) source = "Unreleased"
+}
+if (!body && version) {
+  // Never silently ship the Unreleased section under a released version.
+  fail(`release-notes: no section for ${version} in .opencode/CHANGELOG.md`)
 }
 
 if (!body) {
