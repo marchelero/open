@@ -16,6 +16,9 @@ permissions:
   - action: skill
     resource: hexagonal-architecture
     effect: allow
+  - action: edit
+    resource: "*"
+    effect: deny
 ---
 <!-- Prompt Defense Baseline: see AGENTS.md § Prompt Defense Baseline (GLOBAL) -->
 # Code Architect Agent

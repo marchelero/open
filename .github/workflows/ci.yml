@@ -85,6 +85,9 @@ jobs:
       - name: "wiring-test"
         run: node .opencode/bin/wiring-test.js
 
+      - name: "subagent-test (contract + discovery)"
+        run: node .opencode/bin/subagent-test.js
+
       - name: "plugins-test"
         run: node .opencode/bin/plugins-test.js
 
@@ -135,6 +138,9 @@ jobs:
 
       - name: "wiring-test"
         run: node .opencode/bin/wiring-test.js
+
+      - name: "subagent-test (contract + discovery)"
+        run: node .opencode/bin/subagent-test.js
 
       - name: "plugins-test"
         run: node .opencode/bin/plugins-test.js

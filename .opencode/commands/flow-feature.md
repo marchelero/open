@@ -24,7 +24,7 @@ Invocar `/orchestrate "$ARGUMENTS"`. Esto:
 3. Despues de aprobacion del user, implementa (puede invocar `tdd-guide`, `code-reviewer`, etc).
 4. Genera report al cerrar (Phase 4 obligatoria).
 
-El orquestador maneja los sub-pasos internamente. Tu solo lo invocas y esperas.
+El orquestador maneja los sub-pasos internamente. Lo invocás y cerrás el turno; cuando llegue el `<background-result>` de OpenCode, seguí con el siguiente paso. No hagas sleep ni polling.
 
 ### Paso 2 — Verify
 

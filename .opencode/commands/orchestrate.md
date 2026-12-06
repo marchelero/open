@@ -1,6 +1,6 @@
 ---
 description: "Orchestrate multiple agents for complex tasks. Auto-invokes prd-agent FIRST for intent clarification."
-agent: planner
+agent: build
 ---
 
 # Orchestrate Command
@@ -31,7 +31,7 @@ Orchestrate multiple specialized agents for this complex task: $ARGUMENTS
 subagent { agent: "prd-agent", description: "Clarify intent and write PRD", prompt: "$ARGUMENTS" }
 ```
 
-**Wait for prd-agent to finish.** Do not start planning until the user has confirmed the Intention Map and a PRD file exists.
+**End your turn after dispatching.** In V2 the subagent runs in the background; do not sleep, poll, or wait. When the `<background-result kind="subagent">` arrives, continue only if the Intention Map is confirmed and a PRD file exists.
 
 **If the user has already provided a clear, unambiguous request with explicit acceptance criteria** (e.g., a bug report, a fully-specified RFC, a one-liner with full context), you may skip Phase 0 and proceed to Phase 1. Document this skip in your output: "Skipped prd-agent — request already meets PRD criteria."
 

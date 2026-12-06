@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "generated": "2026-12-06T20:56:53.248Z",
+  "generated": "2026-12-06T21:07:39.339Z",
   "skills": {
     "accessibility": {
       "path": ".opencode/skills/accessibility/SKILL.md",
@@ -418,8 +418,8 @@
     },
     "pack-reference": {
       "path": ".opencode/skills/pack-reference/SKILL.md",
-      "sha256": "018df8152d168215a67dbb418728d942fbdb1a21e167df28451f451e099303b8",
-      "tree": "a16c6b952afface4d8aa1465dc932464d6486cfd60f96907be2e5731885714d1",
+      "sha256": "a3e71067df8e6c494117fae33613919af3d1949f2594a3e469d245eb93f59674",
+      "tree": "29a46de4f2218642acef67ff0e58f1cab8b71cb957424701b2a35877c356fd9b",
       "files": 1
     },
     "pdf": {
@@ -681,7 +681,7 @@
     },
     "architect": {
       "path": ".opencode/agents/architect.md",
-      "sha256": "c7fce33acb4a64169c1f6dc00670d46874aa581c38f3f8e83eb6162d535ba177"
+      "sha256": "1927bf0d3da28f70f40a098eb86849a729fdd5c445e2544cc4ab62a31467fb50"
     },
     "audit-orchestrator": {
       "path": ".opencode/agents/audit-orchestrator.md",
@@ -697,7 +697,7 @@
     },
     "code-architect": {
       "path": ".opencode/agents/code-architect.md",
-      "sha256": "c4cce9709262cf989c80e2ef6ca085cfd154ad761896d7f32612e364e2f166da"
+      "sha256": "0dda78dbbfa28ec1a6140cb4ba51c3261af38df110cdb636a68a2dd98cc0160d"
     },
     "code-explorer": {
       "path": ".opencode/agents/code-explorer.md",
@@ -857,7 +857,7 @@
     },
     "prd-reviewer": {
       "path": ".opencode/agents/prd-reviewer.md",
-      "sha256": "ccf05c4bf9d66e5d1f6ff8d9c837c57926f8576545aa40137004326526395066"
+      "sha256": "e0124d8ca344c623e540102a0782cbf2e78f3a3c07a7a9e07a33461ed8afc13d"
     },
     "python-reviewer": {
       "path": ".opencode/agents/python-reviewer.md",

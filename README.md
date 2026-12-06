@@ -10,7 +10,7 @@ Aplicado a tu día a día, el pack cubre **cuatro prácticas** a la vez:
 |---|---|
 | **Spec-driven** | Especificar antes de construir y demostrar al cerrar: `/prd` → `/threat-model` → `/spec-lint` → `/plan` → `/tasks` → `/verify` → `/audit-report` → `/definition-of-done` |
 | **Context engineering** | Las skills se cargan **solo cuando hacen falta**; `AGENTS.md` se mantiene corto para no inflar cada turno |
-| **Verification gate** | 8 verificadores automáticos (CI en Windows + Linux) que no dejan pasar una regresión |
+| **Verification gate** | 9 verificadores automáticos (CI en Windows + Linux) que no dejan pasar una regresión |
 | **Eval-driven** | Un dataset de invariantes de comportamiento (`eval-static`) que protege las reglas del pack |
 
 <!-- COUNTS-START -->
@@ -22,7 +22,7 @@ Aplicado a tu día a día, el pack cubre **cuatro prácticas** a la vez:
 - **68** agents (.opencode/agents)
 - **74** commands (.opencode/commands)
 - **103** skills (.opencode/skills)
-- **27** native CLIs (.opencode/bin)
+- **28** native CLIs (.opencode/bin)
 - **0** npm plugins + **4** local plugin(s)
 - **1** active MCPs + **12** optional MCP(s)
 <!-- COUNTS-END -->
@@ -121,7 +121,7 @@ opencode .
 
 Complementos: `/orchestrate` (ciclo multi-agente completo), `/spec-to-tests`, `/quick-prd`.
 
-## Verificación (8 gates, CI en Windows + Linux)
+## Verificación (9 gates, CI en Windows + Linux)
 
 Córrelo desde la raíz del pack:
 
@@ -131,6 +131,7 @@ Córrelo desde la raíz del pack:
 | Frontmatter de agents/skills/commands | `node .opencode/bin/validate-frontmatter.js` |
 | Integridad de skills+agents (sha256) | `node .opencode/bin/verify-lockfile.js` |
 | Cableado command → agent → skill | `node .opencode/bin/wiring-test.js` |
+| Contrato de subagentes V2 + discovery | `node .opencode/bin/subagent-test.js` |
 | Prosa: enlaces y encoding | `node .opencode/bin/lint-docs.js --dir .` |
 | Salud general | `node .opencode/bin/smoke-test.js` |
 | Invariantes de comportamiento | `node .opencode/bin/eval-static.js` |

@@ -241,6 +241,6 @@ When a user request comes in, the primary agent loads the right skill based on t
 - **68** agents
 - **74** commands
 - **103** skills (this file)
-- **27** native CLIs
+- **28** native CLIs
 - **0** npm plugins + **4** local plugin(s)
 - **1** active MCPs + **12** optional MCP(s)

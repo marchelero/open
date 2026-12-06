@@ -22,7 +22,7 @@ Starter pack portable de opencode. El "producto" son los 68 agentes, 74 slash co
 │   ├── agents/            68 subagentes (description + mode + permissions/steps)
 │   ├── commands/          74 slash commands
 │   ├── plugins/           Local plugins V2 (cost-ledger.js, stack-env.js, memory.js, deps-guard.js)
-│   ├── bin/               27 CLIs nativos
+│   ├── bin/               28 CLIs nativos
 │   ├── examples/          3 downstream demos (node-api, python-data, react-app)
 │   ├── manual/            PACK docs (info del pack, NO del proyecto)
 │   ├── package.json       Plugin deps (npm install on first clone)

@@ -10,6 +10,9 @@ permissions:
   - action: skill
     resource: intent-driven-development
     effect: allow
+  - action: edit
+    resource: "*"
+    effect: deny
 ---
 
 <!-- Prompt Defense Baseline: see AGENTS.md § Prompt Defense Baseline (GLOBAL) -->
