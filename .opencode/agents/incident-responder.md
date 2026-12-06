@@ -1,4 +1,5 @@
 ---
+hidden: true
 description: "On-call incident response specialist."
 mode: subagent
 steps: 40

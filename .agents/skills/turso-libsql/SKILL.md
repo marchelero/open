@@ -1,4 +1,5 @@
 ---
+disable-model-invocation: true
 name: turso-libsql
 description: Use when working with Turso or libSQL, or when you need a SQLite-compatible edge database with embedded replicas and global distribution.
 triggers: [turso, libsql, edge-database, sqlite, embedded-replica, global-database]

@@ -39,7 +39,7 @@ const MODE = arg('--mode', 'subagent');
 // V2: ordered permissions array. Accepts "action: effect, ..." (e.g. "shell: deny, edit: ask").
 // Empty default = V2 defaults (allow, plus the built-in .env read protection).
 const PERMISSION = arg('--permissions', arg('--permission', ''));
-const DESCRIPTION = arg('--description', '> ');
+const DESCRIPTION = arg('--description', 'TODO: one-line description (drives route-match.js matching)');
 
 if (HELP || !AGENT_NAME) {
   console.log(`Usage: node .opencode/bin/scaffold-new-agent.js <name> [--mode MODE] [--permission "..."] [--force] [--dry-run]
@@ -61,7 +61,7 @@ Options:
   --dry-run                Show what would be created, don't write
   --help                   This help
 `);
-  process.exit(AGENT_NAME ? 0 : 1);
+  process.exit(0);
 }
 
 if (!/^[a-z][a-z0-9-]*$/.test(AGENT_NAME)) {
@@ -88,7 +88,7 @@ const PERM_RULES = PERMISSION.split(',')
 const PERM_BLOCK = PERM_RULES.length ? `\npermissions:\n${PERM_RULES.join('\n')}` : '';
 
 const FRONTMATTER = `---
-description: ${DESCRIPTION}
+description: ${JSON.stringify(DESCRIPTION)}
 mode: ${MODE}${PERM_BLOCK}
 ---`;
 
@@ -145,10 +145,11 @@ if (DRY_RUN) {
   process.exit(0);
 }
 
+fs.mkdirSync(path.dirname(AGENT_FILE), { recursive: true });
 fs.writeFileSync(AGENT_FILE, CONTENT, 'utf8');
 console.log(`Created: ${path.relative(CWD, AGENT_FILE)} (${CONTENT.split('\n').length} lines)`);
 console.log(`\nNext:`);
-console.log(`  1. Edit the description (this drives the router skill matching)`);
+console.log(`  1. Edit the description (this drives route-match.js matching)`);
 console.log(`  2. Replace the TODO sections with the agent's actual workflow`);
 console.log(`  3. Run \`node .opencode/bin/validate-frontmatter.js\` to check the frontmatter`);
 console.log(`  4. Run \`node .opencode/bin/build-agents-index.js\` to refresh .opencode/AGENTS_INDEX.md`);

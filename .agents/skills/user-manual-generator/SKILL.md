@@ -1,4 +1,5 @@
 ---
+disable-model-invocation: true
 name: user-manual-generator
 description: "Use this skill when generating a complete user manual or end-user documentation for a project."
 triggers: [manual, usuario, documentation, documentación, handoff, entrega, user guide, user manual, end user docs, guía, user documentation, release notes, changelog]

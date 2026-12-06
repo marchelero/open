@@ -1,4 +1,5 @@
 ---
+disable-model-invocation: true
 name: python-async-patterns
 description: "Use this skill when working with Python async/await, FastAPI, background tasks, connection pooling, and async database operations."
 triggers: [python async, asyncio, fastapi, background tasks, connection pooling, async database, aiohttp, asyncpg]

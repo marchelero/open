@@ -1,4 +1,5 @@
 ---
+disable-model-invocation: true
 name: contract-first
 description: "Use when consumers and providers evolve an API or event schema in parallel without field drift or mock drift."
 triggers: [contract first, openapi, api contract, schema first, consumer driven contract, idl, api definition]

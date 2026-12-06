@@ -1,4 +1,5 @@
 ---
+disable-model-invocation: true
 name: api-contract-tester
 description: "Use this skill when validating that API implementations match their OpenAPI/Swagger specifications, or when generating API docs from code."
 triggers: [OpenAPI, swagger, contract, API spec, endpoint, API design, REST API, API docs, API validation, undocumented endpoint, response schema, status code, API testing]

@@ -1,4 +1,5 @@
 ---
+disable-model-invocation: true
 name: pptx
 description: "Use when a .pptx or .potx file is involved in any way — as input, output, or both."
 triggers: [pptx, potx, slide deck, presentation, pitch deck, slides, speaker notes, deck]

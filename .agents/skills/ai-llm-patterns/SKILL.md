@@ -1,4 +1,5 @@
 ---
+disable-model-invocation: true
 name: ai-llm-patterns
 description: "Use this skill when integrating AI/LLM features into applications."
 triggers: [AI, LLM, RAG, embeddings, vector database, prompt engineering, OpenAI, Anthropic, GPT, Claude, chatbot, AI integration]

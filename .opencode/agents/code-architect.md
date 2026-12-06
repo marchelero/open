@@ -1,4 +1,5 @@
 ---
+hidden: true
 description: "Software architecture specialist for system design, scalability, and technical decision-making."
 mode: subagent
 steps: 40

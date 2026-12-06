@@ -12,20 +12,20 @@
 
 - **68** agents (.opencode/agents)
 - **67** commands (.opencode/commands)
-- **108** skills (.agents/skills)
+- **107** skills (.agents/skills)
 - **27** native CLIs (.opencode/bin)
-- **1** npm plugins + **6** local plugin(s)
+- **1** npm plugins + **4** local plugin(s)
 - **1** active MCPs + **13** optional MCP(s)
 <!-- COUNTS-END -->
 
 Detalles:
 
 - Sub-agentes: revisores, planners, resolvers, especialistas por stack
-- Skills portables: patrones de API, TDD, seguridad, error handling, testing, refactoring, debugging, `router`, etc.
+- Skills portables: patrones de API, TDD, seguridad, error handling, testing, refactoring, debugging, etc.
 - Slash commands: atajos recurrentes
-- MCPs activos: `context7` (docs) + `anydoc` (document conversion)
+- MCPs: `context7` (docs) activo por defecto. `anydoc` y 12 más son opt-in (`/mcp-on <name>`); no cargan en boot.
 - Plugins npm: `@tarquinen/opencode-dcp` (+ `@opencode-ai/plugin` peer)
-- Plugins locales: `.opencode/plugins/hookify.js` (SecretBlocker + policy engine con reglas declarativas en `.opencode/policy-rules.json`), `gateguard.js` (detector destructivo cross-platform), `cost-ledger.js` (ledger de costo + snapshot de sesión), `stack-env.js` (hook `shell.env`: exporta el stack detectado a cada bash) y `deps-guard.js` (guard de arranque: si falta `.opencode/node_modules`, lo registra y lanza la instalación en segundo plano). Auto-cargados, zero install. Todos exportan `{ id, setup, server }` para ser compatibles con opencode **v1 (desktop)** y **v2 (CLI)**
+- Plugins locales (4, API V2): `stack-env.js` (`ctx.shell.hook("create.before")`: exporta el stack detectado a cada shell), `cost-ledger.js` (`ctx.session.hook("context"|"compaction")`: ledger + snapshot), `memory.js` (`ctx.session.hook("prompt")`: digest opt-in, apagado por defecto) y `deps-guard.js` (guard de arranque). La seguridad ya no vive en plugins: son `policies` + `permissions` nativos de `opencode.json`.
 - Variables de stack en bash: `stack-env.js` inyecta `OPENCODE_STACK_{TYPE,LANGUAGE,FRAMEWORK,RUNTIME,PACKAGE_MANAGER,MONOREPO,TEST_RUNNER,LINTER,FORMATTER}` (solo hechos detectados; nunca `"?"`). Detección compartida con `refresh-project.js` vía `.opencode/bin/lib/stack-detect.js`. Desactivar con `OPENCODE_STACK_ENV=0` (`false`/`off`)
 - **3 ejemplos downstream** en `.opencode/examples/` (node-api, python-data, react-app) — borrar tras grokking el pack
 - CLIs nativos: cero dependencias, solo Node stdlib (ver `node .opencode/bin/counts.js --json`)
@@ -56,7 +56,7 @@ cd /ruta/a/tu/proyecto && opencode .
 5. **Acciones destructivas requieren consentimiento explícito** — `git commit` / `push` / `rm -rf` / `DROP TABLE` necesitan verbo explícito en ESE turno.
 6. **Report + Audit (trazabilidad)** — flujos con agentes dejan artefactos en `docs/reports/` + `docs/audits/`. No se ejecutan agentes en el vacío.
 7. **Flow suggestions (primary proactivo)** — si tu request matchea `/flow-feature` / `/flow-bugfix` / `/flow-refactor` / `/flow-security`, el primary lo ofrece antes de implementar.
-8. **Mandatory Routing Protocol** — el primary auto-clasifica el request, carga el `router` skill (merged agent + skill), y dispatcha 1-3 sub-agentes + 1-2 skills antes de responder, salvo pure Q&A.
+8. **Routing** — el primary dispatcha sub-agentes solo para implementar/corregir/revisar/planear (o >1 archivo); Q&A pura responde directo. `/route` puntúa el catálogo con `route-match.js`.
 9. **Always-On Project Context** — el primary garantiza que `docs/PROJECT.md` esté vigente antes de cualquier task no-trivial. Auto-busca si falta, auto-refresca si stale (>7d).
 
 ## 9 comandos principales
@@ -149,7 +149,7 @@ node .opencode/bin/refresh-project.js --status
 
 ## Documentación adicional
 
-- **[ROUTE.md](./ROUTE.md)** — elige el sub-agente correcto según la intención (legacy; el `router` skill es la nueva forma automática)
+- **[ROUTE.md](./ROUTE.md)** — elige el sub-agente correcto según la intención (legacy; `/route` es la vía automática)
 - **[COMMANDS.md](./COMMANDS.md)** — los 64 slash commands agrupados por intención
 - **[EXAMPLES.md](./EXAMPLES.md)** — 6 flujos completos de proyectos reales
 - **[ARCH.md](./ARCH.md)** — 4 capas, flujo PRD, ciclo de instintos, estructura de archivos

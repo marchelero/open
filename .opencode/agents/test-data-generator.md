@@ -1,4 +1,5 @@
 ---
+hidden: true
 description: "Generates test fixtures, factories, seeds, and mock data for testing."
 mode: subagent
 steps: 40

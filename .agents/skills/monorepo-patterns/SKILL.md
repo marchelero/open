@@ -1,4 +1,5 @@
 ---
+disable-model-invocation: true
 name: monorepo-patterns
 description: "Use this skill when working with monorepos."
 triggers: [monorepo, turborepo, nx, pnpm workspace, lerna, workspace, package, build cache, task graph]

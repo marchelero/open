@@ -1,4 +1,5 @@
 ---
+disable-model-invocation: true
 name: file-search
 description: "Use when searching a codebase for symbols, patterns, or text and the results risk flooding context."
 triggers: [search, find, grep, ripgrep, rg, ast-grep, structural search, pattern matching, locate usages, find references, codebase search, file search, glob, where is, who calls, find all, symbol lookup]

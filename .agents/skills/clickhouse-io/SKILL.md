@@ -1,4 +1,5 @@
 ---
+disable-model-invocation: true
 name: clickhouse-io
 description: "Use when writing ClickHouse schemas or queries, or when an analytical query is too slow."
 triggers: [clickhouse, columnar, olap, aggregation query, distributed query, time series analytics]

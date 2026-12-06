@@ -1,4 +1,5 @@
 ---
+disable-model-invocation: true
 name: springboot-patterns
 description: "Use when building or reviewing a Spring Boot backend — REST layer, services, data access, caching, or async work."
 triggers: [spring boot, spring, spring data jpa, spring bean, spring controller, spring security]

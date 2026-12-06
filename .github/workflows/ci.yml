@@ -11,7 +11,7 @@
 # Tiers:
 #   1. Structural verifiers (counts, frontmatter, lockfile, smoke, lint-docs,
 #      wiring, installer) — hard gate.
-#   2. Plugin self-tests (gateguard, policy-engine, stack-env) — hard gate.
+#   2. Plugin runtime registration (plugins-test) + stack-env self-test — hard gate.
 #   3. eval-static — behavioural invariants (evals/cases/*.json) — hard gate.
 #   4. measure-tokens — informational (continue-on-error).
 
@@ -97,14 +97,8 @@ jobs:
       - name: "installer-test"
         run: node .opencode/bin/installer-test.js
 
-      - name: "gateguard self-test"
-        run: node .opencode/plugins/gateguard.js --selftest
-
       - name: "stack-env self-test"
         run: node .opencode/plugins/stack-env.js --selftest
-
-      - name: "policy self-test"
-        run: node .opencode/bin/lib/policy-selftest.js
 
       - name: "eval-static"
         run: node .opencode/bin/eval-static.js
@@ -155,14 +149,8 @@ jobs:
       - name: "installer-test"
         run: node .opencode/bin/installer-test.js
 
-      - name: "gateguard self-test"
-        run: node .opencode/plugins/gateguard.js --selftest
-
       - name: "stack-env self-test"
         run: node .opencode/plugins/stack-env.js --selftest
-
-      - name: "policy self-test"
-        run: node .opencode/bin/lib/policy-selftest.js
 
       - name: "eval-static"
         run: node .opencode/bin/eval-static.js

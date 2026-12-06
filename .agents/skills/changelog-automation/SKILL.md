@@ -1,4 +1,5 @@
 ---
+disable-model-invocation: true
 name: changelog-automation
 description: "Use when setting up release workflows, generating release notes, or standardizing commit conventions."
 triggers: [changelog, release notes, release, versioning, semver, keep a changelog, publish, git tag, conventional commits, changelog automation]

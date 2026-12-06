@@ -1,4 +1,5 @@
 ---
+disable-model-invocation: true
 name: webassembly-patterns
 description: "Use this skill when integrating WebAssembly into applications."
 triggers: [WebAssembly, WASM, wasm, AssemblyScript, Rust WASM, C++ WASM, performance optimization, native code in browser]

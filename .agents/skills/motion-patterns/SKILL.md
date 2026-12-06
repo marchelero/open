@@ -1,4 +1,5 @@
 ---
+disable-model-invocation: true
 name: motion-patterns
 description: "Use when animating a specific UI element in React or Next.js — button, modal, toast, stagger, page transition, or scroll."
 triggers: [framer motion, animation, entrance exit, spring animation, layout animation, scroll animation]

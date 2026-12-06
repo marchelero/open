@@ -1,4 +1,5 @@
 ---
+disable-model-invocation: true
 name: fastapi-patterns
 description: "Use when building or reviewing FastAPI apps — Pydantic schemas, dependencies, async handlers, auth, or tests."
 triggers: [fastapi, pydantic, fastapi dependency, async endpoint, response model, fastapi router]

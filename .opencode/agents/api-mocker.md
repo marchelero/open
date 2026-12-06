@@ -1,4 +1,5 @@
 ---
+hidden: true
 description: "Generates mock APIs for testing without a backend."
 mode: subagent
 steps: 40

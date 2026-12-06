@@ -1,4 +1,5 @@
 ---
+disable-model-invocation: true
 name: open-montage
 description: "Use when the user wants to create visual compositions, montages, or combined visual outputs from multiple sources."
 ---

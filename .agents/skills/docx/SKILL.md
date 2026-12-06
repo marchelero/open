@@ -1,4 +1,5 @@
 ---
+disable-model-invocation: true
 name: docx
 description: "Use when creating, reading, or editing Word documents (.docx) or templates (.dotx)."
 triggers: [word, docx, dotx, word document, memo, letter, report docx, tracked changes, document template]

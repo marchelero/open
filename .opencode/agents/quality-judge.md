@@ -1,4 +1,5 @@
 ---
+hidden: true
 description: "On-demand rubric judge. Scores a target (artifact, diff, output, or report) against a rubric and emits a stable verdict using the session model."
 mode: subagent
 steps: 40

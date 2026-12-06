@@ -1,4 +1,5 @@
 ---
+disable-model-invocation: true
 name: cpp-coding-standards
 description: "Use when writing or reviewing modern, safe C++ following the C++ Core Guidelines."
 triggers: [c++, cpp, raii, smart pointer, modern c++, constexpr, move semantics]

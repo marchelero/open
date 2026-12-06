@@ -1,4 +1,5 @@
 ---
+disable-model-invocation: true
 name: rust-patterns
 description: "Use when writing or reviewing Rust code and ownership, error handling, traits, or concurrency is in question."
 triggers: [rust, ownership, borrow checker, trait, lifetimes, async rust, rust error handling]

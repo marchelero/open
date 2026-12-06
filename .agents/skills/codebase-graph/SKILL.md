@@ -1,4 +1,5 @@
 ---
+disable-model-invocation: true
 name: codebase-graph
 description: "Use when the user wants to understand codebase structure through interactive knowledge graphs, dependency visualization, or architecture mapping."
 ---

@@ -1,4 +1,5 @@
 ---
+disable-model-invocation: true
 name: pipeline-patterns
 description: "Use this skill when setting up, reviewing, or optimizing CI/CD pipelines."
 triggers: [CI, CD, pipeline, workflow, github actions, gitlab ci, jenkins, deploy, build, test, publish]

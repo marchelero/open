@@ -1,4 +1,5 @@
 ---
+disable-model-invocation: true
 name: firebase-patterns
 description: Use when working with Firebase (Firestore, Auth, Storage, Cloud Functions, Realtime Database), the Firebase SDK, security rules, or serverless functions.
 triggers: [firebase, firestore, firebase-auth, cloud-functions, realtime-database, firebase-storage, security-rules]

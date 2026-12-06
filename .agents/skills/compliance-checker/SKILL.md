@@ -1,4 +1,5 @@
 ---
+disable-model-invocation: true
 name: compliance-checker
 description: "Use when validating code against GDPR, SOC2, HIPAA, PCI-DSS, or CCPA requirements."
 triggers: [compliance, GDPR, SOC2, HIPAA, PCI-DSS, CCPA, regulation, regulación, privacy, privacidad, data protection, audit log, consent, PII, PHI, personal data, encrypted, retention, right to deletion, data subject]

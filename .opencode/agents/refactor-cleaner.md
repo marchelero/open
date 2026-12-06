@@ -1,4 +1,5 @@
 ---
+hidden: true
 description: "Dead code cleanup and consolidation specialist."
 mode: subagent
 steps: 40

@@ -1,4 +1,5 @@
 ---
+disable-model-invocation: true
 name: realtime-patterns
 description: "Use this skill when implementing real-time features."
 triggers: [real-time, WebSocket, SSE, Socket.io, Pusher, live updates, collaborative editing, live chat, real-time sync]

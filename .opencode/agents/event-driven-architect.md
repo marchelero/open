@@ -1,4 +1,5 @@
 ---
+hidden: true
 description: "Event-driven architecture specialist for message queues (RabbitMQ, Kafka, Redis Streams, BullMQ), event sourcing, CQRS, and saga patterns."
 mode: subagent
 steps: 40

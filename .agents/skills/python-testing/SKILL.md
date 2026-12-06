@@ -1,4 +1,5 @@
 ---
+disable-model-invocation: true
 name: python-testing
 description: "Use when writing pytest tests — fixtures, mocks, parametrization, or coverage."
 triggers: [pytest, python testing, fixture, monkeypatch, parametrize, unittest, python coverage]

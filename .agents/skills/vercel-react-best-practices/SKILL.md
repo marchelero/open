@@ -144,6 +144,9 @@ Each rule file contains:
 - Correct code example with explanation
 - Additional context and references
 
-## Full Compiled Document
+## Full Guide
 
-For the complete guide with all rules expanded: `AGENTS.md`
+There is no compiled copy: read the individual files under `rules/` (72 files,
+~108 KB total). One rule costs a few hundred tokens; the old single-file dump
+(`AGENTS.md`, 106 KB ≈ 27k tokens) risked being auto-injected as project
+instructions by opencode's instruction discovery, so it was removed.

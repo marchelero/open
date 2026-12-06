@@ -1,4 +1,5 @@
 ---
+disable-model-invocation: true
 name: ui-design-systems
 description: "Use when building UI that needs visual consistency: design tokens, spacing, type scale, and hierarchy."
 triggers: [design system, design tokens, spacing, typography, color palette, dark mode, theme, hover state, focus ring, visual consistency, brand, ui polish, css variables, tailwind tokens, contrast, type scale]

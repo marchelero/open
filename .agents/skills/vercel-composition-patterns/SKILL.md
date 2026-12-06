@@ -1,4 +1,5 @@
 ---
+disable-model-invocation: true
 name: vercel-composition-patterns
 description: "Use this skill when building or refactoring React components."
 origin: vercel

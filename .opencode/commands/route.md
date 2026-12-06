@@ -3,200 +3,69 @@ description: "Match a user request to the right command, agent, or skill."
 agent: build
 ---
 
-# Route Command
+# Route
 
-Meta-router across commands, agents, y skills. Given a user request, find the top match + 2 alternatives with reasoning.
+Read-only. Route, don't execute. No file writes.
 
-## Usage
-
-`/route <request>` — single match request
-`/route` — interactive: ask user "que queres hacer?", then route
-
-## Your Task
-
-### Step 1 — Extract intent from $ARGUMENTS
-
-Identify from the request:
-- **Action verb**: build, create, fix, review, test, deploy, refactor, document, debug, optimize, ship
-- **Domain noun**: feature, bug, UI, API, database, security, test, config, doc, PR
-- **Stack hint**: React, Express, Go, Rust, Python, Postgres, etc.
-- **Stage hint**: planning, implementing, reviewing, shipping
-
-### Step 2 — Match against the 3 catalogs
-
-**First, score automatically with the lexical router (read-only, deterministic, zero-dep):**
+## 1 — Score with the CLI
 
 ```bash
-node .opencode/bin/route-match.js "<verbatim request>"          # 1 recommendation + 2 alternatives + command
-node .opencode/bin/route-match.js "<verbatim request>" --json    # machine-readable
+node .opencode/bin/route-match.js "$ARGUMENTS"
+node .opencode/bin/route-match.js "$ARGUMENTS" --json   # machine-readable
 ```
 
-Use its `recommended` + `alternatives` as the primary candidates (BM25 over `name`+`triggers`+`description`). It scores skills+agents; map the winning skill/agent to the right **command** using the tables below.
+BM25 over `name` + `triggers` + `description` of all agents and skills. Zero-dep, no network.
+Embeddings mode is opt-in (`OPEN_ROUTER_EMBEDDINGS*` env vars); on any failure it degrades to
+`lexical(degraded)` and never prints the key.
 
-**Fallback (when the CLI is unavailable):** read the auto-generated indexes and score by hand.
+If `$ARGUMENTS` is empty, ask one question: "¿Qué querés hacer?" — then run the CLI.
 
-```bash
-node .opencode/bin/build-agents-index.js    # .opencode/AGENTS_INDEX.md
-node .opencode/bin/build-skills-index.js    # .agents/skills/INDEX.md
-node .opencode/bin/measure-tokens.js --digest   # .opencode/catalog-digest.json (cache del router; --check verifica frescura)
-# commands have no INDEX but list them via ls + parse frontmatter
-```
-
-Score each match:
-- **HIGH**: explicit trigger word match (e.g., request says "React" → react-* matches)
-- **MEDIUM**: scope match (e.g., request says "build" → any `*build*.md` command or `*-build-resolver` agent)
-- **LOW**: domain overlap (e.g., request says "UI" → frontend-patterns skill)
-
-### Step 3 — Output 1 + 2
+## 2 — Present 1 + 2
 
 ```text
 [route] <request>
 
-→ Recommended: <command-or-agent-or-skill>
-  Why: <1-line match reason>
-  Type: command | agent | skill
-  Path: <file path>
+→ <recommended>  (<type>, score)
+  why: <matched terms>
+  path: <file>
+  run: <exact invocation>
 
-  Alt 1: <option>
-       Why: <1-line>
-  Alt 2: <option>
-       Why: <1-line>
-
-  Run: <exact invocation>
-       e.g. "/prd '<verbatim request>'"
-       e.g. "@<agent-name>"
-       e.g. "load skill <skill-name>"
+  alt 1: <name> (<type>, score)
+  alt 2: <name> (<type>, score)
 ```
 
-### Step 4 — If no clear match
+Rules: always show 1 + 2. On a tie prefer command > agent > skill. If the user already named
+the tool ("run /prd"), skip routing and invoke it. If the request is multi-step, split it and
+route each part.
 
-Output:
-```text
-[route] No clear match for "<request>".
+## 3 — Map the winner to the entry point
 
-Closest by domain:
-  - <option 1>: <why close>
-  - <option 2>: <why close>
-  - <option 3>: <why close>
+| Winner type | Entry point |
+|---|---|
+| command | print it verbatim, e.g. `/flow-feature "…"` |
+| agent | `@<agent>` |
+| skill | `skill <name>` (works even for non-advertised skills; see `.agents/skills/INDEX.md`) |
 
-Need clarification:
-  - <question to disambiguate>
-  - <alternative question>
-```
+| Intent | Command |
+|---|---|
+| feature nueva / implementar X | `/prd "X"` (or `/quick-prd` if small) |
+| bug reproducible | `/flow-bugfix "repro"` |
+| refactor / dead code | `/flow-refactor` · `/refactor-clean` |
+| review de código | `/code-review` · `/pr-review <n>` |
+| seguridad | `/flow-security` · `/security` |
+| verificar / validar | `/verify` |
+| no sé por dónde empezar | `/help` · `/start-here` |
+| documentar | `/update-docs` · `/update-codemaps` |
+| coverage | `/test-coverage` |
+| conflicto de merge | `/merge-conflict` |
+| salud del pack | `/pack-doctor` |
+| auditoría con evidencia | `/audit-report <name>` |
+| "cómo se hace X en stack Y" | `skill <stack>-patterns` |
 
-Then ask the user to clarify or pick.
+## 4 — No clear match
 
-## Routing Tables (Quick Reference)
+Print the 3 closest by domain, then 1-2 disambiguating questions. Do not guess.
 
-### Intent → Command
+## When not to use
 
-| User intent | Command |
-|-------------|---------|
-| "agregar feature nueva" / "implementar X" | `/prd "<X>"` (siempre) o `/quick-prd` si es chico |
-| "fix bug" / "no funciona Y" | `/flow-bugfix "<repro>"` o `/quick-prd` si es chico |
-| "refactor X" | `/flow-refactor "<X>"` o `/refactor-clean` para dead code |
-| "review codigo" | `/code-review` o `/pr-review <num>` si es PR |
-| "security audit" | `/flow-security` o `/security` para review ad-hoc |
-| "verificar / validar" | `/verify` |
-| "no se que hacer" / "como uso el pack" | `/help` o `/start-here` |
-| "documentar cambios" | `/update-docs` o `/update-codemaps` |
-| "limpiar codigo" | `/refactor-clean` |
-| "test coverage" | `/test-coverage` |
-| "merge conflict" | `/merge-conflict` |
-| "session check" | `/session-start` o `/session-end` |
-| "pack health" | `/pack-doctor` |
-| "audit report" | `/audit-report <name>` |
-| "como se hace X en stack Y" | load `<stack>-patterns` skill o `/list-skills <Y>` |
-
-### Domain → Agent
-
-| Stack/Domain | Agent |
-|--------------|-------|
-| TS/JS | `typescript-reviewer` |
-| Python | `python-reviewer` |
-| Go | `go-reviewer` |
-| Rust | `rust-reviewer` |
-| C++ | `cpp-reviewer` |
-| C# | `csharp-reviewer` |
-| Java/Kotlin | `java-reviewer` / `kotlin-reviewer` |
-| Swift | `swift-reviewer` |
-| Flutter/Dart | `flutter-reviewer` |
-| PHP | `php-reviewer` |
-| React | `react-reviewer` |
-| Build error (any) | `build-error-resolver` + stack-specific |
-| Auth/security sensitive | `security-reviewer` |
-| Database | `database-reviewer` |
-| API design | `api-design` (skill, not agent) |
-| Accessibility | `a11y-architect` |
-| E2E tests | `e2e-runner` |
-| Refactor | `code-quality-analyzer --mode simplify` |
-| Plan | `planner` o `code-architect` |
-| PRD | `prd-agent` (siempre para features) |
-
-### Topic → Skill
-
-| Topic | Skill |
-|-------|-------|
-| React/UI | `frontend-patterns` |
-| Server/API | `backend-patterns` |
-| REST contracts | `api-design` |
-| Auth/security | `security-review` |
-| TDD/testing | `tdd-workflow` |
-| Errors/exceptions | `error-handling` |
-| Library docs | `documentation-lookup` |
-| MCP servers | `mcp-server-patterns` |
-| Git workflow | `git-workflow` |
-| Verification | `verification-loop` |
-| Requirements | `intent-driven-development` |
-| Task breakdown | `task-decomposition` |
-| Code quality | `coding-standards` |
-
-## Embeddings mode (opt-in, degradable)
-
-`route-match.js` is BM25 by default: zero-dep, no network, reports `mode: lexical`.
-To rank by cosine similarity against an OpenAI-compatible `/embeddings` endpoint,
-export ALL three (secrets via env only, never committed):
-
-```bash
-OPEN_ROUTER_EMBEDDINGS=1
-OPEN_ROUTER_EMBEDDINGS_URL=https://host/v1/embeddings
-OPEN_ROUTER_EMBEDDINGS_KEY=<bearer token>
-# optional
-OPEN_ROUTER_EMBEDDINGS_MODEL=text-embedding-3-small
-OPEN_ROUTER_EMBEDDINGS_TIMEOUT=5000
-```
-
-With the opt-in set the CLI prints `mode: embeddings`. On ANY failure (missing URL
-or key, timeout, HTTP != 2xx, invalid JSON, network down) it falls back silently to
-BM25 and prints `mode: lexical(degraded)`; `--json` carries `mode` + `degraded` and
-never exposes the key. Unset the vars to return to the default zero-dep behaviour.
-
-## Behavior Notes
-
-- **Always show 1 + 2.** Even when confident, surface alternatives.
-- **No file modifications.** This command is read-only. Just routes.
-- **If 2+ matches tie**, prefer: command > agent > skill. Commands are the highest-level interface.
-- **If user already named a tool** ("run prd"), skip routing and just invoke.
-- **If request is multi-step** ("build X then deploy"), break into sub-requests and route each.
-
-## When to Use
-
-- You have a vague user request and don't know where to start.
-- Onboarding a new user who says "I have this thing I want to do".
-- A user request spans multiple domains and you want to pick the best entry point.
-- You want to teach the user what tools exist for their use case.
-
-## When NOT to Use
-
-- User named a specific command ("run /prd"). Just run it.
-- Pure Q&A about a single concept. Just answer.
-- Bug report with full repro steps. Just invoke `/flow-bugfix` directly.
-- User said "skip routing" or "just do it". Skip.
-
-## Integration
-
-- `/help <section>` — for overview of commands/agents/skills
-- `/list-agents <keyword>` — for browsing agent catalog
-- `/list-skills <keyword>` — for browsing skill catalog
-- `router` skill — for skill-only routing (use when the request clearly maps to one skill and you don't need an agent)
-- This command is the superset of all of them.
+Pure Q&A, one-liners, a named command, or "just do it" → answer/invoke directly.

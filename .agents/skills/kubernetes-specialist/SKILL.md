@@ -1,4 +1,5 @@
 ---
+disable-model-invocation: true
 name: kubernetes-specialist
 description: "Use when deploying or managing Kubernetes workloads."
 triggers: [kubernetes, k8s, helm, manifest, pod, deployment, ingress, rbac, networkpolicy, namespace, kubectl, cluster, gitops]

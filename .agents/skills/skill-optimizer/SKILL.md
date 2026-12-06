@@ -1,4 +1,5 @@
 ---
+disable-model-invocation: true
 name: skill-optimizer
 description: "Use when auditing, optimizing, or maintaining agent skills in a pack."
 ---

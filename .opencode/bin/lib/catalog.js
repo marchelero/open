@@ -36,8 +36,63 @@ const COMMANDS_DIR = path.join(ROOT, '.opencode', 'commands');
 
 const BYTES_PER_TOKEN = 4;
 
+function byteLen(s) {
+  return s ? Buffer.byteLength(s, 'utf8') : 0;
+}
+
 function relPosix(abs) {
   return path.relative(ROOT, abs).split(path.sep).join('/');
+}
+
+// ---------------------------------------------------------------------------
+// Prompt cost of ONE catalog entry (measured, not guessed).
+//
+// opencode re-serializes the whole catalog into the system prompt on every
+// model step, so the real cost of an entry is its description PLUS the
+// scaffolding the harness wraps around it. Measured against the live V2 prompt:
+//
+//   skill: "  <skill>\n    <id>NAME</id>\n    <name>NAME</name>\n" +
+//          "    <description>DESC</description>\n  </skill>\n"
+//          -> 85 bytes of scaffolding + name twice + description
+//   agent: "- NAME: DESC\n"   -> 5 bytes + name + description
+//
+// Counting descriptions only (the old behaviour) under-reported the catalog by
+// ~80%, which is how a 4.3k "catalog" number hid a 9.3k real boot cost.
+// ---------------------------------------------------------------------------
+const SKILL_PROMPT_OVERHEAD = 85;
+const AGENT_PROMPT_OVERHEAD = 5;
+
+function promptBytes(type, entry) {
+  const name = byteLen(entry && entry.name);
+  const desc = byteLen(entry && entry.description);
+  return type === 'skill'
+    ? SKILL_PROMPT_OVERHEAD + 2 * name + desc
+    : AGENT_PROMPT_OVERHEAD + name + desc;
+}
+
+// Whether an entry is advertised to the model (and therefore costs prompt bytes).
+// opencode omits from the catalog: skills without a description, skills with
+// `disable-model-invocation: true` (or `metadata.opencode/autoinvoke: false`),
+// and agents with `hidden: true` / `disabled: true`. Hidden entries stay
+// registered and loadable by ID, they just stop being injected every step.
+function isAdvertised(content, fm, type) {
+  if (!fm || !fm.description) return false;
+  if (type === 'skill') {
+    if (/^disable-model-invocation:\s*(true|1|yes|on)\b/im.test(content)) return false;
+    if (/^\s*autoinvoke:\s*(false|0|no|off)\b/im.test(content)) return false;
+    return true;
+  }
+  if (/^(hidden|disabled):\s*(true|1|yes|on)\b/im.test(content)) return false;
+  return true;
+}
+
+// Total advertised-catalog bytes for a {skills, agents} catalog.
+// advertisedOnly=false reproduces the old "everything counts" number.
+function catalogPromptBytes(cat, advertisedOnly = true) {
+  let total = 0;
+  for (const e of cat.skills) if (!advertisedOnly || e.advertised !== false) total += promptBytes('skill', e);
+  for (const e of cat.agents) if (!advertisedOnly || e.advertised !== false) total += promptBytes('agent', e);
+  return total;
 }
 
 function estimateTokens(bytes, bytesPerToken = BYTES_PER_TOKEN) {
@@ -58,7 +113,7 @@ function parseFrontmatter(content) {
   const fm = stripped.slice(3, end).replace(/\r\n?/g, '\n');
   const out = {};
   for (const line of fm.split('\n')) {
-    const m = line.match(/^([a-z_]+)\s*:\s*(.*)$/i);
+    const m = line.match(/^([a-z_][a-z0-9_-]*)\s*:\s*(.*)$/i);
     if (!m) continue;
     let v = m[2].trim();
     if (
@@ -125,6 +180,7 @@ function listSkills() {
         path: relPosix(skillFile),
         description: (fm.description || '').trim(),
         triggers: normalizeTriggers(fm.triggers),
+        advertised: isAdvertised(content, fm, 'skill'),
         bytes: stat.size,
       };
     })
@@ -147,6 +203,7 @@ function listAgents() {
         path: relPosix(full),
         description: (fm.description || '').trim(),
         triggers: normalizeTriggers(fm.triggers),
+        advertised: isAdvertised(content, fm, 'agent'),
         bytes: stat.size,
       };
     })
@@ -189,6 +246,12 @@ module.exports = {
   parseFrontmatter,
   estimateTokens,
   bytesPerToken: BYTES_PER_TOKEN,
+  byteLen,
+  promptBytes,
+  catalogPromptBytes,
+  isAdvertised,
+  SKILL_PROMPT_OVERHEAD,
+  AGENT_PROMPT_OVERHEAD,
   ROOT,
   relPosix,
 };

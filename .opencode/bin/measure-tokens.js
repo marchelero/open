@@ -7,9 +7,12 @@
  * Reports THREE components plus a total (not just a boot number vs a magic
  * constant):
  *   boot     = AGENTS.md + 400/MCP + plugins      (always loaded at boot)
- *   catalog  = frontmatter `description` bytes of every skill + agent
- *              (feeds the system prompt's skill/agent catalog)
- *   router   = `.agents/skills/router/SKILL.md`    (loaded on every dispatch)
+ *   catalog  = what opencode re-serializes into the system prompt on every
+ *              model step: per skill/agent `description` PLUS the prompt
+ *              scaffolding around it (85 B + 2x name per skill, 5 B + name per
+ *              agent — see lib/catalog.js). Descriptions alone under-report this
+ *              by ~80%.
+ *   router   = `.agents/skills/router/SKILL.md`    (only when advertised; /route uses the CLI)
  *
  * Baseline is measured from a git ref (default `HEAD`), NOT a hardcoded
  * constant. `--baseline=none` skips it. If git is unavailable a documented
@@ -32,9 +35,13 @@ const {
   parseFrontmatter,
   estimateTokens,
   bytesPerToken,
+  byteLen,
+  promptBytes,
+  catalogPromptBytes,
+  isAdvertised,
+  ROOT,
 } = require("./lib/catalog.js")
 
-const ROOT = process.cwd()
 const BYTES_PER_TOKEN = bytesPerToken // 4
 
 const TOKENS_PER_MCP = 400
@@ -71,8 +78,29 @@ function fileBytes(p) {
   }
 }
 
-function byteLen(s) {
-  return s ? Buffer.byteLength(s, "utf8") : 0
+// V2 shape is `mcp: { servers: { name: {...} } }`. Reading `Object.keys(mcp)`
+// returned the literal key "servers" (a 1-server pack looked like 1 MCP by
+// accident, and a 0-server pack looked like 1). Accept the flat V1 map too so
+// git baselines of older configs stay comparable.
+function mcpServerNames(opencode) {
+  if (!opencode || typeof opencode.mcp !== "object" || opencode.mcp === null) {
+    return []
+  }
+  const mcp = opencode.mcp
+  const map =
+    mcp.servers && typeof mcp.servers === "object" ? mcp.servers : mcp
+  return Object.keys(map).filter(
+    (k) => map[k] && typeof map[k] === "object" && !Array.isArray(map[k])
+  )
+}
+
+// V2 key is `plugins` (plural); `plugin` was V1. Reading the singular key
+// reported "no plugins" for a pack that declares one.
+function pluginList(opencode) {
+  if (!opencode) return []
+  if (Array.isArray(opencode.plugins)) return opencode.plugins
+  if (Array.isArray(opencode.plugin)) return opencode.plugin
+  return []
 }
 
 function git(args, { input } = {}) {
@@ -93,8 +121,8 @@ function fsComponents() {
   const vibeguard = readJsonSafe(path.join(ROOT, VIBEGUARD_CFG))
   const dcp = readJsonSafe(path.join(ROOT, DCP_CFG))
 
-  const mcpNames = opencode && opencode.mcp ? Object.keys(opencode.mcp) : []
-  const plugins = opencode && Array.isArray(opencode.plugin) ? opencode.plugin : []
+  const mcpNames = mcpServerNames(opencode)
+  const plugins = pluginList(opencode)
   const vibeguardOn = !!(vibeguard && vibeguard.enabled === true)
   const dcpManualMode = !!(dcp && dcp.manualMode && dcp.manualMode.enabled === true)
 
@@ -112,9 +140,23 @@ function fsComponents() {
     vibeguardOn,
     dcpManualMode,
     catalogDescBytes,
+    // Real advertised cost: description + per-entry prompt scaffolding.
+    catalogBytes: catalogPromptBytes(cat),
     catalogCount: cat.skills.length + cat.agents.length,
-    routerBytes: fileBytes(path.join(ROOT, ROUTER_MD)),
+    catalogAdvertised:
+      cat.skills.filter((e) => e.advertised !== false).length +
+      cat.agents.filter((e) => e.advertised !== false).length,
+    routerBytes: routerCostFromCatalog(cat, fileBytes(path.join(ROOT, ROUTER_MD))),
   }
+}
+
+// The router skill is only a per-dispatch cost while it is advertised to the
+// model. When it is hidden (`disable-model-invocation: true`) /route shells out
+// to route-match.js instead, so it must not be counted in the session budget.
+function routerCostFromCatalog(cat, rawBytes) {
+  const entry = cat.skills.find((s) => s.name === "router" || s.id === "router")
+  if (entry && entry.advertised === false) return 0
+  return rawBytes
 }
 
 function computeTokens(c) {
@@ -123,7 +165,7 @@ function computeTokens(c) {
   const pluginTokens =
     (c.vibeguardOn ? 150 : 20) + (c.dcpManualMode ? 30 : 150) + 50
   const bootTokens = agentsTokens + mcpTokens + pluginTokens
-  const catalogTokens = estimateTokens(c.catalogDescBytes)
+  const catalogTokens = estimateTokens(c.catalogBytes)
   const routerTokens = estimateTokens(c.routerBytes)
   return {
     agentsTokens,
@@ -208,8 +250,8 @@ function gitComponents(ref) {
   let dcpManualMode = false
   try {
     const o = JSON.parse(get(OPENCODE_JSON) || "{}")
-    mcpCount = o.mcp ? Object.keys(o.mcp).length : 0
-    plugins = Array.isArray(o.plugin) ? o.plugin : []
+    mcpCount = mcpServerNames(o).length
+    plugins = pluginList(o)
   } catch {}
   try {
     vibeguardOn = JSON.parse(get(VIBEGUARD_CFG) || "{}").enabled === true
@@ -220,13 +262,27 @@ function gitComponents(ref) {
   } catch {}
 
   let catalogDescBytes = 0
+  let catalogBytes = 0
   let catalogCount = 0
+  let catalogAdvertised = 0
+  const nameOf = (p) => {
+    const base = p.split("/").pop() || ""
+    return p.startsWith(".agents/skills/")
+      ? p.split("/")[2] || base
+      : base.replace(/\.md$/, "")
+  }
   for (const p of [...skillPaths, ...agentPaths]) {
     const c = get(p)
     if (!c) continue
     const fm = parseFrontmatter(c) || {}
-    catalogDescBytes += byteLen((fm.description || "").trim())
+    const type = p.startsWith(".agents/skills/") ? "skill" : "agent"
+    const entry = { name: nameOf(p), description: (fm.description || "").trim() }
+    catalogDescBytes += byteLen(entry.description)
     catalogCount++
+    if (isAdvertised(c, fm, type)) {
+      catalogBytes += promptBytes(type, entry)
+      catalogAdvertised++
+    }
   }
 
   const agentsContent = get(AGENTS_MD)
@@ -239,8 +295,12 @@ function gitComponents(ref) {
     vibeguardOn,
     dcpManualMode,
     catalogDescBytes,
+    catalogBytes,
     catalogCount,
-    routerBytes: byteLen(routerContent),
+    catalogAdvertised,
+    routerBytes: isAdvertised(routerContent, parseFrontmatter(routerContent), "skill")
+      ? byteLen(routerContent)
+      : 0,
   }
 }
 
@@ -302,13 +362,14 @@ function main() {
         process.stdout.write("=========================================================\n")
         for (const r of rep.entries) {
           process.stdout.write(
-            "  " + String(r.bytes).padStart(5) + " B  " + r.type.padEnd(5) + " " + r.name + "\n"
+            "  " + String(r.promptBytes).padStart(5) + " B  " + String(r.bytes).padStart(5) + " B desc  " + r.type.padEnd(5) + " " + r.name + "\n"
           )
         }
         process.stdout.write("\n")
         process.stdout.write(
-          "  " + rep.count + " entries, " + rep.descriptionBytes + " B, ~" +
-            rep.catalogTokens + " tok\n"
+          "  " + rep.count + " entries\n" +
+            "  descriptions only : " + rep.descriptionBytes + " B, ~" + rep.catalogTokens + " tok\n" +
+            "  advertised (real) : " + rep.promptBytes + " B, ~" + rep.promptTokens + " tok\n"
         )
       }
       process.exit(0)
@@ -379,6 +440,8 @@ function main() {
         dcpManualMode: curComp.dcpManualMode,
         bootTokens: rep.current.bootTokens,
         catalogTokens: rep.current.catalogTokens,
+        catalogBytes: curComp.catalogBytes,
+        catalogDescBytes: curComp.catalogDescBytes,
         catalogCount: curComp.catalogCount,
         routerTokens: rep.current.routerTokens,
         totalTokens: rep.current.totalTokens,
@@ -411,7 +474,7 @@ function main() {
     line("boot", `~${rep.current.bootTokens} tok  (AGENTS.md ${rep.current.agentsTokens} + MCP ${curComp.mcpCount}×400 + plugins ${rep.current.pluginTokens})`)
   )
   console.log(
-    line("catalog", `~${rep.current.catalogTokens} tok  (${curComp.catalogCount} desc, ${curComp.catalogDescBytes} bytes)`)
+    line("catalog", `~${rep.current.catalogTokens} tok  (${curComp.catalogAdvertised ?? curComp.catalogCount}/${curComp.catalogCount} advertised, ${curComp.catalogBytes} B incl. prompt scaffolding; ${curComp.catalogDescBytes} B of descriptions)`)
   )
   console.log(line("router", `~${rep.current.routerTokens} tok`))
   console.log(line("TOTAL", `~${rep.current.totalTokens} tok`))

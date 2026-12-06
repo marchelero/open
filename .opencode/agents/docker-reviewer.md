@@ -1,4 +1,5 @@
 ---
+hidden: true
 description: "Expert Dockerfile and docker-compose reviewer for security, image size, layer caching, multi-stage builds, and runtime best practices."
 mode: subagent
 steps: 40

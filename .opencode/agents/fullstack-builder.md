@@ -1,4 +1,5 @@
 ---
+hidden: true
 description: "Full-stack builder that generates complete frontend + backend + database stacks."
 mode: subagent
 steps: 40

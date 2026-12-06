@@ -1,4 +1,5 @@
 ---
+hidden: true
 description: "Compiles all project artifacts (PRDs, plans, reports, code, tests, diagrams, API docs) into a comprehensive user manual."
 mode: subagent
 steps: 40

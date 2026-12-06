@@ -1,4 +1,5 @@
 ---
+disable-model-invocation: true
 name: edge-computing
 description: "Use this skill when building for edge runtimes."
 triggers: [edge computing, Cloudflare Workers, Vercel Edge, Deno Deploy, edge functions, edge middleware, serverless edge, global edge]

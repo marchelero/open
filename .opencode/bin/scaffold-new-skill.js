@@ -37,7 +37,7 @@ function arg(name, def) {
 }
 
 const TRIGGERS_STR = arg('--triggers', '');
-const DESCRIPTION = arg('--description', `> `);
+const DESCRIPTION = arg('--description', 'TODO: one-line description in third person, "Use when..."');
 
 if (HELP || !SKILL_NAME) {
   console.log(`Usage: node .opencode/bin/scaffold-new-skill.js <name> [--triggers "t1,t2,t3"] [--description "..."] [--force] [--dry-run]
@@ -56,7 +56,7 @@ Options:
   --dry-run            Show what would be created, don't write
   --help               This help
 `);
-  process.exit(SKILL_NAME ? 0 : 1);
+  process.exit(0);
 }
 
 if (!/^[a-z][a-z0-9-]*$/.test(SKILL_NAME)) {
@@ -75,10 +75,8 @@ const SKILL_FILE = path.join(SKILL_DIR, 'SKILL.md');
 
 const FRONTMATTER = `---
 name: ${SKILL_NAME}
-description: >
-  ${DESCRIPTION}
-  ${TRIGGERS.length > 0 ? `Triggers on: ${TRIGGERS.join(', ')}.` : 'TODO: add 1-1024 char description in third person, "Use when...".'}
-${TRIGGERS.length > 0 ? `triggers: [${TRIGGERS.map(t => `"${t}"`).join(', ')}]\n` : ''}---`;
+description: ${JSON.stringify(DESCRIPTION)}
+${TRIGGERS.length > 0 ? `triggers: [${TRIGGERS.map(t => JSON.stringify(t)).join(', ')}]\n` : ''}---`;
 
 const BODY = `
 # ${SKILL_NAME}

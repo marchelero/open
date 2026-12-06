@@ -1,4 +1,5 @@
 ---
+hidden: true
 description: Operate autonomous agent loops, monitor progress, and intervene safely when loops stall.
 mode: subagent
 ---

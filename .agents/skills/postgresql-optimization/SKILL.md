@@ -1,4 +1,5 @@
 ---
+disable-model-invocation: true
 name: postgresql-optimization
 description: "Use when working with PostgreSQL-specific features: JSONB, arrays, custom types, indexes, and tuning."
 triggers: [sql, postgres, postgresql, query optimization, index, jsonb, window function, full text search, cte, explain, database query, n+1, array type]

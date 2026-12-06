@@ -1,4 +1,5 @@
 ---
+disable-model-invocation: true
 name: git-hooks
 description: "Use this skill when setting up Git hooks with Husky, lint-staged, or custom scripts."
 triggers: [git hooks, husky, lint-staged, pre-commit, pre-push, commit-msg, commit lint, commitlint]

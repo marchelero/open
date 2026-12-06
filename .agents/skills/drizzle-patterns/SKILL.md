@@ -1,4 +1,5 @@
 ---
+disable-model-invocation: true
 name: drizzle-patterns
 description: Use when working with Drizzle ORM: writing type-safe database queries, creating migrations, or managing schema changes.
 triggers: [drizzle, orm, schema, migration, type-safe, query-builder, database]

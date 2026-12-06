@@ -1,4 +1,5 @@
 ---
+hidden: true
 description: "Expert Infrastructure-as-Code reviewer for Terraform, OpenTofu, Pulumi, AWS CloudFormation/CDK, and Ansible."
 mode: subagent
 steps: 40

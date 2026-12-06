@@ -1,4 +1,5 @@
 ---
+disable-model-invocation: true
 name: contextual-commits
 description: "Use when writing git commit messages that capture the WHY behind changes, not just the WHAT."
 ---

@@ -1,4 +1,5 @@
 ---
+disable-model-invocation: true
 name: railway-deploy
 description: Use when deploying to Railway, provisioning databases, configuring services, or shipping full-stack apps and microservices on Railway.
 triggers: [railway, deployment, paas, database, service, microservice]

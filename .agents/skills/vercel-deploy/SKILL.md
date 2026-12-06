@@ -1,4 +1,5 @@
 ---
+disable-model-invocation: true
 name: vercel-deploy
 description: Use when deploying to Vercel, configuring domains, setting environment variables, or shipping Next.js, static sites, and serverless functions.
 triggers: [vercel, deployment, serverless, edge, domain, preview, production]

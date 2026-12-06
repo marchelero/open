@@ -1,4 +1,5 @@
 ---
+hidden: true
 description: "Production ML reviewer: data contracts, feature pipelines, training reproducibility, eval, and model serving."
 mode: subagent
 steps: 40

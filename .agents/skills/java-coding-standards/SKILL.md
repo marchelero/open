@@ -1,4 +1,5 @@
 ---
+disable-model-invocation: true
 name: java-coding-standards
 description: "Use when writing or reviewing Java in a Spring Boot or Quarkus service."
 triggers: [java, effective java, optional java, java streams, record java, java style]

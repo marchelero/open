@@ -1,4 +1,5 @@
 ---
+disable-model-invocation: true
 name: stripe-integration
 description: Use when working with the Stripe API: checkout sessions, subscriptions, billing portal, customer portal, webhooks, or payment processing.
 triggers: [stripe, payment, checkout, subscription, billing, invoice, webhook, payment_intent, customer, portal]

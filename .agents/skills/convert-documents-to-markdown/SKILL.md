@@ -1,4 +1,5 @@
 ---
+disable-model-invocation: true
 name: convert-documents-to-markdown
 description: "Use when a task needs the contents of an office document, spreadsheet, presentation, ebook, or PDF you cannot read directly."
 license: MIT

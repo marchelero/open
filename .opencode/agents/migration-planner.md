@@ -1,4 +1,5 @@
 ---
+hidden: true
 description: "Plans large-scale migrations across database schemas, monorepo splits, framework upgrades, and language ports."
 mode: subagent
 steps: 40

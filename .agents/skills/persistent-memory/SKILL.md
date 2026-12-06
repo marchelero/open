@@ -1,4 +1,5 @@
 ---
+disable-model-invocation: true
 name: persistent-memory
 description: "Use when the user wants to persist knowledge, decisions, or context across sessions beyond the built-in session memory."
 ---

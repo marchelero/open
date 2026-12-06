@@ -1,4 +1,5 @@
 ---
+hidden: true
 description: "Monorepo architecture specialist for Turborepo, Nx, pnpm workspaces, Lerna, and custom build systems."
 mode: subagent
 steps: 40

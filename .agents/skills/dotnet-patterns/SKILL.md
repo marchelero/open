@@ -1,4 +1,5 @@
 ---
+disable-model-invocation: true
 name: dotnet-patterns
 description: "Use when writing or reviewing C# / .NET code — DI, async, or general conventions."
 triggers: [.net, dotnet, c#, entity framework, dependency injection dotnet, asp.net]

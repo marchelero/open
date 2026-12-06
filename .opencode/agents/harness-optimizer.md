@@ -1,4 +1,5 @@
 ---
+hidden: true
 description: Analyze and improve the local agent harness configuration for reliability, cost, and throughput.
 mode: subagent
 steps: 40

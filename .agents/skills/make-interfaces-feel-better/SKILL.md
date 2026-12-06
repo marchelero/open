@@ -1,4 +1,5 @@
 ---
+disable-model-invocation: true
 name: make-interfaces-feel-better
 description: "Use when reviewing or improving UI spacing, typography, borders, shadows, motion, hit areas, icons, text wrapping, and interaction states."
 triggers: [polish ui, micro interaction, spacing, visual hierarchy, interface feel, ui refinement]

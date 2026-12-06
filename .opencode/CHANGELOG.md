@@ -4,6 +4,33 @@ All notable changes to this starter pack are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed (2026-12-06) — Remediación de auditoría: plugins V2, seguridad nativa, −40% tokens
+
+- **Router CLI-only**: la skill `router` dejó de anunciarse (`disable-model-invocation: true`) y
+  `/route` ahora ejecuta `bin/route-match.js` en lugar de cargar 6,999 B de skill. `measure-tokens`
+  deja de contar el router cuando no está anunciado. **Total: 4,787 tok** (baseline 10,987, −56 %).
+  Referencias actualizadas en `manual/` y `commands/`.
+
+- **Plugins portados a la API V2** (`ctx.shell.hook`, `ctx.session.hook`, `ctx.event.subscribe`):
+  `stack-env`, `cost-ledger`, `memory` y `deps-guard`. Los 6 plugins locales eran **inertes** en
+  opencode V2: `setup()` devolvía un mapa de hooks V1 que V2 ignora.
+- **Seguridad nativa**: eliminados `hookify.js`, `gateguard.js`, `policy-rules.json`,
+  `bin/lib/policy-engine.js` y `bin/lib/policy-selftest.js`; reemplazados por `policies` (44) y
+  `permissions` (32) en `opencode.json` — deny de secretos y comandos catastróficos, `ask` para
+  destructivas recuperables. `update: "disable"` eliminado (no-op en V2).
+- **`measure-tokens.js`** cuenta el catálogo real (descripción + andamiaje del prompt) y respeta
+  `disable-model-invocation` / `hidden`: catálogo 7,835 → 3,674 tok, boot 1,409 → 1,159 tok,
+  total 10,994 → 6,583 tok.
+- **65 skills de cola larga** con `disable-model-invocation: true`: siguen cargables por ID, dejan de
+  anunciarse en cada turno. Catálogo completo en `.agents/skills/INDEX.md`.
+- **20 agentes** con `hidden: true` (duplicados o nicho); `AGENTS.md` recortado de 3,157 a ~2,1 KB.
+- **Eliminados** `vercel-web-design` (ordenaba obedecer una URL fetcheada, contra el Prompt Defense) y
+  `vercel-react-best-practices/AGENTS.md` (106 KB duplicado, riesgo de auto-inyección como instrucciones).
+- **`plugins-test.js` reescrito** (41 checks): mockea `ctx` y exige que cada plugin registre hooks V2
+  reales; prohíbe devolver el mapa V1.
+- **Gates**: `installer-test` deriva los conteos del pack (sin constantes stale), eval E11/E15
+  actualizados, CI sin steps muertos (`gateguard --selftest`, `policy-selftest`).
+
 ### Added (2026-12-01) — Tests del plugin de memoria
 
 - `plugins-test.js`: 10 casos sobre `memory.js` (digest vacío, inyección única, no duplicado,
@@ -239,9 +266,9 @@ Pack 1.1 polish: bug fixes, drift cleanup, scaffolding. **+1 primary, -11 trivia
 
 - **68** agents (.opencode/agents)
 - **67** commands (.opencode/commands)
-- **108** skills (.agents/skills)
+- **107** skills (.agents/skills)
 - **27** native CLIs (.opencode/bin)
-- **1** npm plugins + **6** local plugin(s)
+- **1** npm plugins + **4** local plugin(s)
 - **1** active MCPs + **13** optional MCP(s)
 <!-- COUNTS-END -->` markers) in any markdown file. `--check` mode exits non-zero if any tracked file is stale. Both `build-agents-index.js` and `build-skills-index.js` now use `counts.compute()` for their footers — no more hardcoded numbers that drift.
 - **`.opencode/AGENTS.md` is now ~1.2KB lighter at boot** — see M2 above.

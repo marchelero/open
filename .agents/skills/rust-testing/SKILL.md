@@ -1,4 +1,5 @@
 ---
+disable-model-invocation: true
 name: rust-testing
 description: "Use when writing Rust tests — unit, integration, async, property-based, or coverage."
 triggers: [rust test, cargo test, proptest, rust mock, integration test rust, criterion]

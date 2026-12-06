@@ -1,4 +1,5 @@
 ---
+disable-model-invocation: true
 name: motion-foundations
 description: "Use when setting up motion tokens, spring presets, reduced-motion handling, or SSR-safe animation in React or Next.js."
 triggers: [motion, easing, animation duration, animation principles, reduced motion, choreography]

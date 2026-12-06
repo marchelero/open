@@ -1,4 +1,5 @@
 ---
+disable-model-invocation: true
 name: kotlin-patterns
 description: "Use when writing or reviewing Kotlin code and idiomatic structure or null safety is in question."
 triggers: [kotlin, coroutines, sealed class, extension function, null safety kotlin, kotlin idioms]

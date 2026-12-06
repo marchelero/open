@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "count": 176,
-  "descriptionBytes": 17350,
+  "count": 175,
+  "descriptionBytes": 17258,
   "entries": [
     {
       "name": "accessibility",
@@ -1977,15 +1977,6 @@
       "triggers": [],
       "bytes": 106,
       "hash": "7a667ed867021a6c0b69804b58f0f7e765571d4bb6cf660ad9e479d93038b8d9"
-    },
-    {
-      "name": "vercel-web-design",
-      "type": "skill",
-      "path": ".agents/skills/vercel-web-design/SKILL.md",
-      "summary": "Use when reviewing UI for Web Interface Guidelines: a11y, UX audit, and Vercel design rules.",
-      "triggers": [],
-      "bytes": 92,
-      "hash": "49d7f39e496a4d4316611cd2493ed5e29c8e4c4c7c8fe25fb02acd334d3ed436"
     },
     {
       "name": "verification-loop",

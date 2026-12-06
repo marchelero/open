@@ -1,4 +1,5 @@
 ---
+disable-model-invocation: true
 name: microservices-patterns
 description: "Use when designing microservices: circuit breaker, gRPC, saga, CQRS, event sourcing, distributed patterns."
 triggers: [microservices, circuit breaker, service mesh, gRPC, saga, CQRS, event sourcing, distributed systems]

@@ -1,0 +1,250 @@
+# Plan maestro — remediación total del pack `open`
+
+> Fecha: 2026-12-06 · Estado: **PLAN, sin ejecutar** (el usuario pidió detenerse; este documento es el contrato de trabajo).
+> Base: `docs/audits/2026-12-06_1830-pack-audit-experto.audit.md` + `docs/audits/2026-12-06_1900-pack-remediacion-handoff.audit.md`
+> Convenciones: IDs `F{fase}-T{n}`. Nada se ejecuta sin el visto bueno del usuario; los borrados van marcados con ⚠️.
+
+---
+
+## 0. Presupuesto de tokens: de dónde venimos y a dónde vamos
+
+Medición honesta actual (`measure-tokens.js` corregido):
+
+| Componente | Hoy | Meta | Palanca |
+|---|---:|---:|---|
+| boot (AGENTS.md + MCP + plugins) | 1,409 | ~1,250 | AGENTS.md −30% moviendo detalle a skills; MCP context7 fuera del boot por defecto |
+| catálogo (108 skills + 68 agents, con andamiaje) | **7,835** | **~2,300** | `autoinvoke: false` en ~70 skills (−4,000) + `hidden` en ~50 agents (−1,450) |
+| router (SKILL.md en cada dispatch) | 1,750 | ~300 | router como CLI (`route-match.js`), no como skill cargada |
+| **TOTAL por sesión** | **10,994** | **~3,850** | **−65%** |
+| **Por subagent dispatch** (AGENTS + catálogo + body) | ~10,100 | ~2,500 | catálogo podado + `skill` allowlist por agent |
+| Skills copiadas por proyecto | 12.5 MB | ≤1 MB | filtro de instalador + catálogo HTTP |
+
+Coste por skill en el prompt ≈ 85 B andamiaje + 2×nombre + descripción ≈ **58 tok**. Por agent ≈ 5 B + nombre + descripción ≈ **29 tok**.
+
+---
+
+## Fase 0 — Cerrar lo ya aplicado (bloqueante, ~30 min)
+
+| ID | Acción | Archivo | Verificación | Esfuerzo |
+|---|---|---|---|---|
+| F0-T1 | Quitar los 2 steps `gateguard --selftest` y `policy-selftest` (×2 jobs) — **CI rojo hasta hacerlo** | `.github/workflows/ci.yml` (100-107, 158-165) | `node .opencode/bin/plugins-test.js` verde; CI verde | S |
+| F0-T2 | Arreglar los 4 enlaces rotos R6 (ejemplos de enlace roto dentro del informe) | `docs/audits/2026-12-06_1830-pack-audit-experto.audit.md` | `node .opencode/bin/lint-docs.js --dir .` → 0 | S |
+| F0-T3 | Regenerar counts (plugins locales 6 → 4) | 5 READMEs | `counts.js --check <5 archivos>` exit 0 | S |
+| F0-T4 | Re-pinear lockfile (cambió `vercel-react-best-practices/SKILL.md`) | `skills-lock.json` | `verify-lockfile.js` CLEAN | S |
+| F0-T5 | Revisar los `policies` deny por falsos positivos en tus proyectos reales | `opencode.json` | probar `edit` sobre un `.key` legítimo, `git push -f`, `format` | S |
+
+**Criterio de salida**: los 9 gates en exit 0.
+
+---
+
+## Fase 1 — Tokens (prioridad #1, ~3 h)
+
+### 1.1 Catálogo de skills: `autoinvoke: false`
+
+| ID | Acción | Detalle |
+|---|---|---|
+| F1-T1 | Clasificar las 108 skills en **núcleo** (se anuncia al modelo) y **larga cola** (solo por ID) | Núcleo sugerido (~35): las que un agente elige sin que el usuario las nombre: testing, tdd-workflow, security-review, code-review-ish, api-design, frontend-patterns, backend-patterns, database/migrations, docker, git-workflow, debugging, refactoring, performance, accessibility, error-handling, observability, docs-writing, architecture-decision-records, intent-driven-development, task-decomposition, verification-loop, pack-reference, router, caveman, coding-standards, python/js/ts/go/rust patterns, react, fastapi, django, supabase, stripe, clerk… |
+| F1-T2 | Añadir `metadata.opencode/autoinvoke: false` al frontmatter de las ~70 de larga cola | 1 línea por `SKILL.md` |
+| F1-T3 | **Verificar en vivo** que una skill con `autoinvoke:false` sigue cargable por ID (`skill` tool) y que desaparece de `<available_skills>` | prueba manual de 2 min; si falla, fallback = `permissions` `skill` deny por agent |
+| F1-T4 | Actualizar `validate-frontmatter.js` para aceptar `metadata:` y `disable-model-invocation:` | + gate que verifique que ninguna skill de larga cola quedó anunciada |
+| F1-T5 | Extender `measure-tokens.js` para reportar **catálogo anunciado** vs **catálogo registrado** | el gate de tokens pasa a medir lo que el modelo ve |
+
+**Ahorro**: ~4,000 tok por sesión **y por cada subagent**.
+
+### 1.2 Catálogo de agents: `hidden` / `disabled`
+
+| ID | Acción | Detalle |
+|---|---|---|
+| F1-T6 | Marcar `hidden: true` en los agents que solo se lanzan por comando explícito o que nadie usa (los 11 huérfanos + revisores por lenguaje de stacks que no aplican) | `.opencode/agents/*.md` |
+| F1-T7 | Para los 15 revisores por lenguaje: `hidden: true` + nota en `ROUTE.md`; el instalador ya descarta los de stacks ausentes, pero en el repo del pack siguen todos cargando | ⚠️ no borrar, solo ocultar |
+| F1-T8 | `agents.title.model`, `agents.summary.model`, `agents.compaction.model` → modelo barato | `opencode.json` (coste $, no tokens) |
+
+**Ahorro**: ~1,450 tok por sesión.
+
+### 1.3 Router
+
+| ID | Acción | Detalle |
+|---|---|---|
+| F1-T9 | Convertir el router en **CLI-only**: borrar el skill `router` (6,999 B) y dejar `route-match.js` + un comando `/route` que lo invoque | ⚠️ borrar skill; `/route` ya existe |
+| F1-T10 | Añadir `triggers:` a los 68 agents (hoy 0/68; las skills sí los tienen) → sube el top-1 del 27% | `.opencode/agents/*.md` |
+| F1-T11 | Ampliar `evals/routing/*` de 4 agents a ≥30 intents | `evals/routing/` |
+
+**Ahorro**: 1,450 tok por dispatch + mejor routing.
+
+### 1.4 Subagents
+
+| ID | Acción | Detalle |
+|---|---|---|
+| F1-T12 | `permissions` con `skill` allowlist por agent (deny `*` + allow de las 2-5 que usa) en los agents de uso frecuente | `.opencode/agents/*.md` |
+| F1-T13 | `steps` en `loop-operator` (falta) y revisar los topes de 40 en agents que se pasan de vueltas | frontmatter |
+| F1-T14 | Documentar en `AGENTS.md` el coste de despachar (≈2.5k tok de arranque) y la regla "dispatcha solo si aporta" | `.opencode/AGENTS.md` |
+
+### 1.5 Boot
+
+| ID | Acción | Detalle |
+|---|---|---|
+| F1-T15 | `AGENTS.md`: 789 → ~550 tok moviendo el detalle de las 9 behaviors a las skills ya referenciadas | `.opencode/AGENTS.md` |
+| F1-T16 | `context7` fuera del boot por defecto (ya existe `/mcp-on`); medir el coste real de su catálogo de tools | `opencode.json` + `mcp.optional.json` |
+| F1-T17 | `compaction.buffer` explícito + revisar `keep.tokens: 12000` | `opencode.json` |
+| F1-T18 | `watcher.ignore` para `node_modules`, `.git`, `dist`, `build`, `.next` | `opencode.json` |
+
+**Criterio de salida**: `measure-tokens.js` TOTAL ≤ 4,000 tok; catálogo anunciado ≤ 2,500 tok.
+
+---
+
+## Fase 2 — Corregir los CLIs del pack (bugs reales, ~4 h)
+
+| ID | Acción | Archivo:línea | Riesgo |
+|---|---|---|---|
+| F2-T1 | `counts.js` deja de hacer skip silencioso cuando el archivo no tiene marcadores (hoy 2 de 5 archivos de CI son no-op) | `bin/counts.js:178` | alto (gate falso) |
+| F2-T2 | `validate-frontmatter.js`: validar el **destino** del enlace, no el texto; `ROOT` por `__dirname` (hoy desde un subdir valida 0 y printa PASS) | `bin/validate-frontmatter.js:27,239` | alto |
+| F2-T3 | `smoke-test.js`: borrar el check que siempre pasa; sustituir `powershell` hardcodeado por un walk en Node; `knownSkills` desde `lib/catalog.js` (hoy 14 de 108) | `bin/smoke-test.js:132,159` | alto |
+| F2-T4 | `release-notes.js`: regex de heading (`## [1.2.0] - 2026-07-28`) y fallar si cae a `[Unreleased]` | `bin/release-notes.js:49` | medio |
+| F2-T5 | `embeddings.js`: `req.destroy()` sin error deja la promesa colgada → `route-match --json` cuelga y sale 0 | `bin/embeddings.js:159,176` | medio |
+| F2-T6 | `scaffold-new-skill.js` / `scaffold-new-agent.js`: `description: >` lo leen 3 de 4 parsers como `">"` → skill invisible al router | `bin/scaffold-new-skill.js:78-81`, `scaffold-new-agent.js:42` | medio |
+| F2-T7 | `knowledge.js:45`: el regex de 32+ chars bloquea SHAs/base64 legítimos | `bin/knowledge.js` | medio |
+| F2-T8 | `context.js --files`: documentado y no implementado → implementar o borrar la opción | `bin/context.js` | bajo |
+| F2-T9 | `refresh-project.js` está deprecated pero cableado en `/session-end`, `/refresh-project`, `/project-status`, `/new-project` y destruye el formato de `project-init.js` | comandos + bin | medio |
+| F2-T10 | Unificar: 4 parsers de frontmatter → 1; 2 motores BM25 → 1; 3 detectores de stack → 1; 3 listas de secretos divergentes → 1 | `bin/lib/*` | medio |
+| F2-T11 | Borrar dead code: `isJunction`, `countFiles`, `condenseDescription`, `route()` sync, `isInManual`, `NAME`, `CATALOG_*`, `--merge`, E24/E25 tautológicos, baseline vacío de lint-docs | varios | bajo |
+| F2-T12 | `setup-mcp.js`: secretos solo `${env:VAR}`, nunca en `command`; modo no-interactivo | `bin/setup-mcp.js` | alto (seguridad) |
+
+**Criterio de salida**: cada bug con un test que falla antes y pasa después; batería verde.
+
+---
+
+## Fase 3 — Agents y commands (calidad + tokens, ~3 h)
+
+| ID | Acción | Detalle |
+|---|---|---|
+| F3-T1 | `architect.md` y `code-architect.md` tienen descripciones **byte-idénticas** → diferenciar o fusionar | ⚠️ posible borrado |
+| F3-T2 | 19 agents read-only sin `permissions` → añadir `edit: deny`, `shell: deny` | frontmatter |
+| F3-T3 | `code-quality-analyzer` declara `edit: allow` y dice "run tests" con `shell:*` deny → contradicción | frontmatter + body |
+| F3-T4 | `prd-agent.md:133` fecha con `-` (viola CONVENTIONS) | body |
+| F3-T5 | Referencias muertas: agents `network-config-reviewer`, `dockerfile-reviewer`, `typescript-build-resolver`; skill `flutter-dart-code-review`; comandos `/harness-audit`, `/react-build`, `/react-test`, `/audit-quick` | ⚠️ borrar o crear |
+| F3-T6 | Fusionar comandos duplicados: `/e2e`+`/e2e-run`, `/mcp-on|off`+`/setup-mcp`, `/deps-audit`+`/deps-health`, `/new-skill`+`/skill-create` | ⚠️ borrar |
+| F3-T7 | Arreglar comandos rotos: `/quality-gate` (1 línea), `/skill-create` (rutas y frontmatter erróneos), `/checkpoint` (no escribe nada), `/security-scan` (`npx ecc-agentshield` sin pin), `/quick-prd` (sin `AC-NN`) | `.opencode/commands/*` |
+| F3-T8 | `subagent: true` en los comandos que hoy bloquean el hilo (flujos largos) | frontmatter |
+| F3-T9 | `AGENTS_INDEX.md` y `manual/COMMANDS.md` dicen 66/64 comandos (real 67) | docs |
+
+---
+
+## Fase 4 — Skills (calidad, peso y tokens, ~4 h)
+
+| ID | Acción | Detalle |
+|---|---|---|
+| F4-T1 | 62 de 108 skills sin ninguna referencia viva → decidir: borrar, archivar en `.agents/skills/_archive/`, o documentar como "solo por ID" | ⚠️ borrado masivo, requiere tu OK |
+| F4-T2 | Fusionar colisiones: `testing`↔`tdd-workflow` (3 cláusulas idénticas, 3 respuestas distintas a "TDD" en 4 archivos), `design-system`↔`ui-design-systems`, `api-contract-tester`↔`api-design`, `caching-patterns`↔`redis-patterns`, `accessibility`↔`frontend-a11y`, `vercel-composition-patterns`↔`frontend-patterns` | ⚠️ |
+| F4-T3 | Arreglar skills rotas: `ui-ux-pro-max` (11 comandos a `${CLAUDE_PLUGIN_ROOT}/.../search.py`, 0 archivos), `self-improving` (`clawhub`, `SOUL`/`HEARTBEAT.md`, estado en `~/self-improving/`), `persistent-memory` (skill y dirs inexistentes), `contract-first` (`ai-regression-testing`), `codebase-graph`, `docs-writing` (`marketing-agent`, `seo`), `tdd-workflow` (`bun-runtime`) | `.agents/skills/*` |
+| F4-T4 | `caveman`: `Default: full` + "no revert" contradice `AGENTS.md` (`lite` + volver a lite) | skill |
+| F4-T5 | `verification-loop`: usar `scan-secrets.js`, quitar `set -o pipefail` y el framing Claude Code | skill |
+| F4-T6 | ⚠️ Borrar `vercel-web-design` (ordena obedecer una URL fetcheada → contradice Prompt Defense) y repuntar `commands/ui-review.md` | skill + command |
+| F4-T7 | `pack-reference`: 5 datos stale (64 comandos, 22 CLIs, 5 plugins, anydoc "activo") | skill |
+| F4-T8 | `skills-lock.json` hoy hashea solo `SKILL.md` = **8.3% de los bytes** (11.6 MB sin verificar, incl. `archify/bin/archify.mjs` y 50 validadores Python) → hashear todo el árbol de cada skill o declarar explícitamente el alcance | `verify-lockfile.js` |
+| F4-T9 | Peso: `archify` 7,744 KB (62%), `pptx` 1,135 KB, `docx` 1,133 KB, `xlsx` 1,099 KB; `archify/examples` 4,029 KB + `archify/test` 1,398 KB + schemas OOXML triplicados 2,920 KB → excluir `examples/`, `test/` y schemas duplicados del instalador | `init-opencode.js:831-839` |
+| F4-T10 | Gate nuevo: ninguna skill puede contener `AGENTS.md` ni `CLAUDE.md` (auto-inyección de instrucciones) | `smoke-test` o `eval-static` |
+
+---
+
+## Fase 5 — Instalador, empaquetado y superficies muertas (~3 h)
+
+| ID | Acción | Detalle |
+|---|---|---|
+| F5-T1 | Instalador: exit code ≠ 0 en fallos; bug `mcpNamesOf`; el merge conservador omite en silencio claves del pack (un proyecto con `instructions` propio nunca carga `.opencode/AGENTS.md`) | `init-opencode.js` |
+| F5-T2 | `--prune` hoy borra `.opencode/` completo del proyecto → acotar a los archivos del manifest | `init-opencode.js` |
+| F5-T3 | `build.gradle` → kotlin; no copiar `docs/PROJECT.md` del pack (CRLF); umbrales stale | `init-opencode.js` |
+| F5-T4 | `.opencode/tools/*.ts` (7 tools, 888 líneas) **no se cargan en V2** → decidir: borrar ⚠️ o portar vía `ctx.tool.transform()` en un plugin | `.opencode/tools/` + `plugins/lib/changed-files-store.ts` |
+| F5-T5 | `.opencode/package-hooks.json` (husky/lint-staged/eslint/prettier/tsc sin `package.json` raíz) → borrar ⚠️ | archivo |
+| F5-T6 | `.opencode/mcp.optional.json`: flags CLI erróneos (sentry/slack/brave/gitlab), `SLACK_TEAM_ID` ausente, servers archivados, sin pinear | archivo |
+| F5-T7 | `docs/reports/open-pack-architecture.{html,json}` (792 KB) trackeados → gitignore o borrar ⚠️ | docs |
+| F5-T8 | `.opencode/package.json`: `@opencode-ai/plugin` 1.19.6 es el SDK **V1**; los plugins planos no lo necesitan → quitar la dep o migrar a `@opencode/plugin` | package.json + lock |
+| F5-T9 | Eval cases que fijan la API V1 (E21/E23/E26/E27) — E23/E26/E27 ya actualizados; revisar E21 (tools) según F5-T4 | `evals/cases/static.json` |
+| F5-T10 | Catálogo de skills por HTTP (`skills` config acepta `index.json`) para dejar de copiar 12.5 MB por proyecto | `opencode.json` + `init-opencode.js` |
+
+---
+
+## Fase 6 — Higiene de la máquina (tu config global, no el pack)
+
+| ID | Acción | Detalle |
+|---|---|---|
+| F6-T1 | `~/.config/opencode/opencode.jsonc`: MCP `rea` (229 tools) y `spotify` (131 tools) activos en **todo** proyecto, con errores `mcp transport error` en cada boot → sacarlos o deny con `policies` `mcp.use` | global |
+| F6-T2 | **Rotar el `SPOTIFY_CLIENT_ID`** (está en plaintext en tu config global) y el password de `service.json` | global |
+| F6-T3 | Plugins globales `opencode-vibeguard` y `opencode-pty` fallan en cada boot → limpiar caché | global |
+| F6-T4 | `~/.config/opencode/package.json` fija el SDK V1 | global |
+| F6-T5 | `~/.agents/skills` duplica `archify` (7.9 MB) con la copia del pack → dejar una sola | global |
+| F6-T6 | `update` solo funciona en config global (en proyecto se ignora) → moverlo | global |
+
+---
+
+## Fase 7 — Coherencia de documentación (~1 h)
+
+| ID | Acción |
+|---|---|
+| F7-T1 | Resolver las 22 contradicciones de docs detectadas (counts 68/67/66/64, 27 vs 22 CLIs, 5 vs 6 plugins, anydoc "activo") |
+| F7-T2 | `pack-reference`, `manual/*`, `AGENTS_INDEX.md`, `README.md` regenerated desde una sola fuente (`counts.js` + `build-agents-index.js`) |
+| F7-T3 | `docs/`: 73 archivos / 1.35 MB → archivar reports obsoletos, gitignore de generados |
+| F7-T4 | Actualizar `CHANGELOG.md` con la remediación (formato `## [x.y.z] - fecha`) |
+
+---
+
+## Fase 8 — Cierre
+
+| ID | Acción |
+|---|---|
+| F8-T1 | Batería completa: `counts`, `validate-frontmatter`, `verify-lockfile`, `catalog-digest --check`, `smoke-test`, `lint-docs`, `wiring-test`, `plugins-test`, `installer-test`, `eval-static`, `scan-secrets` |
+| F8-T2 | `measure-tokens.js` antes/después (tabla en el report) |
+| F8-T3 | Report en `docs/reports/` + snapshot de sesión |
+| F8-T4 | Commit (solo con tu verbo explícito) |
+
+---
+
+## Decisiones que necesito de tu parte
+
+| # | Decisión | Impacto |
+|---|---|---|
+| D1 | ¿Borrar las 62 skills sin referencias, o archivarlas? | peso + ruido de catálogo |
+| D2 | ¿Ocultar (`hidden`) o borrar los 15 revisores por lenguaje y los 11 agents huérfanos? | tokens |
+| D3 | ¿Borrar `.opencode/tools/` (888 líneas inertes) o portarlas a un plugin? | mantenimiento |
+| D4 | ¿Router como CLI-only (borra el skill `router`) o mantenerlo como skill recortada? | 1,450 tok/dispatch |
+| D5 | ¿Bloquear `rea`/`spotify` con `policies` `mcp.use` en los proyectos con el pack, o solo sacarlos de tu config global? | tokens + ruido |
+| D6 | ¿Catálogo de skills por HTTP (no copiar 12.5 MB) o seguir copiando todo? | peso por proyecto |
+
+## Orden sugerido
+
+Fase 0 (bloqueante) → Fase 1 (tokens, el mayor retorno) → Fase 6 (tu máquina, rápido y gratis) → Fase 2 (bugs de gates) → Fase 4 (skills) → Fase 3 (agents/commands) → Fase 5 (instalador) → Fase 7 → Fase 8.
+
+Cada fase es independiente y commiteable por separado; ninguna requiere las siguientes.
+
+## Estado de ejecución (2026-12-06, sesión 2)
+
+**F0 — hecho y verificado.** CI sin steps muertos (`gateguard --selftest`, `policy-selftest`); los 4 R6 corregidos (el dump duplicado de 106 KB se eliminó en vez de repararse); `counts --update`; lockfile y digest re-pineados.
+
+**F1 — parcial (el mayor retorno ya aplicado).**
+- Hecho: `disable-model-invocation: true` en 65 skills (quedan 42 anunciadas), `hidden: true` en 20 agentes (quedan 48), `AGENTS.md` 3,157 → ~2,1 KB, `watcher.ignore`, y `measure-tokens.js` ahora cuenta el andamiaje real y respeta ambos flags.
+- Medido: boot 1,409 → **1,159** · catálogo 7,835 → **3,674** · total 10,994 → **6,583 tok (−40 %)**. Verificado en vivo: opencode dejó de anunciar las 65 skills en el mismo turno.
+- Pendiente: router CLI-only (D4, −1.750 tok/dispatch), `triggers:` en los 68 agentes, allowlist de `skill` por agente (subagente ~5,1k → ~2,5k), `compaction.buffer`.
+
+**Verificación**: 10/10 gates en verde (counts, frontmatter, lockfile, wiring, smoke, lint-docs, eval-static 27/27, plugins-test 41/41, installer-test 52/52, digest FRESH).
+
+**Siguiente**: resolver D1–D6 → F4 (skills; incluye la migración a `.opencode/skills`) → F3 (agents/commands) → F5 (instalador) → F7 (docs) → F8 (cierre).
+
+## Estado de ejecución (2026-12-06, sesión 3)
+
+**D4 resuelto (router CLI-only, sin borrar la skill).** `router/SKILL.md` lleva
+`disable-model-invocation: true` (sigue cargable por ID, pero no se anuncia ni se paga en cada
+turno) y `/route` se reescribió de 202 a 78 líneas: ejecuta `bin/route-match.js` y presenta
+1 + 2, con la tabla intent→command compacta. `measure-tokens.js` cuenta el router solo si está
+anunciado (`routerCostFromCatalog` + `isAdvertised`).
+
+**Medido**: boot 1,159 · catálogo 3,628 (89/175) · router 0 · **TOTAL 4,787 tok**
+(baseline git HEAD 10,987 → −56 %).
+
+**Docs corregidas** (afirmaban que el primary auto-cargaba el router): `manual/START-HERE.md`,
+`manual/README.md`, `manual/ROUTE.md`, `manual/ARCH.md`, `commands/list-skills.md`,
+`commands/new-agent.md`, `commands/new-skill.md`, `bin/build-skills-index.js`.
+
+**Verificación**: 10/10 gates en verde; lockfile re-pinado (107+68), INDEX.md regenerado,
+digest FRESH, counts FRESH.
+
+**Siguiente**: allowlist de `skill` por agente (mayor ahorro restante por subagente),
+`triggers:` en los 68 agentes, `compaction.buffer`, y luego F4 (migración a `.opencode/skills`).

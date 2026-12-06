@@ -10,9 +10,9 @@ Pack portable de opencode. Cópialo a cualquier proyecto, reinicia opencode y em
 
 - **68** agents (.opencode/agents)
 - **67** commands (.opencode/commands)
-- **108** skills (.agents/skills)
+- **107** skills (.agents/skills)
 - **27** native CLIs (.opencode/bin)
-- **1** npm plugins + **6** local plugin(s)
+- **1** npm plugins + **4** local plugin(s)
 - **1** active MCPs + **13** optional MCP(s)
 <!-- COUNTS-END -->
 

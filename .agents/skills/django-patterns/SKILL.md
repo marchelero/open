@@ -1,4 +1,5 @@
 ---
+disable-model-invocation: true
 name: django-patterns
 description: "Use when building or reviewing Django apps, DRF APIs, ORM queries, or caching."
 triggers: [django, django orm, queryset, django view, django model, django signal, django middleware]

@@ -1,4 +1,5 @@
 ---
+hidden: true
 description: "Expert Kubernetes / Helm / Kustomize reviewer for manifests, charts, and overlays."
 mode: subagent
 steps: 40

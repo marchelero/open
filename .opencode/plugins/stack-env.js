@@ -1,26 +1,26 @@
 // .opencode/plugins/stack-env.js
 //
 // StackEnv — provision the detected project stack into the environment of every
-// bash an agent runs, via opencode's `shell.env` hook. The agent then uses the
-// right runner (pnpm vs npm, cargo vs npm, vitest vs jest) without guessing.
+// shell an agent runs. The agent then uses the right runner (pnpm vs npm,
+// cargo vs npm, vitest vs jest) without guessing.
 //
-// Why a dedicated plugin (and not hookify/cost-ledger): this is env
-// provisioning, a different concern from security/policy and session ledger.
-// A single responsibility keeps each self-test independent and leaves the
-// `deny`/`permission.ask` paths of hookify/gateguard untouched.
+// V2 API (opencode >= 2): hooks are registered from `setup(ctx)` with
+// `await ctx.shell.hook("create.before", cb)`, where the event is
+// `{ command, cwd, timeout, shell, env }` and `event.env` is mutated in place.
+// The V1 shape (`shell.env` returning `{env}` from `server()`) is kept in
+// `server()` for older hosts; V2 ignores `server()` entirely.
 //
-// Contract (opencode `shell.env`):
-//   (input: {cwd, sessionID?, callID?}, output: {env: Record<string,string>})
-//   => mutates `output.env` in place; must never throw.
+// Why a dedicated plugin: this is env provisioning, a different concern from
+// security/policy (now native `policies`) and session ledger.
 //
 // Rules:
 //   - Facts come from the shared `../bin/lib/stack-detect.js` (same taxonomy
 //     that renders docs/PROJECT.md), so detection never drifts.
 //   - Only `OPENCODE_STACK_*` keys are written; undetected facts are OMITTED
 //     (never "?"), so callers can test with `[ -n "$VAR" ]`.
-//   - No-clobber: a key already present in `output.env` is respected.
+//   - No-clobber: a key already present in the environment is respected.
 //   - No secrets: only marker filenames and manifest metadata are read.
-//   - Cache per cwd (TTL), try/catch global: a bash must always run.
+//   - Cache per cwd (TTL), try/catch global: a shell must always run.
 //   - Opt-out: `OPENCODE_STACK_ENV=0|false|off` makes the hook a no-op.
 //
 // Self-test: `node .opencode/plugins/stack-env.js --selftest`
@@ -107,14 +107,20 @@ async function shellEnv(input, output) {
 
 const plugin = {
   id: "stack-env",
-  setup: async () => {
-    return {
-      "shell.env": shellEnv,
-    }
+  // V2: register the hook on the runtime context. Returning a V1 hook map from
+  // `setup()` registers NOTHING on V2 — that was the bug that made this plugin
+  // (and every other local plugin) inert.
+  setup: async (ctx) => {
+    if (!ctx || !ctx.shell || typeof ctx.shell.hook !== "function") return
+    await ctx.shell.hook("create.before", (event) => {
+      if (!event || event.env == null) return
+      shellEnv({ cwd: event.cwd }, { env: event.env })
+    })
   },
+  // V1 fallback: opencode < 2 reads `server()` and expects a hook map.
+  server: async () => ({ "shell.env": shellEnv }),
 }
 
-plugin.server = plugin.setup
 module.exports = plugin
 
 // ────────────────────────────────────────────────────────────────────────────

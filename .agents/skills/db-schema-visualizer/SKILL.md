@@ -1,4 +1,5 @@
 ---
+disable-model-invocation: true
 name: db-schema-visualizer
 description: "Use this skill when generating Entity Relationship Diagrams (ERD) and database schema visualizations from code."
 triggers: [schema, ERD, database, base de datos, tablas, relaciones, foreign key, primary key, table, column, migration, prisma, drizzle, sequelize, typeorm, sqlalchemy, django models, supabase, relational, data model]

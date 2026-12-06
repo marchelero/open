@@ -1,4 +1,5 @@
 ---
+disable-model-invocation: true
 name: grill-me
 description: "Use when the user's request is ambiguous, has multiple interpretations, or lacks critical details."
 ---

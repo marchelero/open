@@ -1,4 +1,5 @@
 ---
+disable-model-invocation: true
 name: mysql-patterns
 description: "Use when designing MySQL or MariaDB schemas and indexes, or when a query, transaction, or replica lags."
 triggers: [mysql, innodb, mysql index, explain plan mysql, replication mysql, query mysql]

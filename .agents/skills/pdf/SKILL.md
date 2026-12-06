@@ -1,4 +1,5 @@
 ---
+disable-model-invocation: true
 name: pdf
 description: "Use when working with PDFs: extract text/tables, merge, split, rotate, watermark, create, or fill forms."
 triggers: [pdf, merge pdf, split pdf, watermark, pdf form, ocr pdf, encrypt pdf, extract pdf]

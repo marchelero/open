@@ -1,4 +1,5 @@
 ---
+disable-model-invocation: true
 name: feature-flags
 description: "Use this skill when implementing feature flags, A/B testing, or gradual rollouts."
 triggers: [feature flag, feature toggle, A/B test, experiment, rollout, kill switch, gradual release, feature gate]

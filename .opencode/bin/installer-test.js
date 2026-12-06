@@ -48,10 +48,18 @@ const WORK = path.join(os.tmpdir(), 'opencode', 'installer-test');
 const AS_JSON = process.argv.includes('--json');
 const QUIET = process.argv.includes('--quiet');
 
-// Real catalog of `open` (pinned expectations).
-const EXPECT_AGENTS_ALL = 68;
-const EXPECT_COMMANDS = 67;
-const EXPECT_SKILLS = 108;
+// Real catalog of `open`, derived from the pack itself (never hardcode: the
+// catalog grows and shrinks, and a stale constant turns this gate red for the
+// wrong reason).
+const countDirs = (dir, marker) =>
+  fs.existsSync(dir)
+    ? fs.readdirSync(dir, { withFileTypes: true }).filter((d) => d.isDirectory() && fs.existsSync(path.join(dir, d.name, marker))).length
+    : 0;
+const countFiles = (dir, ext) =>
+  fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => f.endsWith(ext)).length : 0;
+const EXPECT_AGENTS_ALL = countFiles(path.join(PACK, '.opencode', 'agents'), '.md');
+const EXPECT_COMMANDS = countFiles(path.join(PACK, '.opencode', 'commands'), '.md');
+const EXPECT_SKILLS = countDirs(path.join(PACK, '.agents', 'skills'), 'SKILL.md');
 
 const results = [];
 let pass = 0;

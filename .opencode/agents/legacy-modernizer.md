@@ -1,4 +1,5 @@
 ---
+hidden: true
 description: "Legacy code modernizer for migrating between frameworks, languages, or versions."
 mode: subagent
 steps: 40

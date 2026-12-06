@@ -1,4 +1,5 @@
 ---
+hidden: true
 description: "Orchestrates ALL audit dimensions in sequence: security, code quality, dependencies, performance, database, and API contracts."
 mode: subagent
 steps: 40

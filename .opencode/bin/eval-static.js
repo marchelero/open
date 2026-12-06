@@ -36,13 +36,12 @@
  *   verdict  deterministic shape check of a golden JSON verdict against a
  *            compact schema (offline, no model) + surface files exist +
  *            rubric catalog has >= minRubrics entries
- *   policy   offline shape check of `.opencode/policy-rules.json`: valid JSON,
- *            version/mode, and a compilable {id,severity,match,tool,message}
- *            per rule (no plugin execution, no commands run)
- *   confinement  offline shape check of the optional `confinement` block in
- *            the same JSON (mode off|audit|enforce, roots[], allow[],
- *            readTools[], denyNetwork boolean). No plugin execution, no
- *            commands run, no network
+ *   policies offline shape check of the NATIVE guardrails in `opencode.json`:
+ *            `policies` (binary allow|deny, valid actions) and `permissions`
+ *            (allow|ask|deny, valid actions), plus the exact statements listed
+ *            in `require` and the ordering invariants in `orderAfter` (the
+ *            last matching statement wins). No plugin execution, no commands
+ *            run, no network
  *
  * Usage:
  *   node .opencode/bin/eval-static.js              # run all cases
@@ -58,7 +57,9 @@ const fs = require('fs');
 const path = require('path')
 const { execFileSync } = require('child_process')
 
-const ROOT = process.cwd()
+// Resolve the pack root from this file, never from the cwd: running a gate from
+// a subdirectory used to validate nothing and still print PASS.
+const ROOT = path.resolve(__dirname, '..', '..')
 const CASES_DIR = path.join(ROOT, 'evals', 'cases')
 const QUIET = process.argv.includes('--quiet')
 const AS_JSON = process.argv.includes('--json')
@@ -365,90 +366,130 @@ function kVerdict(c) {
   return { ok: true, detail: 'esquema + superficie OK' }
 }
 
-// Validate the declarative policy-rules.json SHAPE offline: JSON parses and
-// every rule carries {id, severity, match, tool, message} with a compilable
-// regex and a valid severity. Does NOT execute the plugin or run any command.
-const POLICY_SEVERITIES = ['warn', 'ask', 'deny']
-const POLICY_MODES = ['enforce', 'warn-only', 'off']
+// Validate the NATIVE guardrails declared in opencode.json (V2 `policies` +
+// `permissions`). Offline and deterministic: no plugin is executed, no command
+// is run. This replaces the old `policy`/`confinement` kinds, which validated
+// the pack's own `policy-rules.json` engine — an engine whose hooks never
+// registered on V2, so its green self-tests proved nothing.
+const POLICY_ACTIONS = [
+  'provider.use',
+  'tool.use',
+  'integration.connect',
+  'integration.use',
+  'mcp.use',
+  'skill.use',
+  'plugin.use',
+  'websearch.use',
+]
+const PERMISSION_ACTIONS = [
+  'read',
+  'edit',
+  'glob',
+  'grep',
+  'shell',
+  'subagent',
+  'skill',
+  'question',
+  'webfetch',
+  'websearch',
+  'generate_image',
+  'external_directory',
+  'execute',
+]
+const PERMISSION_EFFECTS = ['allow', 'ask', 'deny']
 
-function kPolicy(c) {
-  const file = c.file || '.opencode/policy-rules.json'
+function kPolicies(c) {
+  const file = c.file || 'opencode.json'
   const raw = read(path.join(ROOT, file))
   if (raw === null) return { ok: false, detail: 'no existe ' + file }
   let data
   try { data = JSON.parse(raw) } catch (e) { return { ok: false, detail: 'JSON invalido: ' + e.message } }
 
   const errors = []
-  if (typeof data.version !== 'number') errors.push('version debe ser number')
-  if (typeof data.mode !== 'string' || POLICY_MODES.indexOf(data.mode) === -1) {
-    errors.push('mode invalido (esperado: ' + POLICY_MODES.join('|') + ')')
-  }
-  if (!Array.isArray(data.rules)) {
-    errors.push('rules debe ser un array')
-    return { ok: false, detail: errors.join('; ') }
-  }
-  const ids = new Set()
-  data.rules.forEach((r, i) => {
-    const tag = 'rules[' + i + ']'
-    if (!r || typeof r !== 'object' || Array.isArray(r)) { errors.push(tag + ' no es objeto'); return }
-    if (typeof r.id !== 'string' || !/^[a-z0-9][a-z0-9-]*$/.test(r.id)) errors.push(tag + '.id invalido')
-    else if (ids.has(r.id)) errors.push('id duplicado: ' + r.id)
-    else ids.add(r.id)
-    if (POLICY_SEVERITIES.indexOf(r.severity) === -1) errors.push(tag + '.severity invalido')
-    if (typeof r.match !== 'string') {
-      errors.push(tag + '.match debe ser string')
+  const policies = data.policies
+  const permissions = data.permissions
+
+  if (c.expectPolicies !== false) {
+    if (!Array.isArray(policies) || policies.length === 0) {
+      errors.push('policies debe ser un array no vacio')
     } else {
-      try { new RegExp(r.match, r.flags || '') } catch (e) { errors.push(tag + '.match regex invalida') }
+      policies.forEach((p, i) => {
+        const tag = 'policies[' + i + ']'
+        if (!p || typeof p !== 'object' || Array.isArray(p)) { errors.push(tag + ' no es objeto'); return }
+        if (POLICY_ACTIONS.indexOf(p.action) === -1) errors.push(tag + '.action invalido')
+        if (typeof p.resource !== 'string' || !p.resource) errors.push(tag + '.resource invalido')
+        // Policies are binary by design: there is no `ask`.
+        if (p.effect !== 'allow' && p.effect !== 'deny') {
+          errors.push(tag + '.effect debe ser allow|deny (binario)')
+        }
+      })
     }
-    const toolOk = typeof r.tool === 'string' ||
-      (Array.isArray(r.tool) && r.tool.length > 0 && r.tool.every(t => typeof t === 'string'))
-    if (!toolOk) errors.push(tag + '.tool invalido')
-    if (typeof r.message !== 'string' || r.message.length < 8) errors.push(tag + '.message invalido')
-  })
-  if (data.rules.length < 18) errors.push('rules.length ' + data.rules.length + ' < 18')
-  if (!data.rules.some(r => r && r.severity === 'deny')) errors.push('sin regla deny')
-  if (!data.rules.some(r => r && r.severity === 'warn')) errors.push('sin regla warn')
-  if (!data.rules.some(r => r && r.severity === 'ask')) errors.push('sin regla ask')
-
-  if (errors.length) return { ok: false, detail: errors.slice(0, 6).join('; ') }
-  return { ok: true, detail: data.rules.length + ' reglas, mode=' + data.mode }
-}
-
-// Validate the optional `confinement` block of policy-rules.json offline: it is
-// DATA read from disk, never executed and never network-touching. The block is
-// optional — a JSON without it keeps the pre-confinement behaviour — but when
-// present every field must have the documented shape.
-const CONFINEMENT_MODES = ['off', 'audit', 'enforce']
-
-function kConfinement(c) {
-  const file = c.file || '.opencode/policy-rules.json'
-  const raw = read(path.join(ROOT, file))
-  if (raw === null) return { ok: false, detail: 'no existe ' + file }
-  let data
-  try { data = JSON.parse(raw) } catch (e) { return { ok: false, detail: 'JSON invalido: ' + e.message } }
-
-  const cfg = data.confinement
-  if (cfg === undefined) return { ok: true, detail: 'sin bloque confinement (comportamiento actual)' }
-  if (!cfg || typeof cfg !== 'object' || Array.isArray(cfg)) {
-    return { ok: false, detail: 'confinement debe ser un objeto' }
   }
 
-  const errors = []
-  const arrStr = (v) => Array.isArray(v) && v.every((x) => typeof x === 'string' && x.length > 0)
-  if (CONFINEMENT_MODES.indexOf(cfg.mode) === -1) {
-    errors.push('confinement.mode invalido (esperado: ' + CONFINEMENT_MODES.join('|') + ')')
+  if (c.expectPermissions !== false) {
+    if (!Array.isArray(permissions) || permissions.length === 0) {
+      errors.push('permissions debe ser un array no vacio')
+    } else {
+      permissions.forEach((p, i) => {
+        const tag = 'permissions[' + i + ']'
+        if (!p || typeof p !== 'object' || Array.isArray(p)) { errors.push(tag + ' no es objeto'); return }
+        if (PERMISSION_ACTIONS.indexOf(p.action) === -1) errors.push(tag + '.action invalido')
+        if (typeof p.resource !== 'string' || !p.resource) errors.push(tag + '.resource invalido')
+        if (PERMISSION_EFFECTS.indexOf(p.effect) === -1) errors.push(tag + '.effect invalido')
+      })
+    }
   }
-  if (!arrStr(cfg.roots)) errors.push('confinement.roots debe ser array de strings no vacios')
-  if (!Array.isArray(cfg.allow) || !cfg.allow.every((x) => typeof x === 'string')) {
-    errors.push('confinement.allow debe ser un array de strings')
+
+  // Exact statements that must exist: [{ where, action, resource, effect }]
+  for (const req of c.require || []) {
+    const list = req.where === 'permissions' ? permissions : policies
+    const found =
+      Array.isArray(list) &&
+      list.some(
+        (p) =>
+          p &&
+          p.action === req.action &&
+          p.resource === req.resource &&
+          p.effect === req.effect
+      )
+    if (!found) {
+      errors.push('falta ' + req.where + ' ' + req.action + ' "' + req.resource + '" ' + req.effect)
+    }
   }
-  if (!arrStr(cfg.readTools)) errors.push('confinement.readTools debe ser array de strings no vacios')
-  if (typeof cfg.denyNetwork !== 'boolean') errors.push('confinement.denyNetwork debe ser boolean')
+
+  // Ordering invariants: the LAST matching statement wins, so an `allow`
+  // exception only works if it is declared AFTER the `deny` it lifts.
+  for (const ord of c.orderAfter || []) {
+    const di = Array.isArray(policies)
+      ? policies.findIndex(
+          (p) => p && p.action === ord.deny.action && p.resource === ord.deny.resource && p.effect === 'deny'
+        )
+      : -1
+    const ai = Array.isArray(policies)
+      ? policies.findIndex(
+          (p) => p && p.action === ord.allow.action && p.resource === ord.allow.resource && p.effect === 'allow'
+        )
+      : -1
+    if (di === -1 || ai === -1) {
+      errors.push('orden: falta deny o allow para ' + ord.allow.resource)
+    } else if (ai < di) {
+      errors.push('orden: el allow de ' + ord.allow.resource + ' debe ir DESPUES del deny')
+    }
+  }
+
+  if (Array.isArray(policies) && c.minPolicies && policies.length < c.minPolicies) {
+    errors.push('policies.length ' + policies.length + ' < ' + c.minPolicies)
+  }
+  if (Array.isArray(permissions) && c.minPermissions && permissions.length < c.minPermissions) {
+    errors.push('permissions.length ' + permissions.length + ' < ' + c.minPermissions)
+  }
 
   if (errors.length) return { ok: false, detail: errors.slice(0, 6).join('; ') }
   return {
     ok: true,
-    detail: 'mode=' + cfg.mode + ' roots=' + cfg.roots.length + ' readTools=' + cfg.readTools.length + ' denyNetwork=' + cfg.denyNetwork,
+    detail:
+      (Array.isArray(policies) ? policies.length : 0) + ' policies, ' +
+      (Array.isArray(permissions) ? permissions.length : 0) + ' permissions',
   }
 }
 
@@ -462,8 +503,7 @@ const KINDS = {
   orphan: kOrphan,
   metric: kMetric,
   verdict: kVerdict,
-  policy: kPolicy,
-  confinement: kConfinement,
+  policies: kPolicies,
 }
 
 // ---------------------------------------------------------------------------

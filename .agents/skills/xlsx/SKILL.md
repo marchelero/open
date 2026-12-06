@@ -1,4 +1,5 @@
 ---
+disable-model-invocation: true
 name: xlsx
 description: "Use when a spreadsheet file is the primary input or output."
 triggers: [xlsx, xlsm, spreadsheet, csv, tsv, formulas, charting, pivot, excel]

@@ -1,4 +1,5 @@
 ---
+disable-model-invocation: true
 name: github-actions-efficiency
 description: "Use when auditing GitHub Actions workflows to reduce CI minutes and cost."
 triggers: [ci, ci-cd, github actions, workflow yaml, runner minutes, caching, matrix, concurrency, pipeline, build time, gh run, actions]

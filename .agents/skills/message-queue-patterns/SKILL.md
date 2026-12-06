@@ -1,4 +1,5 @@
 ---
+disable-model-invocation: true
 name: message-queue-patterns
 description: "Use this skill when implementing message queues, event-driven architectures, or async processing."
 triggers: [message queue, event driven, rabbitmq, kafka, redis streams, bullmq, sqs, async, worker, consumer, producer]

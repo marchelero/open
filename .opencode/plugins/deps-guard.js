@@ -3,13 +3,9 @@
 // Startup dependency guard.
 //
 // PROBLEM IT SOLVES
-//   The pack declares npm deps in .opencode/package.json and ships custom
-//   tools (.opencode/tools/*.ts) that `import ... from "@opencode-ai/plugin"`.
-//   `.opencode/node_modules` is gitignored, so a fresh clone/copy has no deps.
-//   Some opencode builds (e.g. the desktop's embedded 1.19.0) then fail at
-//   prompt time with ERR_MODULE_NOT_FOUND and the UI shows NOTHING — the user
-//   sees "the chat does not respond" with no error. opencode's own background
-//   dependency install can also fail silently.
+//   The pack declares npm deps in .opencode/package.json (the DCP plugin).
+//   `.opencode/node_modules` is gitignored, so a fresh clone/copy has no deps
+//   and opencode can fail at boot with the plugin missing.
 //
 // WHAT IT DOES
 //   On load — module top-level, so it runs on ANY opencode version that imports
@@ -18,10 +14,9 @@
 //   DETACHED (non-blocking) and logs loudly. It never blocks startup and never
 //   crashes the session. Once the install finishes, the next open is healthy.
 //
-// DUAL PLUGIN API
-//   Exported as an object with BOTH `server()` (opencode v1, e.g. desktop
-//   1.19.0) and `setup()` (opencode v2, e.g. CLI 2.0.29). The check is a
-//   top-level side effect, so it runs regardless of which API the host uses.
+// V2 API: `setup(ctx)` registers no hooks (the guard is a load-time side
+// effect). It must NOT return a V1 hook map: on V2 a returned map registers
+// nothing, which is exactly how the other local plugins silently died.
 
 const fs = require("fs")
 const path = require("path")
@@ -106,12 +101,10 @@ try {
   // Never let the guard crash plugin loading.
 }
 
-const hooks = () => ({})
-
 const plugin = {
   id: "deps-guard",
-  setup: async () => hooks(),
+  // No hooks to register: the guard already ran at module load.
+  setup: async () => {},
 }
 
-plugin.server = plugin.setup
 module.exports = plugin

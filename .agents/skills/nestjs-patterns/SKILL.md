@@ -1,4 +1,5 @@
 ---
+disable-model-invocation: true
 name: nestjs-patterns
 description: "Use when building or reviewing a NestJS backend — modules, providers, DTO validation, guards, or interceptors."
 triggers: [nestjs, nest module, nest guard, nest interceptor, nest decorator, nestjs provider]

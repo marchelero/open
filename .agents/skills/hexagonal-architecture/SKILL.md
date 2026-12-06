@@ -1,4 +1,5 @@
 ---
+disable-model-invocation: true
 name: hexagonal-architecture
 description: "Use when introducing or refactoring toward Ports and Adapters, or when domain logic has become entangled with I/O."
 triggers: [hexagonal, ports and adapters, domain boundary, dependency inversion, use case, adapter, application layer]

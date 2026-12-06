@@ -39,7 +39,7 @@
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
-const { listCatalog, ROOT } = require('./catalog.js');
+const { listCatalog, ROOT, promptBytes } = require('./catalog.js');
 
 const DIGEST_PATH = path.join(ROOT, '.opencode', 'catalog-digest.json');
 const VERSION = 1;
@@ -185,15 +185,25 @@ function checkDigest() {
 
 // Cost report: every entry ordered by description byte length (descendants
 // first) so a maintainer sees exactly which descriptions dominate the catalog.
+// `promptBytes` is the REAL advertised cost (description + scaffolding); the
+// description-only number is kept because it is what the trim policy targets.
 function catalogReport() {
   const digest = buildDigest();
   const rows = digest.entries
-    .map((e) => ({ name: e.name, type: e.type, bytes: e.bytes }))
-    .sort((a, b) => b.bytes - a.bytes || a.name.localeCompare(b.name));
+    .map((e) => ({
+      name: e.name,
+      type: e.type,
+      bytes: e.bytes,
+      promptBytes: promptBytes(e.type, e),
+    }))
+    .sort((a, b) => b.promptBytes - a.promptBytes || a.name.localeCompare(b.name));
+  const promptTotal = rows.reduce((sum, r) => sum + r.promptBytes, 0);
   return {
     count: digest.count,
     descriptionBytes: digest.descriptionBytes,
     catalogTokens: Math.round(digest.descriptionBytes / 4),
+    promptBytes: promptTotal,
+    promptTokens: Math.round(promptTotal / 4),
     entries: rows,
   };
 }

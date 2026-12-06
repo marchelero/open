@@ -1,4 +1,5 @@
 ---
+hidden: true
 description: "Audits completed PRDs against the codebase to determine whether planned behavior was delivered or not."
 mode: subagent
 steps: 40

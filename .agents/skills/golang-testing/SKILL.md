@@ -1,4 +1,5 @@
 ---
+disable-model-invocation: true
 name: golang-testing
 description: "Use when writing Go tests — table-driven cases, subtests, benchmarks, fuzzing, or coverage."
 triggers: [go test, golang testing, testify, table test, go benchmark, go mock, go coverage]

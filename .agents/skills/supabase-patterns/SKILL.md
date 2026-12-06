@@ -1,4 +1,5 @@
 ---
+disable-model-invocation: true
 name: supabase-patterns
 description: Use when working with Supabase (database, auth, realtime, storage, Edge Functions), the Supabase client, Row Level Security, subscriptions, or file storage.
 triggers: [supabase, postgres, rls, realtime, storage, edge-functions, row-level-security, subscription]

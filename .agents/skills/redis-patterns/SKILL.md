@@ -1,4 +1,5 @@
 ---
+disable-model-invocation: true
 name: redis-patterns
 description: "Use when adding caching, a distributed lock, rate limiting, or pub/sub with Redis, or when key design needs review."
 triggers: [redis, cache redis, ttl, redis data structure, pubsub, redis pipeline]
