@@ -5,6 +5,26 @@ All notable changes to this starter pack are documented here. The format follows
 ## [Unreleased]
 
 
+### Changed (2026-12-06, sesión 5) — comandos y agentes: stubs, duplicados y refs muertas
+
+- **5 comandos borrados** (67 → 62): `/quality-gate` (stub de 1 línea, `/verify` ya hace el loop),
+  `/e2e` (generación fusionada en `/e2e-run`), `/setup-mcp` (duplicaba `/mcp-on` y `/mcp-off` sobre el
+  mismo CLI), `/deps-audit` (duplicaba `/deps-health`), `/skill-create` (duplicaba `/new-skill` +
+  `self-improving`).
+- **`/checkpoint` reescrito**: antes solo imprimía un formato en el chat; ahora corre git/tests/build,
+  escribe `docs/state/checkpoint-<ISO>.md` y resume. Sigue siendo read-only y no reemplaza `/verify`.
+- **`/security-scan` reescrito sin `npx -y`**: usa `scan-secrets.js` + el audit del stack + revisión de
+  `policies`/`permissions`/MCPs. AgentShield queda opcional y pineado (action por SHA, nunca `npx` suelto).
+- **`architect` y `code-architect` ya no comparten descripción** (sistema vs módulo): el router podía
+  mandar cualquiera de los dos.
+- **`/quick-prd` emite `AC-NN`** en los criterios, para que `/spec-to-tests` y `/trace` puedan enlazarlos.
+- **Refs muertas corregidas**: `flutter-dart-code-review` → checklist del propio agente;
+  `/harness-audit` → gates del pack; `/react-build`, `/react-test` → `/build-fix`, `/verify`;
+  `/audit-quick` → `/audit-report --quick`; `typescript-build-resolver` (agente "futuro") → `build-error-resolver`.
+- **`code-quality-analyzer`**: el modo `simplify` decía "edits allowed" con `shell: deny`; ahora lo declara.
+- **`prd-agent`**: el ejemplo de fecha usaba `2026-06-23-1430` en vez de `2026-06-23_1430` (CONVENTIONS).
+- E13 actualizado a 62 comandos con el motivo de cada fusión.
+
 ### Changed (2026-12-06, sesión 3) — limpieza de superficie, skills nativas y router con triggers
 
 - **Borrados los 7 tools de `.opencode/tools/`** (888 líneas inertes): opencode V2 no descubre esa ruta;
@@ -299,7 +319,7 @@ Pack 1.1 polish: bug fixes, drift cleanup, scaffolding. **+1 primary, -11 trivia
 > Regenerate: `node .opencode/bin/counts.js --update <files...>`
 
 - **68** agents (.opencode/agents)
-- **67** commands (.opencode/commands)
+- **62** commands (.opencode/commands)
 - **102** skills (.opencode/skills)
 - **27** native CLIs (.opencode/bin)
 - **1** npm plugins + **4** local plugin(s)

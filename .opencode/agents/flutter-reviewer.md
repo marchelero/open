@@ -224,4 +224,4 @@ Verdict: BLOCK — HIGH issues must be fixed before merge.
 - **Approve**: No CRITICAL or HIGH issues
 - **Block**: Any CRITICAL or HIGH issues — must fix before merge
 
-See `flutter-dart-code-review` skill for the comprehensive review checklist.
+See the Review Checklist section above for the full set of checks.

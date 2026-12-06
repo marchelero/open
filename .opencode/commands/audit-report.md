@@ -7,6 +7,8 @@ agent: report-auditor
 
 Auditar el report: $ARGUMENTS
 
+Con `--quick`: solo veredicto + lista de FAILs, sin tabla de criterios.
+
 ## Tu Task
 
 1. Si `$ARGUMENTS == "index"` o `$ARGUMENTS == "--index"`:

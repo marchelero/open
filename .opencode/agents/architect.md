@@ -1,5 +1,5 @@
 ---
-description: "Software architecture specialist for system design, scalability, and technical decision-making."
+description: "System-level architecture: service boundaries, data flow, scalability and technology trade-offs across components. Produces ADRs."
 triggers: [architecture, "system design", trade-offs, scalability, adr]
 mode: subagent
 steps: 40

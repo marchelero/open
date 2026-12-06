@@ -118,7 +118,7 @@ Dispara build. Crea `flutter create`, agrega deps (`flutter_riverpod`, `go_route
 - `flutter analyze` + `flutter test` + `coverage`
 
 ```
-/e2e
+/e2e-run
 ```
 
 Genera 2-3 integration tests con `integration_test` (flujo start → responder → result → retry).
@@ -181,7 +181,7 @@ dale
 - `@typescript-reviewer` (tipos, `any` ocultos)
 
 ```
-/e2e
+/e2e-run
 ```
 
 E2E con Playwright: filtro categoría cambia lista, filtro precio acotado, rating mínimo aplica, combinación funciona, URL refleja estado.

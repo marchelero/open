@@ -8,7 +8,7 @@ A portable, zero-deps starter pack for [opencode](https://opencode.ai):
 
 - **68 agents** — specialist roles (reviewers, builders, planners, domain experts)
 - **108 skills** — on-demand reference material (patterns, checklists, frameworks)
-- **64 commands** — slash-commands for common flows (`/plan`, `/prd`, `/code-review`, etc.)
+- **62 commands** - slash-commands for common flows (`/plan`, `/prd`, `/code-review`, etc.)
 - **20 bin scripts** — local CLIs (`context.js`, `instinct.js`, `build-agents-index.js`)
 - **3 example projects** — minimal apps in `.opencode/examples/` (delete after grokking)
 

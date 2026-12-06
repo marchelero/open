@@ -1,5 +1,5 @@
 ---
-description: "Activate an optional MCP (context7, anydoc, github, postgres, ...) for this project. Patches opencode.json and requires restart. List available with `/setup-mcp --list`."
+description: "Activate an optional MCP (context7, anydoc, github, postgres, ...) for this project. Patches opencode.json and requires restart. List available with `/mcp-on` (no args)."
 agent: build
 ---
 
@@ -9,7 +9,7 @@ Enable an optional MCP for this project.
 
 ## Usage
 
-`/mcp-on <name>` — where `<name>` is one of the optional MCPs defined in `.opencode/mcp.optional.json` (run `/setup-mcp --list` to see them).
+`/mcp-on <name>` — where `<name>` is one of the optional MCPs defined in `.opencode/mcp.optional.json` (run `/mcp-on` with no args to see them).
 
 ## Steps
 

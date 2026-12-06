@@ -140,7 +140,7 @@ Riesgo: BAJO | MEDIO | ALTO  ·  Reversibilidad: alta | media | baja
 
 **NOT confirmation**: silence, questions, `espera`, `antes`, `pero`, `no`, `todavía no`, `revisemos`, `cambia X`, pushback of any kind.
 
-**If confirmed**, write PRD to `docs/prds/{YYYY-MM-DD_HHMM}-{kebab-case-name}.prd.md`. Use local date+time 24h (`2026-06-23-1430`). On collision, append `-2`, `-3`, etc.
+**If confirmed**, write PRD to `docs/prds/{YYYY-MM-DD_HHMM}-{kebab-case-name}.prd.md`. Use local date+time 24h (`2026-06-23_1430`). On collision, append `-2`, `-3`, etc.
 
 **If not confirmed**, loop back to the relevant phase. Do not proceed.
 

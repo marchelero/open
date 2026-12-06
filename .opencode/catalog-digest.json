@@ -1,7 +1,7 @@
 {
   "version": 1,
   "count": 170,
-  "descriptionBytes": 16710,
+  "descriptionBytes": 16770,
   "entries": [
     {
       "name": "accessibility",
@@ -2073,7 +2073,7 @@
       "name": "architect",
       "type": "agent",
       "path": ".opencode/agents/architect.md",
-      "summary": "Software architecture specialist for system design, scalability, and technical decision-making.",
+      "summary": "System-level architecture: service boundaries, data flow, scalability and technology trade-offs across components. Produces ADRs.",
       "triggers": [
         "architecture",
         "system design",
@@ -2081,8 +2081,8 @@
         "scalability",
         "adr"
       ],
-      "bytes": 95,
-      "hash": "486c0a8ac610e9a78bad2685db794de548cdd2930901a3a3f0f0e80eba1eade0"
+      "bytes": 129,
+      "hash": "e7c44a24bf6998693d7c116eb85672f215766636d861c94de1c022cf96e3360b"
     },
     {
       "name": "audit-orchestrator",
@@ -2142,7 +2142,7 @@
       "name": "code-architect",
       "type": "agent",
       "path": ".opencode/agents/code-architect.md",
-      "summary": "Software architecture specialist for system design, scalability, and technical decision-making.",
+      "summary": "Module-level design inside one codebase: file layout, dependency direction, boundaries, coupling and interface contracts.",
       "triggers": [
         "architecture",
         "module design",
@@ -2150,8 +2150,8 @@
         "coupling",
         "adr"
       ],
-      "bytes": 95,
-      "hash": "94048ec5e731f98ea0d109041228d284f3e5c1d78068c584c8e7a3f11390936c"
+      "bytes": 121,
+      "hash": "ff97786b397343be93ae354739ddb62f65ea7ff81c8a902b8ed821d716ca19b9"
     },
     {
       "name": "code-explorer",

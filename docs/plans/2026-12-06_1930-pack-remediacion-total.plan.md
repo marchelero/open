@@ -303,3 +303,25 @@ Pendiente de decisión: commit de este bloque; poda B (skills sin referencias); 
 
 ### Verificaci?n
 10/10 gates verde ? `measure-tokens` TOTAL 4.675 tok (boot 1.159 ? cat?logo 3.516 ? router 0).
+
+
+## Estado de ejecuci?n (2026-12-06, sesi?n 5) ? track 3: comandos y agentes
+
+### Borrados (67 ? 62 comandos)
+`/quality-gate` (stub de 1 l?nea; `/verify` ya corre el loop) ? `/e2e` (generaci?n fusionada en `/e2e-run`, que ahora tiene secci?n "Two modes") ? `/setup-mcp` (duplicaba `/mcp-on`/`/mcp-off` sobre el mismo CLI) ? `/deps-audit` (duplicaba `/deps-health`) ? `/skill-create` (duplicaba `/new-skill` + `self-improving`).
+
+### Reescritos
+- `/checkpoint`: antes solo imprim?a un formato; ahora corre git/tests/build/lint, escribe `docs/state/checkpoint-<ISO>.md` y resume. Read-only; el veredicto sigue siendo `/verify`.
+- `/security-scan`: fuera el `npx -y ecc-agentshield` sin pin. Ahora `scan-secrets.js` (tree + `--staged`) + audit del stack + revisi?n de `policies`/`permissions`/MCPs. AgentShield opcional, action pinneada por SHA.
+
+### Corregidos
+- `architect` vs `code-architect`: descripciones id?nticas ? sistema vs m?dulo.
+- `/quick-prd`: los criterios ahora llevan `AC-NN` (los enlazan `/spec-to-tests` y `/trace`).
+- `code-quality-analyzer`: modo `simplify` dec?a "edits allowed" con `shell: deny`.
+- `prd-agent`: ejemplo de fecha `2026-06-23-1430` ? `2026-06-23_1430`.
+- Refs muertas: `flutter-dart-code-review`, `/harness-audit`, `/react-build`, `/react-test`, `/audit-quick` (? `/audit-report --quick`), `typescript-build-resolver` (? `build-error-resolver`), `network-config-reviewer` (marcado "not in pack").
+- Docs: `COMMANDS.md` (62), `START-HERE.md` (62), `list-mcps.md`, `mcp-on.md`, `env-sync.md`, `EXAMPLES.md`.
+- E13: 67 ? 62 con el motivo de cada fusi?n.
+
+### Verificaci?n
+10/10 gates verde ? lockfile re-pineado (102+68) ? `measure-tokens` TOTAL 4.683 tok.

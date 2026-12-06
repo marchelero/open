@@ -1,6 +1,6 @@
 # COMMANDS
 
-> 64 slash commands, agrupados por intención. Igual que `ROUTE.md` pero para comandos.
+> 62 slash commands, agrupados por intención. Igual que `ROUTE.md` pero para comandos.
 > El archivo vive en `.opencode/commands/<nombre>.md` con frontmatter `description` y `agent`.
 
 ## "Quiero clarificar antes de implementar"
@@ -22,7 +22,6 @@
 |---------|----------|-------|
 | `/verify` | Ejecuta el loop completo: revisión de código, seguridad, revisor por stack. | build |
 | `/eval` | Ejecuta evaluación contra criterios de aceptación. | build |
-| `/quality-gate` | Ejecuta el pipeline de calidad. | build |
 | `/spec-to-tests` | Genera tests desde los Success Criteria del PRD (`AC-NN`); marca los no automatizables. | testing-auto |
 | `/trace` | Trazabilidad bidireccional spec <-> código. Matriz completa con `/trace --matrix`. | planner |
 | `/definition-of-done` | Gate único de cierre: cruza `/verify` + `/audit-report` + `/trace` en un veredicto. | report-auditor |
@@ -37,7 +36,7 @@
 | `/security` | Auditoría de seguridad comprehensiva. | security-reviewer |
 | `/security-scan` | Ejecuta AgentShield contra superficies de agente, hook, MCP, permiso y secreto. | security-reviewer |
 | `/ci-audit` | Auditoría de eficiencia de GitHub Actions (minutos y coste). | ci-cd-reviewer |
-| `/deps-audit` | Auditoría de dependencias y vulnerabilidades. | security-reviewer |
+| `/deps-health` | Auditoría de dependencias: CVEs, outdated, unused. | code-explorer |
 | `/deps-health` | Diagnóstico de salud de dependencias. | code-explorer |
 | `/design-system` | Revisión de consistencia del sistema de diseño. | code-reviewer |
 | `/react-perf` | Revisión de rendimiento React / Next.js. | code-reviewer |
@@ -52,8 +51,7 @@
 |---------|----------|-------|
 | `/tdd` | Fuerza el workflow TDD con 80%+ de cobertura. | tdd-guide |
 | `/test-coverage` | Analiza y mejora la cobertura de tests. | tdd-guide |
-| `/e2e` | Genera y ejecuta tests E2E con Playwright. | e2e-runner |
-| `/e2e-run` | Ejecuta la suite E2E existente. | e2e-runner |
+| `/e2e-run` | Genera y ejecuta tests E2E con Playwright/Cypress (captura screenshots, traces, video). | e2e-runner |
 
 ## "Quiero limpiar / refactorizar"
 
@@ -86,10 +84,11 @@
 |---------|----------|-------|
 | `/setup-pm` | Configura la preferencia de package manager. | build |
 | `/env-sync` | Sincroniza `.env.example` con las variables reales detectadas en el código. | build |
-| `/skill-create` | Genera skills a partir del análisis de git history. | build |
+| `/new-skill` | Scaffold de una skill nueva en `.opencode/skills/`. | build |
 | `/mcp-on` | Activa un MCP opcional. | build |
 | `/mcp-off` | Desactiva un MCP. | build |
-| `/setup-mcp` | Wizard para activar MCPs opcionales. | build |
+| `/mcp-on` | Activa un MCP opcional (sin args: lista el catálogo). | build |
+| `/mcp-off` | Desactiva un MCP activo. | build |
 | `/tone` | Ajusta el modo de comunicación (caveman / normal). | build |
 
 ## "Quiero descubrir el pack"

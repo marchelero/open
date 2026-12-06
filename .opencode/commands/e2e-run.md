@@ -17,6 +17,11 @@ Run end-to-end tests with comprehensive reporting: $ARGUMENTS
 - `--trace`: capture trace for debugging
 - `--report`: generate HTML report
 
+## Two modes
+
+- **Generate** (no spec exists yet): derive the critical flows from the code (routes, forms, auth, checkout), write `tests/e2e/<flow>.spec.ts`, then run them. Ask before inventing flows that touch money or auth.
+- **Run** (specs exist): execute and report, per the task list below.
+
 ## Your Task
 
 1. **Detect E2E framework**: Playwright, Cypress, Puppeteer

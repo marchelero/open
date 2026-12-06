@@ -124,11 +124,11 @@
   {
     "id": "E13",
     "kind": "metric",
-    "title": "counts: 67 commands presentes",
+    "title": "counts: 62 commands presentes",
     "tool": "counts",
     "field": "commands",
-    "equals": 67,
-    "why": "invariante propia de open (58 + 6 comandos SDD de Fase 3 + graphify + worktree + visual-qa)"
+    "equals": 62,
+    "why": "invariante propia de open tras fusionar stubs y duplicados (quality-gate->verify, e2e->e2e-run, setup-mcp->mcp-on/off, deps-audit->deps-health, skill-create->new-skill)"
   },
   {
     "id": "E14",

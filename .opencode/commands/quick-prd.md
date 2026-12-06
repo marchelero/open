@@ -43,8 +43,8 @@ DRAFT
 
 ## Success Criteria
 
-- [ ] {criterio 1 — observable y verificable}
-- [ ] {criterio 2 si hay, max 3}
+- [ ] AC-01 — {criterio observable y verificable}
+- [ ] AC-02 — {si hay, max 3}
 
 ## Out of Scope
 - [1 linea: que NO se toca]

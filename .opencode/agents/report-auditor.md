@@ -204,7 +204,7 @@ Confirmar:
 |---|---|
 | `/audit-report` | Audita el report mas reciente en `docs/reports/` |
 | `/audit-report {name}` | Audita el report especificado |
-| `/audit-quick {name}` | Solo veredicto + lista de FAILs, sin tabla de criterios |
+| `/audit-report {name} --quick` | Solo veredicto + lista de FAILs, sin tabla de criterios |
 
 ---
 

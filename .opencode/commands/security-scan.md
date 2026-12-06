@@ -1,90 +1,43 @@
 ---
-description: "Run AgentShield contra agent, hook, MCP, permission, y secret surfaces. Output grade + score + findings con severidad."
+description: "Auditoría de superficie de seguridad: secretos, dependencias, config de opencode (policies/permissions), MCPs y auth/input. Sin scanners externos sin pin."
 agent: security-reviewer
 ---
 
 # Security Scan Command
 
-Run AgentShield against the current project or a target path, then turn the findings into a prioritized remediation plan.
+Escanear la superficie de seguridad del proyecto: $ARGUMENTS
 
-## Usage
+## Paso 1 — Lo que el pack ya mide
 
-`/security-scan [path] [--format text|json|markdown|html] [--min-severity low|medium|high|critical] [--fix]`
+| Superficie | Comando | Qué busca |
+|---|---|---|
+| Secretos (working tree) | `node .opencode/bin/scan-secrets.js` | API keys, tokens, private keys; respeta `.opencode/secrets-allowlist.json` |
+| Secretos (lo que se va a commitear) | `node .opencode/bin/scan-secrets.js --staged` | idem sobre el índice |
+| Dependencias | el audit del stack: `npm audit --json`, `pip-audit`, `cargo audit`, `govulncheck ./...` | CVEs conocidos |
+| Config de opencode | leer `opencode.json` | `policies`/`permissions` presentes, `external_directory: ask`, sin reglas `*: allow` amplias |
+| MCPs | leer `opencode.json` + `.opencode/mcp.optional.json` | `npx` sin versión pinneada, servers con shell/filesystem, secretos en `command`/`environment` en vez de `{env:VAR}` |
 
-- `path` (optional): defaults to the current project. Use a `.claude/` path, a repo root, or a checked-in template directory.
-- `--format`: output format. Use `json` for CI, `markdown` for handoffs, and `html` for standalone review reports.
-- `--min-severity`: filters lower-priority findings.
-- `--fix`: applies only AgentShield fixes explicitly marked as safe and auto-fixable.
+## Paso 2 — Lectura manual (lo que ningún scanner ve)
 
-## Deterministic Engine
+1. **Auth**: rutas protegidas, sesión/JWT, hashing de passwords, rate limit en login, reset de password.
+2. **Input**: SQL/NoSQL injection, XSS, path traversal, SSRF, deserialización insegura.
+3. **Secrets**: hardcodeados, en logs, en `NEXT_PUBLIC_*`, en fixtures de tests.
+4. **Deps**: paquetes abandonados, typosquatting, `postinstall` scripts.
+5. **Superficie IA**: prompt injection desde contenido externo, tools con permisos de más, output de tools tratado como instrucciones.
 
-Prefer the packaged scanner:
+## Paso 3 — Salida
 
-```bash
-npx ecc-agentshield scan --path "${TARGET_PATH:-.}" --format text
-```
+Tabla: `severidad | superficie | evidencia (archivo:línea) | fix concreto`, ordenada por severidad y explotabilidad.
+Sin findings inventados: si no hay evidencia, no hay finding.
+Si el usuario pide reporte: `docs/reports/<fecha>-security-scan.report.md`.
 
-For local AgentShield development, run from the AgentShield checkout:
+## AgentShield (opcional, nunca `npx -y`)
 
-```bash
-npm run scan -- --path "${TARGET_PATH:-.}" --format text
-```
+- Instalado localmente: `agentshield scan --path . --format text`.
+- En CI: pinneá la action a un **commit SHA**, no a `@v1`.
+- Nunca vía `npx` sin versión: es ejecución de código de terceros en tu máquina.
 
-Do not invent findings. Use AgentShield output as the source of truth and separate scanner facts from follow-up judgment.
+## Reglas
 
-## Review Checklist
-
-1. Identify active runtime findings first:
-   - hardcoded secrets
-   - broad permissions
-   - executable hooks
-   - MCP servers with shell, filesystem, remote transport, or unpinned `npx`
-   - agent prompts that handle untrusted content without defenses
-2. Separate lower-confidence inventory:
-   - docs examples
-   - template examples
-   - plugin manifests
-   - project-local optional settings
-3. For each critical or high finding, return:
-   - file path
-   - severity
-   - runtime confidence
-   - why it matters
-   - exact remediation
-   - whether it is safe to auto-fix
-4. If `--fix` is requested, state the planned edits before applying fixes.
-5. Re-run the scan after fixes and report the before/after score.
-
-## Output Contract
-
-Return:
-
-1. Security grade and score.
-2. Counts by severity and runtime confidence.
-3. Critical/high findings with exact paths.
-4. Lower-confidence findings grouped separately.
-5. A remediation order.
-6. Commands run and whether the scan was local, CI, or npx-backed.
-
-## CI Pattern
-
-Use AgentShield in GitHub Actions for enforced gates:
-
-```yaml
-- uses: affaan-m/agentshield@v1
-  with:
-    path: "."
-    min-severity: "medium"
-    fail-on-findings: true
-```
-
-## Links
-
-- Agent: `agents/security-reviewer.md`
-- Scanner: <https://github.com/affaan-m/agentshield>
-
-## Arguments
-
-$ARGUMENTS:
-- optional target path
-- optional AgentShield flags
+- No aplicar fixes sin confirmación explícita.
+- Nunca imprimir el valor de un secreto encontrado: archivo:línea y tipo, nada más.

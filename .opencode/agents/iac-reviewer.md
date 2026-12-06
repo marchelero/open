@@ -145,7 +145,7 @@ End with a summary table: counts per severity, total files reviewed, top 3 theme
 ## Related
 
 - `k8s-reviewer` — for K8s manifests / Helm / Kustomize in the same PR
-- `network-config-reviewer` — for router/switch configs (NOT cloud network)
+- `network-config-reviewer` (not in pack) - for router/switch configs (NOT cloud network)
 - `security-reviewer` — for app-layer security in Pulumi/CDK embedded code
 - `typescript-reviewer` / `python-reviewer` — for language idioms in IaC-as-code
 - `code-quality-analyzer` (mode: `simplify`) — for cleanup of duplicated module code

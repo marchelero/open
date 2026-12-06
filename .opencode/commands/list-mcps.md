@@ -1,5 +1,5 @@
 ---
-description: "List all MCPs available to this project: active (loaded from opencode.json) and optional (in mcp.optional.json, opt-in via /setup-mcp), with use-when guidance"
+description: "List all MCPs available to this project: active (loaded from opencode.json) and optional (in mcp.optional.json, opt-in via /mcp-on), with use-when guidance"
 agent: build
 ---
 
@@ -8,7 +8,7 @@ agent: build
 Show the catalog of MCPs available to this project. Two sources:
 
 - **Active**: declared in `opencode.json` → `mcp` block. Loaded automatically by opencode at boot.
-- **Optional**: declared in `.opencode/mcp.optional.json` (template file, ignored by opencode). Opt-in via `/setup-mcp <name>` or `node .opencode/bin/setup-mcp.js activate <name>`.
+- **Optional**: declared in `.opencode/mcp.optional.json` (template file, ignored by opencode). Opt-in via `/mcp-on <name>` or `node .opencode/bin/setup-mcp.js activate <name>`.
 
 ## Usage
 
@@ -33,14 +33,14 @@ ACTIVE (auto-loaded by opencode at boot)
     Cmd:    npx -y mcp-server-anydoc
     Use:    Convert PDF/Word/PPT/Excel/CSV/EPUB/RTF to clean Markdown
 
-OPTIONAL (opt-in via /setup-mcp activate <name>)
+OPTIONAL (opt-in via /mcp-on <name>)
   • github
     Use:    Read GitHub issues, PRs, code search, repo metadata
-    Activate: /setup-mcp github
+    Activate: /mcp-on github
 
   • postgres
     Use:    Read-only SQL queries against a PostgreSQL database
-    Activate: /setup-mcp postgres
+    Activate: /mcp-on postgres
 ```
 
 For `/list-mcps <name>`, show full detail:
@@ -63,8 +63,8 @@ Use when:
   - Fetching issues, code search across the org
   - Automating release notes from merged PRs
 
-Activate:    /setup-mcp github
-Disable:     /setup-mcp disable github
+Activate:    /mcp-on github
+Disable:     /mcp-off github
 ```
 
 ## Your Task
@@ -85,7 +85,7 @@ If `mcp.optional.json` doesn't exist, show only active and note "No optional MCP
 
 ## See also
 
-- `/setup-mcp <name>` — activate an optional MCP (writes to `opencode.json`)
-- `/setup-mcp disable <name>` — remove an active MCP
-- `/setup-mcp --list` — same as this command, but CLI-only
+- `/mcp-on <name>` - activate an optional MCP (writes to `opencode.json`)
+- `/mcp-off <name>` - remove an active MCP
+- `/mcp-on` (no args) - list the optional catalog
 - `.opencode/manual/MCP.md` — full MCP pack documentation

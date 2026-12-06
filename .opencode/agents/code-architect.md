@@ -1,6 +1,6 @@
 ---
 hidden: true
-description: "Software architecture specialist for system design, scalability, and technical decision-making."
+description: "Module-level design inside one codebase: file layout, dependency direction, boundaries, coupling and interface contracts."
 triggers: [architecture, "module design", boundaries, coupling, adr]
 mode: subagent
 steps: 40
