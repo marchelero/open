@@ -13,8 +13,9 @@
  *   --dry-run     print the plan, change nothing
  *   --strict      exit 1 when Graphify cannot be installed or the scan fails
  *
- * Graphify is optional: without `uv` or `graphify` this exits 0 with a hint so
- * `init-opencode.js` never fails because of an optional Python tool.
+ * Graphify is installed by default when `uv` or Python/pip exists. Without
+ * either prerequisite this exits 0 with a hint so `init-opencode.js` never
+ * fails because the graph is optional.
  */
 
 const fs = require('fs');
@@ -48,12 +49,29 @@ function run(cmd, args, cwd) {
     cwd,
     encoding: 'utf8',
     stdio: ['ignore', 'pipe', 'pipe'],
+    timeout: 600000,
   });
 }
 
 function available(cmd, cwd) {
   const r = run(cmd, ['--version'], cwd);
   return !r.error && r.status === 0;
+}
+
+function pythonCmd(cwd) {
+  if (available('python', cwd)) return 'python';
+  if (available('py', cwd)) return 'py';
+  return null;
+}
+
+function resolveGraphify(cwd) {
+  if (available('graphify', cwd)) return { cmd: 'graphify', args: [] };
+  const py = pythonCmd(cwd);
+  if (py) {
+    const r = run(py, ['-m', 'graphify', '--version'], cwd);
+    if (!r.error && r.status === 0) return { cmd: py, args: ['-m', 'graphify'] };
+  }
+  return null;
 }
 
 function firstLine(text) {
@@ -119,31 +137,39 @@ function main() {
     return;
   }
 
-  let hasGraphify = available('graphify', opts.project);
-  if (!hasGraphify && opts.install) {
+  let graphify = resolveGraphify(opts.project);
+  if (!graphify && opts.install) {
     if (available('uv', opts.project)) {
       console.log('[graphify] installing CLI: uv tool install graphifyy');
       const inst = run('uv', ['tool', 'install', 'graphifyy'], opts.project);
       if (inst.status !== 0) {
         console.log('[graphify] install failed: ' + firstLine(inst.stderr || inst.stdout));
       }
-      hasGraphify = available('graphify', opts.project);
     } else {
-      console.log('[graphify] uv not found. Install it (https://docs.astral.sh/uv/) or run:');
-      console.log('          pipx install graphifyy');
+      const py = pythonCmd(opts.project);
+      if (py) {
+        console.log('[graphify] uv not found; installing CLI: ' + py + ' -m pip install --user graphifyy');
+        const inst = run(py, ['-m', 'pip', 'install', '--user', 'graphifyy'], opts.project);
+        if (inst.status !== 0) {
+          console.log('[graphify] pip install failed: ' + firstLine(inst.stderr || inst.stdout));
+        }
+      } else {
+        console.log('[graphify] uv/python not found. Install uv (https://docs.astral.sh/uv/) or Python 3.11+, then rerun.');
+      }
     }
+    graphify = resolveGraphify(opts.project);
   }
 
-  if (!hasGraphify) {
+  if (!graphify) {
     console.log('[graphify] skipped (CLI not available). The pack keeps working without it.');
     if (opts.strict) process.exit(1);
     return;
   }
 
   console.log('[graphify] building graph (first run can take a few minutes)...');
-  let scan = run('graphify', ['.'], opts.project);
+  let scan = run(graphify.cmd, graphify.args.concat(['.']), opts.project);
   if (scan.status !== 0) {
-    scan = run('graphify', ['scan', '.'], opts.project);
+    scan = run(graphify.cmd, graphify.args.concat(['scan', '.']), opts.project);
   }
   if (scan.status !== 0) {
     console.log('[graphify] scan failed: ' + firstLine(scan.stderr || scan.stdout));

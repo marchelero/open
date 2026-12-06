@@ -121,7 +121,7 @@ function newProject(dir, marker = 'pubspec.yaml') {
 function runInit(p, extraArgs = []) {
   try {
     execFileSync(process.execPath, [
-      INIT, '--project-path', p, '--skip-install', '--skip-docs', '--force', ...extraArgs,
+      INIT, '--project-path', p, '--skip-install', '--skip-docs', '--no-graph', '--force', ...extraArgs,
     ], { cwd: PACK, stdio: 'pipe', encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 });
   } catch (e) {
     throw new Error('init devolvio exit ' + e.status + (e.stdout ? '\n' + e.stdout : ''));

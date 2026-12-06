@@ -24,7 +24,7 @@ Aplicado a tu día a día, el pack cubre **cuatro prácticas** a la vez:
 - **103** skills (.opencode/skills)
 - **27** native CLIs (.opencode/bin)
 - **0** npm plugins + **4** local plugin(s)
-- **0** active MCPs + **13** optional MCP(s)
+- **1** active MCPs + **12** optional MCP(s)
 <!-- COUNTS-END -->
 
 ## Qué hace
@@ -37,7 +37,7 @@ Especificar antes de construir, y demostrar con evidencia que lo construido cump
 | **Commands** | *Qué escribes tú*: `/prd`, `/plan`, `/tasks`, `/verify`, `/route`... El `AGENTS.md` global obliga a pasos verificables |
 | **Skills** | *Conocimiento que se carga solo cuando hace falta*: patrones, checklists, marcos. No ocupan contexto permanente |
 | **CLIs** | *La máquina que valida*: frontmatter, prosa, wiring, smoke, conteos, integridad, instalación, tokens y routing |
-| **MCPs / plugins** | Conexiones externas: **0 MCPs en boot**; 13 en opt-in (`context7`, `playwright`, `supabase`, `stripe`...) con `/mcp-on <name>` |
+| **MCPs / plugins** | Conexiones externas: **Context7 activo por defecto**; 12 en opt-in (`playwright`, `anydoc`, `supabase`, `stripe`...) con `/mcp-on <name>` |
 
 ## Cómo empezar
 

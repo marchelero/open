@@ -26,8 +26,9 @@ node .opencode/bin/graphify-init.js
 ```
 
 The script installs the CLI with `uv tool install graphifyy` when `uv` exists,
-runs the scan, writes `docs/CODEMAP.md` and adds `graphify-out/` to
-`.gitignore`. If `uv`/`graphify` is missing it prints the manual command and
+or falls back to `python -m pip install --user graphifyy` when Python/pip exist.
+Then it runs the scan, writes `docs/CODEMAP.md` and adds `graphify-out/` to
+`.gitignore`. If no installer is available it prints the manual command and
 exits without breaking the session.
 
 After the build, read `docs/CODEMAP.md` (max ~140 lines) and summarize:

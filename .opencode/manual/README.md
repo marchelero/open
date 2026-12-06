@@ -15,7 +15,7 @@
 - **103** skills (.opencode/skills)
 - **27** native CLIs (.opencode/bin)
 - **0** npm plugins + **4** local plugin(s)
-- **0** active MCPs + **13** optional MCP(s)
+- **1** active MCPs + **12** optional MCP(s)
 <!-- COUNTS-END -->
 
 Detalles:
@@ -23,7 +23,7 @@ Detalles:
 - Sub-agentes: revisores, planners, resolvers, especialistas por stack
 - Skills portables: patrones de API, TDD, seguridad, error handling, testing, refactoring, debugging, etc.
 - Slash commands: atajos recurrentes
-- MCPs: **ninguno activo por defecto** (0 en boot). Hay **13 opt-in** en `.opencode/mcp.optional.json` (context7 incluido): `/mcp-on <name>`; no cargan en boot.
+- MCPs: **Context7 activo por defecto** (docs). Hay **12 opt-in** en `.opencode/mcp.optional.json`: `/mcp-on <name>`; solo Context7 carga en boot.
 - Plugins npm: **ninguno** — el pack es cero-dependencias.
 - Plugins locales (4, API V2): `stack-env.js` (`ctx.shell.hook("create.before")`: exporta el stack detectado a cada shell), `cost-ledger.js` (`ctx.session.hook("context"|"compaction")`: ledger + snapshot), `memory.js` (`ctx.session.hook("prompt")`: digest opt-in, apagado por defecto) y `deps-guard.js` (guard de arranque). La seguridad ya no vive en plugins: son `policies` + `permissions` nativos de `opencode.json`.
 - Variables de stack en bash: `stack-env.js` inyecta `OPENCODE_STACK_{TYPE,LANGUAGE,FRAMEWORK,RUNTIME,PACKAGE_MANAGER,MONOREPO,TEST_RUNNER,LINTER,FORMATTER}` (solo hechos detectados; nunca `"?"`). Detección compartida con `refresh-project.js` vía `.opencode/bin/lib/stack-detect.js`. Desactivar con `OPENCODE_STACK_ENV=0` (`false`/`off`)

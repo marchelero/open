@@ -1,7 +1,7 @@
 {
   "_meta": {
     "description": "Optional MCPs (NOT loaded by default). Activate with `/mcp-on <name>`; it patches `opencode.json` and opencode picks it up on reload.",
-    "rationale": "100% value when needed, 0% cost (no boot slowdown, no leaked tokens) when not. context7 and playwright moved here from opencode.json on 2026-08-12 (token consumption opt-in); every MCP is now user-triggered. This file is only read by `node .opencode/bin/setup-mcp.js` (manual command); opencode itself never parses it.",
+    "rationale": "Context7 is active by default (docs lookup, no secrets). Every other MCP is opt-in: 100% value when needed, 0% cost when not. This file is only read by setup-mcp.js; opencode never parses it.",
     "schema_version": 3,
     "discoverable_via": "/mcp-on (no args) or node .opencode/bin/setup-mcp.js --list",
     "categories": {
@@ -32,7 +32,6 @@
     "defaults": {
       "type": "local"
     },
-    "_active_context7": "2026-08-12T16:45:47.570Z",
     "notes": [
       "Templates, not endorsements: `status` says whether the upstream package is maintained, archived or unverified.",
       "Commands without an @version resolve `latest` on first run. Pin before enabling (supply-chain + reproducibility).",
@@ -41,19 +40,6 @@
     ]
   },
   "optional_mcps": [
-    {
-      "name": "context7",
-      "description": "Up-to-date documentation for libraries/frameworks/APIs (live docs via Context7 MCP). Previously loaded by default; moved to opt-in on 2026-08-12 to cut boot tokens.",
-      "package": "@upstash/context7-mcp",
-      "command": [
-        "npx",
-        "-y",
-        "@upstash/context7-mcp@3.2.3"
-      ],
-      "env": {},
-      "use_when": "Library/framework questions where training data may be stale (React, Next.js, Prisma, etc.) — prefer `/docs-lookup` skill.",
-      "status": "maintained"
-    },
     {
       "name": "anydoc",
       "description": "Local document conversion to Markdown (PDF, Word, PowerPoint, Excel, CSV, EPUB, RTF). Was permanently active until 2026-10-06; moved to opt-in to cut ~400 boot tokens/turn. Pairs with the `convert-documents-to-markdown` skill.",

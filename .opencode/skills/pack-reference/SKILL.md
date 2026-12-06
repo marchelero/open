@@ -67,7 +67,9 @@ La clave de config en `opencode.json` es `plugins` (**plural**, V2). V1 usaba `p
 ## External Tools (integrados)
 
 - **Diagram Design** — 54 tipos de diagrama (arquitectura, secuencia, ER, dataflow, Gantt, Sankey, Wardley, UML, etc.) → HTML/SVG/PNG autocontenido, con import de Mermaid/draw.io/PlantUML/Excalidraw. Skill: `diagram-design`. Uso: "analiza el repo y crea un diagrama de arquitectura con diagram-design".
-- **AnyDoc** — convierte PDF/Word/PPT/Excel/CSV/EPUB/RTF a Markdown limpio. MCP activo: `anydoc`. Skill: `convert-documents-to-markdown`. CLI: `npx -y @firecrawl/anydoc <file>`. Uso: "convierte este archivo a markdown con anydoc".
+- **Context7** — documentación viva de librerías/frameworks. MCP activo por defecto. Uso: preguntas donde el training data puede estar viejo (React, Next.js, Prisma...).
+- **AnyDoc** — convierte PDF/Word/PPT/Excel/CSV/EPUB/RTF a Markdown limpio. MCP opt-in (`/mcp-on anydoc`). Skill: `convert-documents-to-markdown`. Uso: "convierte este archivo a markdown con anydoc".
+- **Graphify** — grafo de código local por proyecto (tree-sitter, sin vector store). El instalador intenta construirlo por defecto con `uv` o Python/pip; deja `graphify-out/` y `docs/CODEMAP.md`. Consultas: `graphify query|path|explain`. Refrescar: `/graphify`.
 
 ## Skills y agentes custom del usuario
 

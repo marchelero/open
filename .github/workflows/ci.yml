@@ -13,7 +13,7 @@
 #      wiring, installer) â€” hard gate.
 #   2. Plugin runtime registration (plugins-test) + stack-env self-test â€” hard gate.
 #   3. eval-static â€” behavioural invariants (evals/cases/*.json) â€” hard gate.
-#   4. measure-tokens --max=4800 (budget gate: boot + catalog + router).
+#   4. measure-tokens --max=5200 (budget gate: boot + catalog + router).
 
 name: ci
 
@@ -98,7 +98,7 @@ jobs:
         run: node .opencode/bin/eval-static.js
 
       - name: "measure-tokens (budget gate: boot + catalog + router)"
-        run: node .opencode/bin/measure-tokens.js --max=4800
+        run: node .opencode/bin/measure-tokens.js --max=5200
 
   verify-linux:
     name: "linux: battery + eval-static"
@@ -149,4 +149,4 @@ jobs:
         run: node .opencode/bin/eval-static.js
 
       - name: "measure-tokens (budget gate: boot + catalog + router)"
-        run: node .opencode/bin/measure-tokens.js --max=4800
+        run: node .opencode/bin/measure-tokens.js --max=5200

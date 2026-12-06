@@ -1256,11 +1256,11 @@ function main() {
       console.log('  [SKIP] graphify-init.js no encontrado');
     } else {
       const g = spawnSync(process.execPath, [graphScript, '--project', projectPath], {
-        cwd: projectPath, encoding: 'utf8', timeout: 240000,
+        cwd: projectPath, encoding: 'utf8', timeout: 600000,
       });
       const gOut = ((g.stdout || '') + (g.stderr || '')).trim();
       if (g.error && g.error.code === 'ETIMEDOUT') {
-        console.log('  [WARN] Graphify tardo mas de 4 min; corre /graphify en la primera sesion.');
+        console.log('  [WARN] Graphify tardo mas de 10 min; corre /graphify en la primera sesion.');
       } else if (g.status === 0) {
         const lines = gOut.split(/\r?\n/).filter(l => l.indexOf('[OK]') >= 0 || l.indexOf('skipped') >= 0);
         for (const l of lines.slice(-3)) console.log('  ' + l.trim());
@@ -1372,7 +1372,7 @@ function main() {
     console.log('    - Manifest de upgrade: .opencode/.pack-manifest.json');
     console.log('    - Memoria acotada: /session-start lee docs/memory/DIGEST.md; /session-end la poda');
     if (opts.hooks) console.log('    - Pre-commit: .githooks/pre-commit (SKIP_PACK_HOOKS=1 para saltar)');
-    if (opts.graph) console.log('    - Graphify: /graphify (opcional; usa uv si esta disponible)');
+    if (opts.graph) console.log('    - Graphify: auto al instalar (uv o python/pip); /graphify para refrescar');
     if (wasInstalled) console.log('      (re-instalacion: pack reemplazado, skills intactas, obsoletos limpiados)');
     console.log('');
     console.log('  Ciclo Spec-Driven disponible desde el minuto 1:');

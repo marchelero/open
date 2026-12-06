@@ -422,6 +422,18 @@
             "effect": "allow"
         }
     ],
+    "mcp": {
+        "servers": {
+            "context7": {
+                "type": "local",
+                "command": [
+                    "npx",
+                    "-y",
+                    "@upstash/context7-mcp@3.2.3"
+                ]
+            }
+        }
+    },
     "tool_output": {
         "max_lines": 200,
         "max_bytes": 16384

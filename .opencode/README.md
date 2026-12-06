@@ -13,7 +13,7 @@ Pack portable de opencode. Cópialo a cualquier proyecto, reinicia opencode y em
 - **103** skills (.opencode/skills)
 - **27** native CLIs (.opencode/bin)
 - **0** npm plugins + **4** local plugin(s)
-- **0** active MCPs + **13** optional MCP(s)
+- **1** active MCPs + **12** optional MCP(s)
 <!-- COUNTS-END -->
 
 > Las cifras exactas (agentes, commands, skills, plugins, MCPs, CLIs) están en el bloque `## Counts` de abajo. Se regenera con `node .opencode/bin/counts.js --update .opencode/README.md .opencode/manual/README.md .opencode/skills/INDEX.md`.
@@ -43,7 +43,7 @@ Si venís de una versión anterior con DCP: borrá `.opencode/node_modules`, eli
 1. `/pack-doctor` (o `node .opencode/bin/check-runtime.js`) — diagnostica runtime, config, plugins y deps sin volcar prompts.
 2. `opencode debug agents` — verifica agents y sus permisos resueltos.
 3. Node 20+ recomendado (Node 18 funciona con warnings `EBADENGINE`).
-4. Un MCP opt-in (context7, anydoc) suma 10-30s en el primer boot del proyecto (npx descarga). Después es instant (versiones pineadas).
+4. Context7 está activo por defecto. Un MCP opt-in (anydoc, playwright...) suma 10-30s en el primer boot del proyecto (npx descarga). Después es instant (versiones pineadas).
 5. Si el proyecto destino tiene su propio `node_modules/` con +10K archivos, el file watcher se satura. Mover a `.gitignore` + `npm prune` ayuda.
 
 ## Documentación
