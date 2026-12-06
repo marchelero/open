@@ -24,7 +24,7 @@ const CATEGORIES = [
   { name: 'Testing',         match: /(test|tdd|eval|coverage|verification)/ },
   { name: 'Security / Auth', match: /(security|compliance|secret|auth|stripe|clerk|dependency)/ },
   { name: 'Infra / Deploy',  match: /(docker|kubernetes|k8s|deploy|vercel|railway|pipeline|ci-|edge|cloud|iac|observability|monorepo|environment|migration|database-migrations)/ },
-  { name: 'Docs / Content',  match: /(doc|pdf|pptx|xlsx|markdown|manual|writing|convert|archify|graph|diagram|user-manual|montage)/ },
+  { name: 'Docs / Content',  match: /(doc|pdf|pptx|xlsx|markdown|manual|writing|convert|graph|diagram|user-manual|montage)/ },
   { name: 'AI / LLM',        match: /(^ai-|llm|mcp|prompt|embedding|rag|agent-evals)/ },
   { name: 'Process / Meta',  match: /(git|workflow|task|plan|refactor|debug|error|performance|codebase|memory|skill|agent|pack|router|caveman|self-|intent|changelog|contract|feature|architecture|hexagonal|monorepo|standards|commit|research|search|grill)/ },
 ];

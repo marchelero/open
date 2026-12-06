@@ -193,6 +193,6 @@ graph LR
 
 ## See Also
 
-- `skill: archify` — formal architecture diagrams
+- `skill: diagram-design` — formal architecture diagrams
 - `skill: documentation-lookup` — find visual examples
 - `agent: doc-updater` — update documentation

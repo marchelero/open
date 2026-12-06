@@ -66,7 +66,7 @@ La clave de config en `opencode.json` es `plugins` (**plural**, V2). V1 usaba `p
 
 ## External Tools (integrados)
 
-- **Archify** — diagramas de arquitectura/workflow/sequence/dataflow/lifecycle → HTML/SVG/PNG autocontenido. Skill: `archify`. CLI: `node .opencode/skills/archify/bin/archify.mjs`. Uso: "analiza el repo y crea un diagrama de arquitectura con archify".
+- **Diagram Design** — 54 tipos de diagrama (arquitectura, secuencia, ER, dataflow, Gantt, Sankey, Wardley, UML, etc.) → HTML/SVG/PNG autocontenido, con import de Mermaid/draw.io/PlantUML/Excalidraw. Skill: `diagram-design`. Uso: "analiza el repo y crea un diagrama de arquitectura con diagram-design".
 - **AnyDoc** — convierte PDF/Word/PPT/Excel/CSV/EPUB/RTF a Markdown limpio. MCP activo: `anydoc`. Skill: `convert-documents-to-markdown`. CLI: `npx -y @firecrawl/anydoc <file>`. Uso: "convierte este archivo a markdown con anydoc".
 
 ## Skills y agentes custom del usuario

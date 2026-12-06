@@ -9,7 +9,7 @@ permissions:
     resource: "*"
     effect: deny
   - action: skill
-    resource: archify
+    resource: diagram-design
     effect: allow
   - action: skill
     resource: api-design
@@ -425,7 +425,7 @@ grep '```bash' -A1 docs/MANUAL.md | grep -v '^--$' | tail -20
 ## Pair With
 
 - `doc-updater` — for keeping docs synchronized
-- `archify` skill — for architecture diagrams in the manual
+- `diagram-design` skill — for architecture diagrams in the manual
 - `database-reviewer` — for the database section
 - `api-design` skill — for the API reference section
 - `docs-writing` skill — for documentation structure and quality

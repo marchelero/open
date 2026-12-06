@@ -189,7 +189,7 @@ code graph.svg
 
 ## See Also
 
-- `skill: archify` — polished architecture diagrams
+- `skill: diagram-design` — polished architecture diagrams
 - `agent: code-explorer` — trace execution paths
 - `agent: code-architect` — design new architectures
 - `skill: refactoring-patterns` — what to do with the insights

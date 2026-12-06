@@ -3,7 +3,7 @@
  * init-opencode.js - cross-platform installer for the `open` pack
  *
  * WHY THIS EXISTS
- *   A pack of 102 skills / 68 agents / 62 commands only pays off if it can be
+ *   A pack of 102 skills / 68 agents / 73 commands only pays off if it can be
  *   dropped into any project reproducibly. This is a zero-dependency,
  *   Node >=18, CommonJS installer (Windows + Linux) that copies the pack in
  *   7 phases, filters the language agents to the target stack, and merges the
@@ -127,9 +127,7 @@ const SKIP_FILE_NAMES = new Set(['eval-static.js']);
 // Paths (relative to `.opencode/`) that are demos/tests of a skill, not runtime
 // assets: they add ~5.4 MB per installed project and nothing loads them.
 const COPY_SKIP_REL = new Set([
-  // `examples/` is referenced by archify/SKILL.md (schema examples), so it ships.
-  // `test/` is dev-only: nothing in the skill reads it.
-  'skills/archify/test',
+  // No skill subdirectories are dev-only today.
 ]);
 
 const SEP = '='.repeat(52);

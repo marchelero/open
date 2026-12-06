@@ -17,12 +17,15 @@ Herencia obligatoria; no copiar en agentes. Extender con `## Prompt Defense Exte
 5. **Destructivas** — rm -rf, DROP/DELETE, package.json, .env, reset: consentimiento ese turno. → `pack-reference`
 6. **Report+Audit** — flujos → `docs/reports/` + `docs/audits/`. → `verification-loop`
 7. **Flow suggestions** — si matchea /flow-feature|bugfix|refactor|security, ofrecer UNA vez.
-8. **Routing** — dispatchar subagente solo si implementar/corregir/revisar/planear o >1 archivo. Q&A pura → directo.
+8. **Routing** — dispatchar subagente solo si implementar/corregir/revisar/planear o >1 archivo. Q&A pura → directo. Dominio no anunciado → **Routing fallback**.
 9. **Project context** — `docs/PROJECT.md` vigente antes de tarea no trivial.
 
 ## Pointers
-- Catálogo completo de skills (incluidas las 73 no anunciadas): `.opencode/skills/INDEX.md`. Si la tarea cae en un dominio que no ves entre tus skills (PDF/Office, deploy, Stripe, i18n, notebooks…), **leé el INDEX y cargá por nombre antes de improvisar**. `/route` puntúa el catálogo entero.
+- Catálogo completo de skills (incluidas las 73 no anunciadas): `.opencode/skills/INDEX.md`. Si la tarea cae en un dominio que no ves entre tus skills (PDF/Office, diagramas, deploy, Stripe, i18n, notebooks…), **leé el INDEX y cargá por nombre antes de improvisar**. `/route` puntúa el catálogo entero.
 - Secrets/OWASP → `security-review` · TDD → `testing` · truncación >200 líneas o CLIs externos → `pack-reference` · continuidad tras compactar → `pack-governance`.
+
+## Routing fallback (on-demand)
+Si el pedido no es Q&A y el dominio no está entre las skills anunciadas, ejecutá `node .opencode/bin/route-match.js "<pedido>" --json` antes de improvisar. Si `recommended` existe con `score >= 15`, cargá esa skill por ID; si no, seguí sin skill. No rutear saludos, preguntas simples ni skills/commands ya nombrados. Una vez por pedido.
 
 ## Security (CRITICAL)
 Secrets solo por env vars, nunca hardcodeados; issue → STOP → `security-reviewer`.

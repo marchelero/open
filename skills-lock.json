@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "generated": "2026-12-06T19:29:00.435Z",
+  "generated": "2026-12-06T19:56:52.443Z",
   "skills": {
     "accessibility": {
       "path": ".opencode/skills/accessibility/SKILL.md",
@@ -31,12 +31,6 @@
       "sha256": "2b4567e15b8590c1071f15edcf87ea7a77a5f13721d21916e1c9abc1c043fb23",
       "tree": "8da73e79ffdf2ae45161ece0dbbbf8ab3b32951ee6dcfa40e58e549a38d688fe",
       "files": 1
-    },
-    "archify": {
-      "path": ".opencode/skills/archify/SKILL.md",
-      "sha256": "128498868631cc2bf76d853bdf6034f385e2eeb57e6634f0ccff8849c6ec2b4b",
-      "tree": "0a8845d1f215f8d7e033498be5cf24c87f3167db8c12c753b1f3e5728d478b35",
-      "files": 82
     },
     "architecture-decision-records": {
       "path": ".opencode/skills/architecture-decision-records/SKILL.md",
@@ -85,8 +79,8 @@
     },
     "codebase-graph": {
       "path": ".opencode/skills/codebase-graph/SKILL.md",
-      "sha256": "a9a8c780aa5ed3cfbad62b27d1e3dcf5fec85167e459674127bd5d31cd4995ec",
-      "tree": "a3af3bf1f42d31cc166fc2f3e26821c4e65863dcdd0d236b24e5e47bc5f8f7c8",
+      "sha256": "6cc0ccd783a92ff294c3a9b8ab95d01ca57c5650844de6add582077bd520ac70",
+      "tree": "34c39c980ca5952d4e518d479661efb11861fb981a9203ba292ed0dc0d711510",
       "files": 1
     },
     "coding-standards": {
@@ -163,6 +157,12 @@
       "sha256": "d1586271f633f7d14fb261e922bfcffd65addd170cfca3f32eb1687217444c52",
       "tree": "72f8227a26792998bd9be1f78ea9b36dd552471e9724f210fe0a0c12e16aea7b",
       "files": 1
+    },
+    "diagram-design": {
+      "path": ".opencode/skills/diagram-design/SKILL.md",
+      "sha256": "8da78ed51a561f5cdb866e105fc4ee7c9887d1fc8a29c63fdae5700955f6414d",
+      "tree": "92cb13b3f2aab0cfff805a1bece9b1608608f6a7627bad23deb04eb85006cd80",
+      "files": 339
     },
     "django-patterns": {
       "path": ".opencode/skills/django-patterns/SKILL.md",
@@ -406,8 +406,8 @@
     },
     "open-montage": {
       "path": ".opencode/skills/open-montage/SKILL.md",
-      "sha256": "ba4c22ba225a51462e5ed6401178cd94585530d303d91bb4668defecec38d7ef",
-      "tree": "139f8efd1a4693cb612e5c06185c2f5f347beff5409d096f80504786d73b60c6",
+      "sha256": "f57e26fe2a6ac3441533a9d62da80545a4e5a5244a94ae579783b446d0641f40",
+      "tree": "9c86f609f743f45b2a4ee937ad4df54f8e29f0da1c5c01e232de081baeab5cf0",
       "files": 1
     },
     "pack-governance": {
@@ -418,8 +418,8 @@
     },
     "pack-reference": {
       "path": ".opencode/skills/pack-reference/SKILL.md",
-      "sha256": "a7b68e1e291b43355d75cbef0391f09d42ea00c904b40c35cb5ffff6003fd1c0",
-      "tree": "fe7828f2c1e318f29a37edddfcd4d472e9ccaedad8a00e86ad04e14a0e1be6f9",
+      "sha256": "76f0bcd7d129929b0995db7e83e139c3cebb9aa5dbf9d5d22dfa1b7968118165",
+      "tree": "49e8d266768d76d826f08f67b45282128a097e94ec7f4ff9cb96ef21b0cbe544",
       "files": 1
     },
     "pdf": {
@@ -819,7 +819,7 @@
     },
     "manual-writer": {
       "path": ".opencode/agents/manual-writer.md",
-      "sha256": "5f1e0b573721aff6e652e53711fd343829c401e4d9be1b4a46c152e2313ba781"
+      "sha256": "56380d34968f14a2946f05894cd34335d9e0343ddbfceaa071d55e14338faa84"
     },
     "migration-planner": {
       "path": ".opencode/agents/migration-planner.md",
