@@ -127,7 +127,8 @@ const SKIP_FILE_NAMES = new Set(['eval-static.js']);
 // Paths (relative to `.opencode/`) that are demos/tests of a skill, not runtime
 // assets: they add ~5.4 MB per installed project and nothing loads them.
 const COPY_SKIP_REL = new Set([
-  'skills/archify/examples',
+  // `examples/` is referenced by archify/SKILL.md (schema examples), so it ships.
+  // `test/` is dev-only: nothing in the skill reads it.
   'skills/archify/test',
 ]);
 

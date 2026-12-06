@@ -14,6 +14,7 @@ All notable changes to this starter pack are documented here. The format follows
 - **`verification-loop`**: sin framing de Claude Code ni `set -o pipefail`; el escaneo de secretos usa `bin/scan-secrets.js`.
 - **`caveman`**: default `lite` (antes decía `full`, contradiciendo `AGENTS.md`).
 - **`measure-tokens --max=N`**: gate de presupuesto; CI deja de tratarlo como informativo.
+- **`INDEX.md` agrupado por dominio** (UI, Backend, Testing, Security, Infra, Docs, AI, Proceso): antes 89 de 102 skills caían en "Other", lo que hacía inútil el catálogo para descubrir skills ocultas.
 
 ### Added (2026-12-06, sesi?n 8) ? migraci?n de skills viejas y descubribilidad
 
@@ -45,7 +46,7 @@ All notable changes to this starter pack are documented here. The format follows
 - **Exit code real**: si hubo errores de copia/merge, el instalador sale 1 (antes siempre 0).
 - **`mcpNamesOf`**: leía `mcp` plano (V1) y devolvía `["servers"]` en V2.
 - **Gradle**: `build.gradle` ya no se asume Kotlin (mira `build.gradle.kts` y `src/main/kotlin`).
-- **5,4 MB menos por proyecto**: no copia `skills/archify/examples` ni `skills/archify/test` (demos, no runtime).
+- **1,4 MB menos por proyecto**: no copia `skills/archify/test` (tests del propio skill; nada lo lee). `examples/` sí viaja porque `archify/SKILL.md` lo referencia para el shape de los schemas.
 - **`docs/PROJECT.md`**: conserva el EOL del archivo en vez de forzar CRLF.
 
 **MCPs**

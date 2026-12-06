@@ -20,26 +20,30 @@ Show the catalog of MCPs available to this project. Two sources:
 ## Output format
 
 ```
-MCPs (3 total: 2 active, 1 optional)
+MCPs (13 total: 0 active, 13 optional)
 
 ACTIVE (auto-loaded by opencode at boot)
-  • context7
-    Type:   local
-    Cmd:    npx -y @upstash/context7-mcp@3.2.3
-    Use:    Fetch up-to-date library/framework docs via Context7
-
-  • anydoc
-    Type:   local
-    Cmd:    npx -y mcp-server-anydoc
-    Use:    Convert PDF/Word/PPT/Excel/CSV/EPUB/RTF to clean Markdown
+  (none — the pack ships with 0 active MCPs)
 
 OPTIONAL (opt-in via /mcp-on <name>)
+  • context7
+    Type:     local
+    Cmd:      npx -y @upstash/context7-mcp@3.2.3
+    Use:      Fetch up-to-date library/framework docs via Context7
+    Activate: /mcp-on context7
+
+  • anydoc
+    Type:     local
+    Cmd:      npx -y mcp-server-anydoc
+    Use:      Convert PDF/Word/PPT/Excel/CSV/EPUB/RTF to clean Markdown
+    Activate: /mcp-on anydoc
+
   • github
-    Use:    Read GitHub issues, PRs, code search, repo metadata
+    Use:      Read GitHub issues, PRs, code search, repo metadata
     Activate: /mcp-on github
 
   • postgres
-    Use:    Read-only SQL queries against a PostgreSQL database
+    Use:      Read-only SQL queries against a PostgreSQL database
     Activate: /mcp-on postgres
 ```
 
@@ -69,7 +73,7 @@ Disable:     /mcp-off github
 
 ## Your Task
 
-1. Read `opencode.json` → `mcp` block (active MCPs)
+1. Read `opencode.json` → `mcp.servers` (V2) or `mcp` (V1) for active MCPs
 2. Read `.opencode/mcp.optional.json` if it exists (optional MCPs)
 3. Filter by `$ARGUMENTS` if provided (`active` / `optional` / name)
 4. For each MCP, show: name, type, command (if local), env vars required, description, use-when
@@ -78,7 +82,7 @@ Disable:     /mcp-off github
 
 ## File locations
 
-- Active MCPs: `<project>/opencode.json` → `mcp` block
+- Active MCPs: `<project>/opencode.json` → `mcp.servers` (V2) or `mcp` (V1)
 - Optional MCPs: `<project>/.opencode/mcp.optional.json` (NOT loaded by opencode — it's a template)
 
 If `mcp.optional.json` doesn't exist, show only active and note "No optional MCPs available".

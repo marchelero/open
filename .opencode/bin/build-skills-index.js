@@ -19,11 +19,14 @@ const SKILLS_DIR = path.join(__dirname, '..', '..', '.opencode', 'skills');
 const OUT_MD = path.join(SKILLS_DIR, 'INDEX.md');
 
 const CATEGORIES = [
-  { name: 'Code patterns',   match: /^(coding-standards|frontend-patterns|backend-patterns)$/ },
-  { name: 'API / Design',    match: /^(api-design|error-handling)$/ },
-  { name: 'Process',         match: /^(git-workflow|tdd-workflow|verification-loop|intent-driven-development|task-decomposition)$/ },
-  { name: 'Security',        match: /^security-review$/ },
-  { name: 'Tools',           match: /^(documentation-lookup|mcp-server-patterns)$/ },
+  { name: 'UI / Frontend',   match: /(^ui-|design|accessib|frontend|react|vue|svelte|angular|motion|css|a11y|mobile|flutter|visual)/ },
+  { name: 'Backend / Data',  match: /(backend|database|postgres|mysql|sqlite|turso|clickhouse|redis|caching|drizzle|api-|graphql|fastapi|django|nestjs|spring|dotnet|java|kotlin|golang|rust|python|php|typescript|javascript|firebase|supabase|message-queue|microservice|realtime|webassembly)/ },
+  { name: 'Testing',         match: /(test|tdd|eval|coverage|verification)/ },
+  { name: 'Security / Auth', match: /(security|compliance|secret|auth|stripe|clerk|dependency)/ },
+  { name: 'Infra / Deploy',  match: /(docker|kubernetes|k8s|deploy|vercel|railway|pipeline|ci-|edge|cloud|iac|observability|monorepo|environment|migration|database-migrations)/ },
+  { name: 'Docs / Content',  match: /(doc|pdf|pptx|xlsx|markdown|manual|writing|convert|archify|graph|diagram|user-manual|montage)/ },
+  { name: 'AI / LLM',        match: /(^ai-|llm|mcp|prompt|embedding|rag|agent-evals)/ },
+  { name: 'Process / Meta',  match: /(git|workflow|task|plan|refactor|debug|error|performance|codebase|memory|skill|agent|pack|router|caveman|self-|intent|changelog|contract|feature|architecture|hexagonal|monorepo|standards|commit|research|search|grill)/ },
 ];
 
 function categorize(name) {

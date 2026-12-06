@@ -223,6 +223,12 @@ function t1() {
   if (sk === EXPECT_SKILLS) ok('skills: ' + sk + ' (todas, no se filtran)');
   else bad('skills=' + sk + ', se esperaba ' + EXPECT_SKILLS);
 
+  // archify/SKILL.md tells the model to read `examples/`; `test/` is dev-only.
+  if (fs.existsSync(path.join(t1, '.opencode', 'skills', 'archify', 'examples'))) ok('archify/examples copiado (lo referencia SKILL.md)');
+  else bad('archify/examples ausente: SKILL.md apunta a un directorio que no existe');
+  if (!fs.existsSync(path.join(t1, '.opencode', 'skills', 'archify', 'test'))) ok('archify/test no se copia (dev-only)');
+  else bad('archify/test copiado de mas');
+
   const nest = getNesting(t1);
   if (nest.length === 0) ok('sin anidados residuales (.opencode/.opencode)');
   else bad('anidados: ' + nest.join(', '));
