@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * scaffold-new-skill.js - create .agents/skills/<name>/SKILL.md with frontmatter
+ * scaffold-new-skill.js - create .opencode/skills/<name>/SKILL.md with frontmatter
  *
  * Use when contributing a new skill to the pack. Validates the name
  * (lowercase, hyphens, no dots), refuses to overwrite, and produces
@@ -42,7 +42,7 @@ const DESCRIPTION = arg('--description', 'TODO: one-line description in third pe
 if (HELP || !SKILL_NAME) {
   console.log(`Usage: node .opencode/bin/scaffold-new-skill.js <name> [--triggers "t1,t2,t3"] [--description "..."] [--force] [--dry-run]
 
-Creates .agents/skills/<name>/SKILL.md with proper frontmatter.
+Creates .opencode/skills/<name>/SKILL.md with proper frontmatter.
 
 Name rules:
   - lowercase letters, digits, hyphens
@@ -69,7 +69,7 @@ const TRIGGERS = TRIGGERS_STR
   ? TRIGGERS_STR.split(',').map(s => s.trim()).filter(Boolean)
   : [];
 
-const SKILLS_DIR = path.join(CWD, '.agents', 'skills');
+const SKILLS_DIR = path.join(CWD, '.opencode', 'skills');
 const SKILL_DIR = path.join(SKILLS_DIR, SKILL_NAME);
 const SKILL_FILE = path.join(SKILL_DIR, 'SKILL.md');
 
@@ -143,5 +143,5 @@ console.log(`Created: ${path.relative(CWD, SKILL_FILE)} (${CONTENT.split('\n').l
 console.log(`\nNext:`);
 console.log(`  1. Edit the description and triggers in the frontmatter`);
 console.log(`  2. Replace the TODO sections`);
-console.log(`  3. Run \`node .opencode/bin/build-skills-index.js\` to refresh .agents/skills/INDEX.md`);
+console.log(`  3. Run \`node .opencode/bin/build-skills-index.js\` to refresh .opencode/skills/INDEX.md`);
 console.log(`  4. Run \`node .opencode/bin/validate-frontmatter.js\` to check the frontmatter`);

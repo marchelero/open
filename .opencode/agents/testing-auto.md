@@ -1,5 +1,6 @@
 ---
 description: "Automated test generator that creates unit, integration, and E2E tests."
+triggers: ["generate tests", "test suite", coverage, e2e, fixtures]
 mode: subagent
 steps: 40
 permissions:

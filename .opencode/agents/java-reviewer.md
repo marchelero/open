@@ -1,5 +1,6 @@
 ---
 description: "Expert Java code reviewer for Spring Boot and Quarkus projects."
+triggers: [java, reviewer, review, "code review", audit, "quality gate", boot, quarkus]
 mode: subagent
 steps: 40
 permissions:

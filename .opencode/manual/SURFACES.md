@@ -13,7 +13,7 @@ El pack expone cuatro superficies para las capacidades. Elegir la correcta es un
 
 ¿Es conocimiento/contexto que el agente debe APLICAR cuando es relevante
 (convenciones REST, patrones de error, disciplina TDD)?
-  └─ SÍ → SKILL (.agents/skills/<nombre>/SKILL.md, capa 3 bajo demanda)
+  └─ SÍ → SKILL (.opencode/skills/<nombre>/SKILL.md, capa 3 bajo demanda)
   └─ NO ↓
 
 ¿Es una acción discreta que el agente LLAMA y que puede tener efectos
@@ -49,7 +49,7 @@ system prompt y permisos (revisión de código, auditoría de seguridad, plannin
 
 ### 2. Skill (capa 3, bajo demanda)
 
-**Dónde**: `.agents/skills/<nombre>/SKILL.md` (o instaladas por el usuario en `.agents/skills/`)
+**Dónde**: `.opencode/skills/<nombre>/SKILL.md` (o instaladas por el usuario en `.opencode/skills/`)
 
 **Coste de tokens**: cero hasta que el agente decide cargarla (vía catálogo `<available_skills>` + tool `skill`).
 

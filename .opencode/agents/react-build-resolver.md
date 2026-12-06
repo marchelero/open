@@ -1,5 +1,6 @@
 ---
 description: "Diagnose and fix React build failures across Vite, webpack, Next.js, CRA, Parcel, esbuild, and Bun."
+triggers: [react, build, resolver, "build error", "compile error", "fix build", "type error", diagnose, fix, failures]
 mode: subagent
 steps: 40
 permissions:

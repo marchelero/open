@@ -149,7 +149,7 @@ Most commonly auto-loaded:
 - `verification-loop` — post-change validation
 - `coding-standards` — shared floor (naming, immutability, code quality)
 
-For the full catalog: `/list-skills` or `.agents/skills/INDEX.md`.
+For the full catalog: `/list-skills` or `.opencode/skills/INDEX.md`.
 
 ## Conventions (enforced, not optional)
 
@@ -185,7 +185,7 @@ node .opencode/bin/build-agents-index.js       # refresh catalog
 
 Add a new skill:
 ```bash
-mkdir .agents/skills/<name>
+mkdir .opencode/skills/<name>
 # Create <name>/SKILL.md
 # Required frontmatter:
 #   name: <name>

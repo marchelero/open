@@ -1,6 +1,7 @@
 ---
 hidden: true
 description: "Generates mock APIs for testing without a backend."
+triggers: [api, mocker, generates, mock, apis, testing, backend]
 mode: subagent
 steps: 40
 permissions:

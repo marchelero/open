@@ -1,5 +1,6 @@
 ---
 description: "Django/Python build, migration, and dependency error resolution specialist."
+triggers: [django, build, resolver, "build error", "compile error", "fix build", "type error", djangopython, migration, dependency]
 mode: subagent
 steps: 40
 permissions:

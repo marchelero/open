@@ -1,5 +1,6 @@
 ---
 description: "Build and TypeScript error resolution specialist."
+triggers: ["build error", "compile error", "fix build", "type error"]
 mode: subagent
 steps: 40
 permissions:

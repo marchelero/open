@@ -1,5 +1,6 @@
 ---
 description: "Reviews FastAPI apps for async correctness, DI, Pydantic schemas, security, OpenAPI, and production readiness."
+triggers: [fastapi, reviewer, review, "code review", audit, "quality gate", reviews, apps, async, correctness]
 mode: subagent
 steps: 40
 permissions:

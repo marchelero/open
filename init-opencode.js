@@ -11,20 +11,20 @@
  *
  * UPGRADE (re-installing over an older version)
  *   Running it again on a path that already has the pack replaces every
- *   pack-managed file with the new version. `.agents/skills/` is NEVER pruned:
+ *   pack-managed file with the new version. User skills are NEVER pruned:
  *   pack skills are refreshed, and skills the project added are kept and
  *   reported. Each install writes `.opencode/.pack-manifest.json`; on the next
  *   install, files listed there that the new pack no longer ships are removed
  *   (obsolete leftovers), without ever touching user files. For a manifest-less
  *   old install, `--prune` performs that cleanup once, removing any `.opencode/`
  *   file the new pack no longer ships (agents/commands included) — never
- *   `.agents/skills/` or `docs/`. It prints every path it removes.
+ *   `.opencode/skills/`, `.agents/skills/` or `docs/`. It prints every path it removes.
  *
  * WHAT IT DOES NOT DO
  *   - No junctions / symlinks: opencode >=1.14 reads .opencode/agents/ and
- *     .agents/skills/ natively, so .opencode/agent and .opencode/skill stay
+ *     .opencode/skills/ and .agents/skills/ natively, so .opencode/agent and .opencode/skill stay
  *     absent (smoke-test asserts this).
- *   - No skill filtering: all 64 skills are always copied (Q3). Only language
+ *   - No skill filtering: every skill is always copied (Q3). Only language
  *     agents are filtered by stack; process / multi-stack agents are always
  *     kept.
  *   - No root README: out of scope for this phase.
@@ -33,7 +33,7 @@
  *   1. root files       opencode.json (merge), .gitignore (merge), skills-lock.json
  *   2. .opencode/       filtered agents, commands, bin, manual, plugins, AGENTS.md,
  *                       templates, AGENTS_INDEX.md
- *   3. .agents/         all skills + router + INDEX.md
+ *   3. .opencode/skills/ all skills + router + INDEX.md (native V2 path)
  *   4. docs/            skeleton unless --skip-docs
  *   5. regenerate       ## Counts + AGENTS_INDEX + skills/INDEX in the installed project
  *   6. npm plugins      unless --skip-install
@@ -199,7 +199,7 @@ function usage() {
   console.log('  --no-graph  no intenta instalar/construir el grafo Graphify (opt-in)');
   console.log('  --prune   limpieza forzada de una instalacion vieja: borra TODO archivo');
   console.log('            de .opencode/ que el pack nuevo ya no trae (incluye agents/commands).');
-  console.log('            Nunca toca .agents/skills/ ni docs/. Imprime cada borrado.');
+  console.log('            Nunca toca tus skills ni docs/. Imprime cada borrado.');
 }
 
 // ---------------------------------------------------------------------------
@@ -359,7 +359,7 @@ const PACK_MANIFEST = '.opencode/.pack-manifest.json';
 // upgrade state / deps). NOTE: --prune also removes project-local agents/commands
 // that are not in the pack, so it is opt-in and prints every deletion.
 const PRUNE_KEEP = new Set(['.opencode/.stack', '.opencode/.pack-manifest.json', '.opencode/.deps-guard.lock']);
-const PRUNE_KEEP_PREFIXES = ['.opencode/node_modules/', '.opencode/logs/', '.opencode/state/'];
+const PRUNE_KEEP_PREFIXES = ['.opencode/node_modules/', '.opencode/logs/', '.opencode/state/', '.opencode/skills/'];
 
 /** Sorted posix-relative paths of every file under root (skips node_modules/.git,
  *  symlinks, and SKIP_FILE_NAMES), relative to `base`. */
@@ -659,7 +659,7 @@ function main() {
   console.log('Contenido del pack:');
   const pkAgents = countMd(path.join(packPath, '.opencode', 'agents'));
   const pkCommands = countMd(path.join(packPath, '.opencode', 'commands'));
-  const pkSkills = countDirs(path.join(packPath, '.agents', 'skills'));
+  const pkSkills = countDirs(path.join(packPath, '.opencode', 'skills'));
   const pkClis = countJs(path.join(packPath, '.opencode', 'bin'));
   const pkMcpNames = mcpNamesOf(path.join(packPath, 'opencode.json'));
   console.log('  - ' + pkAgents + ' agents especializados');
@@ -828,15 +828,16 @@ function main() {
   }
 
   // ============================================================
-  // FASE 3: .agents/ (SKILLS) - NUNCA SE FILTRAN
+  // FASE 3: SKILLS (viven dentro de .opencode/, ya copiadas en la fase 2)
   // ============================================================
   console.log('');
   console.log(DASH);
-  console.log('[3/7] Carpeta .agents/ (todas las skills)...');
+  console.log('[3/7] Skills (' + pkSkills + ' en .opencode/skills/)...');
   console.log(DASH);
-
-  copyItemSafe(path.join(packPath, '.agents'), path.join(projectPath, '.agents'),
-    '.agents/ (' + pkSkills + ' skills + router + INDEX.md; NO se filtran)');
+  console.log('  [OK] Copiadas con .opencode/ en la fase 2 (ruta nativa de opencode V2).');
+  if (fs.existsSync(path.join(projectPath, '.agents', 'skills'))) {
+    console.log('  [INFO] .agents/skills/ existe: se deja intacta (skills propias; opencode tambien las lee).');
+  }
 
   // --- Auto-limpieza de anidados ---
   // The historical bug (copy <dir> against an existing <dir>) left
@@ -856,8 +857,8 @@ function main() {
   // --- Skills propias del proyecto (no vienen del pack): NUNCA se borran ---
   let customSkills = [];
   try {
-    const packSkillsDir = path.join(packPath, '.agents', 'skills');
-    const projSkillsDir = path.join(projectPath, '.agents', 'skills');
+    const packSkillsDir = path.join(packPath, '.opencode', 'skills');
+    const projSkillsDir = path.join(projectPath, '.opencode', 'skills');
     const packNames = new Set(fs.readdirSync(packSkillsDir, { withFileTypes: true })
       .filter(e => e.isDirectory()).map(e => e.name));
     customSkills = fs.readdirSync(projSkillsDir, { withFileTypes: true })

@@ -1,5 +1,6 @@
 ---
 description: "Java/Maven/Gradle build, compilation, and dependency error resolution specialist."
+triggers: [java, build, resolver, "build error", "compile error", "fix build", "type error", javamavengradle, compilation, dependency]
 mode: subagent
 steps: 40
 permissions:

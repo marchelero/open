@@ -1,5 +1,6 @@
 ---
 description: "Documentation and codemap specialist. Use PROACTIVELY for updating codemaps and documentation."
+triggers: [docs, documentation, readme, codemap, changelog]
 mode: subagent
 steps: 40
 permissions:

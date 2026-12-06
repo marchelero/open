@@ -124,7 +124,7 @@ function renderMarkdown(agents) {
   const skillCount = counts ? counts.skills : 0;
   const cmdCount = counts ? counts.commands : 0;
 
-  lines.push(`- [Skills index](../.agents/skills/) — ${skillCount} starter-pack skills (see \`.agents/skills/INDEX.md\` for the full list)`);
+  lines.push(`- [Skills index](../.opencode/skills/) — ${skillCount} starter-pack skills (see \`.opencode/skills/INDEX.md\` for the full list)`);
   lines.push(`- [Commands index](../.opencode/commands/) — ${cmdCount} starter-pack commands`);
   lines.push('- `/list-agents` — interactive catalog with filters');
   lines.push('');

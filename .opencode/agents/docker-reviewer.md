@@ -1,6 +1,7 @@
 ---
 hidden: true
 description: "Expert Dockerfile and docker-compose reviewer for security, image size, layer caching, multi-stage builds, and runtime best practices."
+triggers: [docker, reviewer, review, "code review", audit, "quality gate", dockerfile, docker-compose, security, image]
 mode: subagent
 steps: 40
 permissions:

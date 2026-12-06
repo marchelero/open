@@ -44,7 +44,7 @@ route each part.
 |---|---|
 | command | print it verbatim, e.g. `/flow-feature "…"` |
 | agent | `@<agent>` |
-| skill | `skill <name>` (works even for non-advertised skills; see `.agents/skills/INDEX.md`) |
+| skill | `skill <name>` (works even for non-advertised skills; see `.opencode/skills/INDEX.md`) |
 
 | Intent | Command |
 |---|---|

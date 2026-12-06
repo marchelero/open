@@ -1,5 +1,6 @@
 ---
 description: "PyTorch runtime, CUDA, and training error resolution specialist."
+triggers: [pytorch, build, resolver, "build error", "compile error", "fix build", "type error", runtime, cuda, error]
 mode: subagent
 steps: 40
 permissions:

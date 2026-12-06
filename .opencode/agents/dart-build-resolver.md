@@ -1,5 +1,6 @@
 ---
 description: "Dart/Flutter build, analysis, and dependency error resolution specialist."
+triggers: [dart, build, resolver, "build error", "compile error", "fix build", "type error", dartflutter, analysis, dependency]
 mode: subagent
 steps: 40
 permissions:

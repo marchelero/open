@@ -112,6 +112,13 @@ function kFiles(c) {
   return { ok: true, detail: (c.files || []).length + ' ficheros' }
 }
 
+/** Inverse of `files`: none of the paths may exist (dead surface guard). */
+function kNoFiles(c) {
+  const present = (c.files || []).filter(f => fs.existsSync(path.join(ROOT, f)))
+  if (present.length) return { ok: false, detail: 'siguen existiendo: ' + present.join(', ') }
+  return { ok: true, detail: '0 rutas' }
+}
+
 function kPresent(c) {
   const { text, missing } = readAll(c.files)
   if (missing.length) return { ok: false, detail: 'faltan: ' + missing.join(', ') }
@@ -204,7 +211,7 @@ function kHeading(c) {
 const CATALOG_COMMANDS = ['list-agents', 'list-skills', 'list-mcps', 'start-here']
 const CATALOG_FILES = [
   '.opencode/AGENTS_INDEX.md',
-  '.agents/skills/INDEX.md',
+  '.opencode/skills/INDEX.md',
   'README.md',
   '.opencode/manual/COMMANDS.md',
 ]
@@ -212,7 +219,7 @@ const CATALOG_FILES = [
 function kOrphan() {
   const agentsDir = path.join(ROOT, '.opencode', 'agents')
   const commandsDir = path.join(ROOT, '.opencode', 'commands')
-  const skillsDir = path.join(ROOT, '.agents', 'skills')
+  const skillsDir = path.join(ROOT, '.opencode', 'skills')
   const listMd = (d) => { try { return fs.readdirSync(d).filter(f => f.endsWith('.md')).map(f => f.replace(/\.md$/, '')) } catch { return [] } }
 
   const agents = listMd(agentsDir)
@@ -495,6 +502,7 @@ function kPolicies(c) {
 
 const KINDS = {
   files: kFiles,
+  noFiles: kNoFiles,
   present: kPresent,
   absent: kAbsent,
   count: kCount,

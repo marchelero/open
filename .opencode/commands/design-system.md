@@ -1,67 +1,30 @@
 ---
-description: "Generar o revisar design system del proyecto. Carga ui-ux-pro-max para palettes, tipografía, estilos, y patrones de diseño."
-agent: code-reviewer
+description: "Generar o auditar el design system del proyecto: tokens, escala tipografica, spacing, color, dark mode y consistencia visual."
+agent: build
 ---
 
-# Design System Command
+# Design System
 
-Generar o revisar design system del proyecto: $ARGUMENTS
+Carga la skill `ui-design` y trabaja con sus secciones §1 (token stack), §2 (las cuatro escalas), §7 (dirección
+visual) y §9 (rutina de auditoría). Para cumplimiento de contraste/foco/teclado, `accessibility`.
 
-## Tu Task
+## Modo generar
 
-1. **Cargar skill**: `ui-ux-pro-max` + `anthropic-frontend-design`
-2. **Detectar stack** del proyecto (React/Vue/Svelte/Flutter/etc)
-3. **Analizar UI existente** o **generar nuevo design system**
+1. Escanea CSS/Tailwind/styled-components y extrae lo que ya existe: colores, tipografía, spacing, radios, sombras, breakpoints.
+2. Propón el token stack (primitivos → semánticos → de componente) y detecta duplicados (4+ grises = colapsar).
+3. Entrega `design-tokens.json` (o custom properties) + `DESIGN.md` con la razón de cada decisión. Sin dependencias.
 
-## Para Nuevo Proyecto
+## Modo auditar
 
-```bash
-# Detectar stack
-cat package.json | grep -E "react|vue|svelte|angular" 
+Puntúa 0–10 con evidencia `file:line`: consistencia de color, jerarquía tipográfica, ritmo de spacing, consistencia
+de componentes, responsive, dark mode, motion, accesibilidad, densidad, polish.
 
-# Generar design system
-ui-ux-pro-max search "<product_type> <industry>" --design-system
-```
+## Modo slop-check
 
-## Para Proyecto Existente
-
-1. Leer archivos CSS/SCSS/Tailwind/styled-components
-2. Verificar consistencia de:
-   - [ ] Colores semánticos (no hex hardcoded)
-   - [ ] Tipografía (type scale consistente)
-   - [ ] Espaciado (spacing tokens)
-   - [ ] Border radius consistente
-   - [ ] Shadow tokens
-   - [ ] Breakpoints responsive
+Busca los tells de UI generada listados en `ui-design` §7 (cream + serif + terracota, SaaS-card kit, eyebrow en
+mayúsculas, `→` en CTAs, fade-up por sección) y di cuáles son elección y cuáles default.
 
 ## Output
 
-### Nuevo Design System
-```markdown
-## Color Palette
-- Primary: #XXX
-- Secondary: #XXX
-- Neutrals: #XXX
-
-## Typography
-- Headings: Font Family
-- Body: Font Family
-- Scale: 12/14/16/20/24/32/48
-
-## Spacing
-- xs: 4px, sm: 8px, md: 16px, lg: 24px, xl: 32px
-```
-
-### Review de Existente
-```
-[CONSISTENCY] archivo:línea
-Issue: Color hardcoded #D97757 en vez de token
-Fix: Usar var(--color-primary)
-```
-
-## Arguments
-
-$ARGUMENTS:
-- "new" para generar nuevo design system
-- "review" para revisar existente
-- archivos específicos a analizar
+- Nuevo sistema: `DESIGN.md` + `design-tokens.json`.
+- Auditoría: tabla `dimension | score | evidencia (file:line) | fix`.

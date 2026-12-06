@@ -1,5 +1,6 @@
 ---
 description: "Analyzes code quality: comment accuracy, test coverage in PRs, silent failures, and swallowed errors."
+triggers: [quality, analyzer, analyzes, comment, accuracy, test, coverage, prs, silent, failures]
 mode: subagent
 steps: 40
 permissions:

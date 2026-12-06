@@ -1,5 +1,6 @@
 ---
 description: "Expert PHP reviewer: PSR-12, types, Eloquent, security, performance. Use for all PHP code changes."
+triggers: [php, reviewer, review, "code review", audit, "quality gate", psr-12, types, eloquent, security]
 mode: subagent
 steps: 40
 permissions:

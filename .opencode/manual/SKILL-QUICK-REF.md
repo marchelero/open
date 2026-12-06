@@ -8,8 +8,7 @@ Resúmenes de 1 línea para skills frecuentes. Evita re-leer SKILL.md completo c
 | `frontend-patterns` | React hooks, components, state, forms | Cualquier React/JSX/TSX |
 | `vercel-react-best-practices` | 70 reglas performance React/Next.js | Optimizar rendimiento |
 | `vercel-composition-patterns` | Compound components, render props | Refactorizar componentes |
-| `anthropic-frontend-design` | Diseño visual distintivo | Nuevo UI o redesign |
-| `ui-ux-pro-max` | Palettes, tipografía, estilos, UX | Design system, UI audit |
+| `ui-design` | Tokens, escalas, polish y dirección visual | Cualquier trabajo de UI |
 
 ## Backend
 | Skill | Qué hace | Cuándo usar |

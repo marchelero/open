@@ -1,5 +1,6 @@
 ---
 description: "Expert GraphQL schema and resolver reviewer for API design, security, performance, and best practices."
+triggers: [graphql, reviewer, review, "code review", audit, "quality gate", schema, resolver, api, design]
 mode: subagent
 steps: 40
 permissions:

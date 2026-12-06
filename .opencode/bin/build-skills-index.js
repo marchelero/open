@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /**
- * build-skills-index.js - regenerate .agents/skills/INDEX.md
+ * build-skills-index.js - regenerate .opencode/skills/INDEX.md
  *
- * Reads all SKILL.md files in .agents/skills subdirs, extracts the
+ * Reads all SKILL.md files in .opencode/skills (+ .agents/skills) subdirs, extracts the
  * description and triggers from frontmatter, and writes a sorted INDEX.md.
  *
  * Usage:
@@ -15,7 +15,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const SKILLS_DIR = path.join(__dirname, '..', '..', '.agents', 'skills');
+const SKILLS_DIR = path.join(__dirname, '..', '..', '.opencode', 'skills');
 const OUT_MD = path.join(SKILLS_DIR, 'INDEX.md');
 
 const CATEGORIES = [
@@ -161,7 +161,7 @@ function renderMarkdown(skills) {
     lines.push('## Counts');
     lines.push('');
     lines.push('> Auto-managed by `.opencode/bin/counts.js`. Do not edit by hand.');
-    lines.push('> Regenerate: `node .opencode/bin/counts.js --update .agents/skills/INDEX.md`');
+    lines.push('> Regenerate: `node .opencode/bin/counts.js --update .opencode/skills/INDEX.md`');
     lines.push('');
     lines.push(`- **${counts.agents}** agents`);
     lines.push(`- **${counts.commands}** commands`);

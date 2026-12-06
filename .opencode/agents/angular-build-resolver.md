@@ -1,5 +1,6 @@
 ---
 description: "Diagnose and fix Angular build failures: ng build/serve/test, CLI workspace, Ivy, esbuild, SSR, standalone."
+triggers: [angular, build, resolver, "build error", "compile error", "fix build", "type error", diagnose, fix, failures]
 mode: subagent
 steps: 40
 permissions:

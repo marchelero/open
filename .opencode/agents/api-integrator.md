@@ -1,5 +1,6 @@
 ---
 description: "Connects external services (Stripe, Twilio, SendGrid, Resend, OpenAI). Use when the app must call an API."
+triggers: [api, integrator, connects, external, services, stripe, twilio, sendgrid, resend, openai]
 mode: subagent
 steps: 40
 permissions:

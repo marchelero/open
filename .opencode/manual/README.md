@@ -12,7 +12,7 @@
 
 - **68** agents (.opencode/agents)
 - **67** commands (.opencode/commands)
-- **107** skills (.agents/skills)
+- **102** skills (.opencode/skills)
 - **27** native CLIs (.opencode/bin)
 - **1** npm plugins + **4** local plugin(s)
 - **1** active MCPs + **13** optional MCP(s)
@@ -85,14 +85,14 @@ node .opencode/bin/counts.js                  # --json / --update <files> / --ch
 node .opencode/bin/instinct.js                # add/status/projects/promote/evolve/export/import
 node .opencode/bin/refresh-project.js         # regenera docs/PROJECT.md (--status, --auto, --dry-run, --check)
 node .opencode/bin/build-agents-index.js      # regenera .opencode/AGENTS_INDEX.md
-node .opencode/bin/build-skills-index.js      # regenera .agents/skills/INDEX.md
+node .opencode/bin/build-skills-index.js      # regenera .opencode/skills/INDEX.md
 node .opencode/bin/measure-tokens.js --digest # regenera .opencode/catalog-digest.json (índice condensado del router)
 node .opencode/bin/measure-tokens.js --digest --check   # gate de frescura del digest (CI, Win+Linux)
 node .opencode/bin/measure-tokens.js --catalog-report   # descripciones por longitud (reporte de coste)
 node .opencode/bin/state.js                   # recovery state por command
 node .opencode/bin/setup-mcp.js               # wizard interactivo para activar MCPs opcionales
 node .opencode/bin/scaffold-new-project.js    # scaffold <name>  (crea docs/{prds,plans,...} + PROJECT.md)
-node .opencode/bin/scaffold-new-skill.js      # scaffold <name>  (crea .agents/skills/<name>/SKILL.md)
+node .opencode/bin/scaffold-new-skill.js      # scaffold <name>  (crea .opencode/skills/<name>/SKILL.md)
 node .opencode/bin/scaffold-new-agent.js      # scaffold <name>  (crea .opencode/agents/<name>.md)
 node .opencode/bin/install-plugins.js         # postinstall npm (idempotente)
 ```

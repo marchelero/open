@@ -59,7 +59,7 @@ const countFiles = (dir, ext) =>
   fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => f.endsWith(ext)).length : 0;
 const EXPECT_AGENTS_ALL = countFiles(path.join(PACK, '.opencode', 'agents'), '.md');
 const EXPECT_COMMANDS = countFiles(path.join(PACK, '.opencode', 'commands'), '.md');
-const EXPECT_SKILLS = countDirs(path.join(PACK, '.agents', 'skills'), 'SKILL.md');
+const EXPECT_SKILLS = countDirs(path.join(PACK, '.opencode', 'skills'), 'SKILL.md');
 
 const results = [];
 let pass = 0;
@@ -119,7 +119,7 @@ function listMd(dir) {
 }
 
 function skillDirs(p) {
-  const d = path.join(p, '.agents', 'skills');
+  const d = path.join(p, '.opencode', 'skills');
   try { return fs.readdirSync(d, { withFileTypes: true }).filter(e => e.isDirectory()); } catch { return []; }
 }
 
@@ -416,7 +416,7 @@ function t7() {
 
   const skillCode = runNodeIn(t7, 'scaffold-new-skill.js',
     ['zz-scaffold-skill', '--description', 'Scaffolded skill for the installer test.']);
-  if (fs.existsSync(path.join(t7, '.agents', 'skills', 'zz-scaffold-skill', 'SKILL.md'))) {
+  if (fs.existsSync(path.join(t7, '.opencode', 'skills', 'zz-scaffold-skill', 'SKILL.md'))) {
     ok('scaffold-new-skill crea el archivo');
   } else {
     bad('scaffold-new-skill no creo nada (exit ' + skillCode + ')');

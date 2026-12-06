@@ -21,7 +21,7 @@ Aplicado a tu día a día, el pack cubre **cuatro prácticas** a la vez:
 
 - **68** agents (.opencode/agents)
 - **67** commands (.opencode/commands)
-- **107** skills (.agents/skills)
+- **102** skills (.opencode/skills)
 - **27** native CLIs (.opencode/bin)
 - **1** npm plugins + **4** local plugin(s)
 - **1** active MCPs + **13** optional MCP(s)
@@ -60,7 +60,7 @@ El instalador **detecta el stack** del proyecto (`package.json` → node, `pypro
 Volver a correr el instalador **reemplaza** los archivos del pack por la versión nueva y **conserva tus skills** (las propias del proyecto se detectan y se reportan). Además limpia los obsoletos de una versión vieja:
 
 - **Con manifest** (`.opencode/.pack-manifest.json`, lo escribe cada instalación): el borrado de archivos obsoletos es automático.
-- **Sin manifest** (una versión anterior a esta feature): una pasada con `--prune` limpia los obsoletos de `.opencode/` (agents/commands incluidos). Nunca toca `.agents/skills/`, `docs/`, ni tu `opencode.json`/`.gitignore`.
+- **Sin manifest** (una versión anterior a esta feature): una pasada con `--prune` limpia los obsoletos de `.opencode/` (agents/commands incluidos). Nunca toca `.opencode/skills/`, `docs/`, ni tu `opencode.json`/`.gitignore`.
 
 ```bash
 node init-opencode.js --project-path "C:\mi-proyecto" --prune
@@ -139,7 +139,7 @@ Funciona sin red ni secretos; con `/route` como punto de entrada.
 ├── .github/workflows/ci.yml   Gate de CI (Windows + Linux)
 ├── evals/                     Casos de regresión (invariantes + routing)
 ├── docs/                      PRDs, planes, reports, auditorías, sesiones
-├── .agents/skills/            Skills + el router (dispatcher)
+├── .opencode/skills/            Skills + el router (dispatcher)
 └── .opencode/
     ├── AGENTS.md              Reglas globales de comportamiento (la "ley")
     ├── agents/                Agents

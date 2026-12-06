@@ -1,5 +1,6 @@
 ---
 description: "Expert Svelte 5 / SvelteKit reviewer: runes, snippets, events, bind:value, and SvelteKit patterns."
+triggers: [svelte, reviewer, review, "code review", audit, "quality gate", sveltekit, runes, snippets, events]
 mode: subagent
 steps: 40
 permissions:

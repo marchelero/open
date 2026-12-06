@@ -1,5 +1,6 @@
 ---
 description: "Expert Vue 3 / Nuxt 3 reviewer: Composition API, reactivity, <script setup>, v-model, Suspense, Pinia."
+triggers: [vue, reviewer, review, "code review", audit, "quality gate", nuxt, composition, api, reactivity]
 mode: subagent
 steps: 40
 permissions:

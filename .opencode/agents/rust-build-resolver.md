@@ -1,5 +1,6 @@
 ---
 description: "Fixes Rust cargo, borrow checker, and Cargo.toml errors with minimal changes. Use when Rust builds fail."
+triggers: [rust, build, resolver, "build error", "compile error", "fix build", "type error", fixes, cargo, borrow]
 mode: subagent
 steps: 40
 permissions:

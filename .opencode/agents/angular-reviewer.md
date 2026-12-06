@@ -1,5 +1,6 @@
 ---
 description: "Expert Angular reviewer: RxJS, signals, OnPush, DI, zone.js boundaries, templates, and accessibility."
+triggers: [angular, reviewer, review, "code review", audit, "quality gate", rxjs, signals, onpush, zone.js]
 mode: subagent
 steps: 40
 permissions:

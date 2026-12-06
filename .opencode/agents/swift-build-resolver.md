@@ -1,5 +1,6 @@
 ---
 description: "Swift/Xcode build, compilation, and dependency error resolution specialist."
+triggers: [swift, build, resolver, "build error", "compile error", "fix build", "type error", swiftxcode, compilation, dependency]
 mode: subagent
 steps: 40
 permissions:

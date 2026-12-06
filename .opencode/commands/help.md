@@ -102,7 +102,7 @@ Most-loaded skills:
   security-review      — OWASP Top 10, secrets, injection
   task-decomposition   — turn a PRD into a DAG
 
-Full catalog: /list-skills  or  .agents/skills/INDEX.md
+Full catalog: /list-skills  or  .opencode/skills/INDEX.md
 ```
 
 **`commands`**: list 10 most-useful commands grouped by flow.

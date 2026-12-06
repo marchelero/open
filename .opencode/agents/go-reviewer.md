@@ -1,5 +1,6 @@
 ---
 description: "Expert Go reviewer: idioms, concurrency, errors, performance. MUST BE USED for Go projects."
+triggers: [reviewer, review, "code review", audit, "quality gate", idioms, concurrency, errors, performance]
 mode: subagent
 steps: 40
 permissions:

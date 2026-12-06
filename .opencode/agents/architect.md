@@ -1,5 +1,6 @@
 ---
 description: "Software architecture specialist for system design, scalability, and technical decision-making."
+triggers: [architecture, "system design", trade-offs, scalability, adr]
 mode: subagent
 steps: 40
 permissions:

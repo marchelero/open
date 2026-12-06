@@ -84,6 +84,28 @@ function singular(t) {
   return w;
 }
 
+// Spanish request → English catalog term. Triggers/descriptions are written in
+// English, so a Spanish prompt otherwise matches nothing (BM25 has no semantics).
+const ES_EN = {
+  seguridad: 'security', seguro: 'security', vulnerabilidad: 'vulnerability',
+  revisa: 'review', revisar: 'review', revision: 'review', audita: 'audit', auditoria: 'audit',
+  rendimiento: 'performance', optimiza: 'optimize', optimizar: 'optimize', lento: 'latency',
+  prueba: 'test', pruebas: 'test', testear: 'test', cobertura: 'coverage',
+  migra: 'migrate', migrar: 'migrate', migracion: 'migration', actualiza: 'update',
+  documentacion: 'documentation', documenta: 'document', documento: 'document',
+  arregla: 'fix', arreglar: 'fix', corrige: 'fix', rompe: 'broken', falla: 'error',
+  construye: 'build', construir: 'build', compila: 'compile', compilacion: 'compile',
+  disena: 'design', disenar: 'design', diseno: 'design', estilo: 'style',
+  planifica: 'plan', planificar: 'plan', requisitos: 'requirement', requisito: 'requirement',
+  refactoriza: 'refactor', refactorizar: 'refactor', limpia: 'cleanup', duplicado: 'duplication',
+  despliega: 'deploy', despliegue: 'deployment', infraestructura: 'infrastructure',
+  base: 'database', datos: 'data', esquema: 'schema', consulta: 'query',
+  interfaz: 'ui', accesibilidad: 'accessibility', componente: 'component', formulario: 'form',
+  analiza: 'analyze', analisis: 'analysis', explica: 'explain', verifica: 'verify',
+  valida: 'validate', genera: 'generate', crea: 'create', elimina: 'remove', borra: 'delete',
+  incidente: 'incident', caida: 'outage', produccion: 'production',
+}
+
 function tokenize(text) {
   if (text === undefined || text === null) return [];
   let s = foldDiacritics(String(text));
@@ -99,6 +121,8 @@ function tokenize(text) {
     if (!t || t.length < 2) continue;
     if (STOPWORDS.has(t)) continue;
     out.push(t);
+    const en = ES_EN[t];
+    if (en && en !== t) out.push(en);
   }
   return out;
 }
@@ -139,15 +163,24 @@ function entryFromDigest(e) {
 // Single-file fast path: read the derived digest (1 file) instead of
 // re-reading + parsing 145 SKILL.md/agent files. Any problem degrades silently
 // to the authoritative source so the router stays correct.
+// Meta skills describe the pack itself, never the user's task: matching them is
+// always a false positive (the worst offender was `router` matching "routing").
+const META_SKILLS = new Set(['router', 'pack-reference', 'pack-governance', 'caveman', 'skill-optimizer'])
+const META_AGENTS = new Set(['harness-optimizer', 'loop-operator'])
+
 function loadEntries() {
+  let entries;
   if (digestLib) {
     const digest = digestLib.loadDigest();
-    if (digest && digest.entries.length > 0) {
-      return digest.entries.map(entryFromDigest);
-    }
+    if (digest && digest.entries.length > 0) entries = digest.entries.map(entryFromDigest);
   }
-  const cat = listCatalog();
-  return [...cat.skills.map(entryFromSkill), ...cat.agents.map(entryFromAgent)];
+  if (!entries) {
+    const cat = listCatalog();
+    entries = [...cat.skills.map(entryFromSkill), ...cat.agents.map(entryFromAgent)];
+  }
+  return entries.filter(
+    (e) => !(e.type === 'skill' && META_SKILLS.has(e.name)) && !(e.type === 'agent' && META_AGENTS.has(e.name))
+  );
 }
 
 function buildIndex(entries) {

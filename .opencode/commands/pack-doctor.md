@@ -62,7 +62,7 @@ done
 - **Excluir** paths con placeholders (`{name}`, `{slug}`, `YYYY-MM-DD`, `HHMM`, etc).
 
 ```bash
-grep -rohE '`[^`]+\.(md|ts|js|json|jsonc|yml|yaml)`' .opencode/commands/ .opencode/agents/ .agents/skills/ .opencode/AGENTS.md 2>/dev/null | tr -d '`' | sort -u | while read p; do
+grep -rohE '`[^`]+\.(md|ts|js|json|jsonc|yml|yaml)`' .opencode/commands/ .opencode/agents/ .opencode/skills/ .opencode/AGENTS.md 2>/dev/null | tr -d '`' | sort -u | while read p; do
   # Skip templates placeholders
   case "$p" in
     *"{name}"*|*"YYYY-MM-DD"*|*"HHMM"*|*"${ARGUMENTS}"*|*"YYYY"*|*"HHMM"*|*{slug}*) continue ;;
@@ -79,7 +79,7 @@ done
 
 ```bash
 find .opencode/agents -name "*.md" -exec wc -l {} \; | awk '$1 > 800 {print "WARN:", $2, $1, "lineas"}'
-find .agents/skills -name "SKILL.md" -exec wc -l {} \; | awk '$1 > 800 {print "WARN:", $2, $1, "lineas"}'
+find .opencode/skills -name "SKILL.md" -exec wc -l {} \; | awk '$1 > 800 {print "WARN:", $2, $1, "lineas"}'
 find .opencode/commands -name "*.md" -exec wc -l {} \; | awk '$1 > 400 {print "WARN:", $2, $1, "lineas"}'
 ```
 
@@ -88,7 +88,7 @@ find .opencode/commands -name "*.md" -exec wc -l {} \; | awk '$1 > 400 {print "W
 
 ```bash
 echo "Agents: $(ls .opencode/agents/*.md | wc -l)"
-echo "Skills: $(ls -d .agents/skills/*/ 2>/dev/null | wc -l)"
+echo "Skills: $(ls -d .opencode/skills/*/ 2>/dev/null | wc -l)"
 echo "Commands: $(ls .opencode/commands/*.md | wc -l)"
 echo "PRDs: $(ls docs/prds/*.md 2>/dev/null | wc -l)"
 echo "Reports: $(ls docs/reports/*.md 2>/dev/null | grep -v INDEX | wc -l)"
@@ -104,7 +104,7 @@ find docs/prds -name "*.md" -mtime +7 -exec grep -l "Status.*DRAFT" {} \;
 ```
 
 #### 10. Symlinks legacy (deben NO existir)
-- `.opencode/agent` y `.opencode/skill` fueron removidos: opencode >=1.14 descubre nativamente `.opencode/agents/` y `.agents/skills/`. Las junctions causaban doble registro de skills y en Windows se checkeaban como stubs de texto rotos por git.
+- `.opencode/agent` y `.opencode/skill` fueron removidos: opencode >=1.14 descubre nativamente `.opencode/agents/` y `.opencode/skills/`. Las junctions causaban doble registro de skills y en Windows se checkeaban como stubs de texto rotos por git.
 
 ```bash
 [ -e .opencode/agent ] && echo "FAIL: .opencode/agent no deberia existir (legacy)"

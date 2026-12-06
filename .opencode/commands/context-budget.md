@@ -17,7 +17,7 @@ Run `node .opencode/bin/context.js` to generate a context hygiene report.
 
 ## What it reports
 
-- **Skills available** — local (`.agents/skills/`) + global (`~/.config/opencode/skills/`), deduped
+- **Skills available** — local (`.opencode/skills/`) + global (`~/.config/opencode/skills/`), deduped
 - **Agents** — count + total bytes + token estimate (with explicit warning: "do not load all")
 - **Commands** — count + total bytes
 - **Sessions** — count + latest date (helps decide if `/session-start` will resume)

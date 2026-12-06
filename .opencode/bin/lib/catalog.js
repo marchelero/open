@@ -30,7 +30,13 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..', '..', '..');
-const SKILLS_DIR = path.join(ROOT, '.agents', 'skills');
+// Native V2 path first; `.agents/skills` stays readable for user-installed skills.
+const SKILL_DIRS = [path.join(ROOT, '.opencode', 'skills'), path.join(ROOT, '.agents', 'skills')];
+const SKILLS_DIR = SKILL_DIRS[0];
+
+function skillRoots() {
+  return SKILL_DIRS.filter((d) => fs.existsSync(d));
+}
 const AGENTS_DIR = path.join(ROOT, '.opencode', 'agents');
 const COMMANDS_DIR = path.join(ROOT, '.opencode', 'commands');
 
@@ -165,27 +171,29 @@ function normalizeTriggers(v) {
 }
 
 function listSkills() {
-  if (!fs.existsSync(SKILLS_DIR)) return [];
-  return fs
-    .readdirSync(SKILLS_DIR)
-    .filter((f) => isDir(path.join(SKILLS_DIR, f)))
-    .map((dirName) => {
-      const skillFile = path.join(SKILLS_DIR, dirName, 'SKILL.md');
-      if (!fs.existsSync(skillFile)) return null;
+  const seen = new Set();
+  const out = [];
+  for (const dir of skillRoots()) {
+    for (const dirName of fs.readdirSync(dir)) {
+      if (seen.has(dirName)) continue;
+      if (!isDir(path.join(dir, dirName))) continue;
+      const skillFile = path.join(dir, dirName, 'SKILL.md');
+      if (!fs.existsSync(skillFile)) continue;
+      seen.add(dirName);
       const stat = fs.statSync(skillFile);
       const content = fs.readFileSync(skillFile, 'utf8');
       const fm = parseFrontmatter(content) || {};
-      return {
+      out.push({
         name: dirName,
         path: relPosix(skillFile),
         description: (fm.description || '').trim(),
         triggers: normalizeTriggers(fm.triggers),
         advertised: isAdvertised(content, fm, 'skill'),
         bytes: stat.size,
-      };
-    })
-    .filter(Boolean)
-    .sort((a, b) => a.name.localeCompare(b.name));
+      });
+    }
+  }
+  return out.sort((a, b) => a.name.localeCompare(b.name));
 }
 
 function listAgents() {
@@ -240,6 +248,8 @@ function listCatalog() {
 module.exports = {
   listCatalog,
   listSkills,
+  skillRoots,
+  SKILLS_DIR,
   listAgents,
   listCommands,
   normalizeTriggers,

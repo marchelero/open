@@ -1,6 +1,7 @@
 ---
 hidden: true
 description: "Full-stack builder that generates complete frontend + backend + database stacks."
+triggers: [fullstack, builder, full-stack, generates, complete, frontend, backend, database, stacks]
 mode: subagent
 steps: 40
 permissions:

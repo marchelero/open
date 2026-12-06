@@ -1,5 +1,6 @@
 ---
 description: "Expert planning specialist for complex features and refactoring."
+triggers: [plan, "implementation plan", breakdown, phases, risks, rollout]
 mode: subagent
 steps: 40
 permissions:

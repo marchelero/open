@@ -12,7 +12,7 @@
  *              scaffolding around it (85 B + 2x name per skill, 5 B + name per
  *              agent — see lib/catalog.js). Descriptions alone under-report this
  *              by ~80%.
- *   router   = `.agents/skills/router/SKILL.md`    (only when advertised; /route uses the CLI)
+ *   router   = `.opencode/skills/router/SKILL.md`    (only when advertised; /route uses the CLI)
  *
  * Baseline is measured from a git ref (default `HEAD`), NOT a hardcoded
  * constant. `--baseline=none` skips it. If git is unavailable a documented
@@ -52,7 +52,7 @@ const AGENTS_MD = ".opencode/AGENTS.md"
 const OPENCODE_JSON = "opencode.json"
 const VIBEGUARD_CFG = ".opencode/vibeguard.config.json"
 const DCP_CFG = ".opencode/dcp.json"
-const ROUTER_MD = ".agents/skills/router/SKILL.md"
+const ROUTER_MD = ".opencode/skills/router/SKILL.md"
 
 // Emergency snapshot used ONLY when git is unavailable (no repo / no commits).
 // Documented historical pre-change state from PRD
@@ -267,7 +267,7 @@ function gitComponents(ref) {
   let catalogAdvertised = 0
   const nameOf = (p) => {
     const base = p.split("/").pop() || ""
-    return p.startsWith(".agents/skills/")
+    return p.startsWith(".opencode/skills/") || p.startsWith(".agents/skills/")
       ? p.split("/")[2] || base
       : base.replace(/\.md$/, "")
   }
@@ -275,7 +275,7 @@ function gitComponents(ref) {
     const c = get(p)
     if (!c) continue
     const fm = parseFrontmatter(c) || {}
-    const type = p.startsWith(".agents/skills/") ? "skill" : "agent"
+    const type = p.startsWith(".opencode/skills/") || p.startsWith(".agents/skills/") ? "skill" : "agent"
     const entry = { name: nameOf(p), description: (fm.description || "").trim() }
     catalogDescBytes += byteLen(entry.description)
     catalogCount++

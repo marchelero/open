@@ -1,6 +1,7 @@
 ---
 hidden: true
 description: "On-call incident response specialist."
+triggers: [incident, outage, "production down", postmortem]
 mode: subagent
 steps: 40
 permissions:

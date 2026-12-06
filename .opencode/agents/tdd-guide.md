@@ -1,5 +1,6 @@
 ---
 description: "TDD specialist enforcing tests first. Use PROACTIVELY for features, bugs, and refactors. Targets 80%+ coverage."
+triggers: [tdd, test-first, "red green refactor", "unit test", coverage]
 mode: subagent
 steps: 40
 permissions:

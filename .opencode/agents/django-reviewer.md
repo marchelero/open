@@ -1,5 +1,6 @@
 ---
 description: "Expert Django reviewer: ORM correctness, DRF, migrations, security misconfigurations, production readiness."
+triggers: [django, reviewer, review, "code review", audit, "quality gate", orm, correctness, drf, migrations]
 mode: subagent
 steps: 40
 permissions:

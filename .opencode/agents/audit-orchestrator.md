@@ -1,6 +1,7 @@
 ---
 hidden: true
 description: "Orchestrates ALL audit dimensions in sequence: security, code quality, dependencies, performance, database, and API contracts."
+triggers: [audit, orchestrator, orchestrate, multi-agent, workflow, coordinate, orchestrates, dimensions, sequence, security]
 mode: subagent
 steps: 40
 permissions:

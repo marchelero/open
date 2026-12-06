@@ -1,5 +1,6 @@
 ---
 description: "Kotlin and Android/KMP code reviewer."
+triggers: [kotlin, reviewer, review, "code review", audit, "quality gate", androidkmp]
 mode: subagent
 steps: 40
 permissions:

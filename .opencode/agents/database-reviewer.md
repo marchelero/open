@@ -1,5 +1,6 @@
 ---
 description: "PostgreSQL specialist: query optimization, schema design, indexes, and slow performance as data grows."
+triggers: [database, reviewer, review, "code review", audit, "quality gate", postgresql, specialist, query, optimization]
 mode: subagent
 steps: 40
 permissions:

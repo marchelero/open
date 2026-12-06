@@ -1,5 +1,6 @@
 ---
 description: "Flutter and Dart code reviewer."
+triggers: [flutter, reviewer, review, "code review", audit, "quality gate", dart]
 mode: subagent
 steps: 40
 permissions:

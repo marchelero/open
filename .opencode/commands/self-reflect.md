@@ -57,7 +57,7 @@ Auto-evaluar trabajo reciente y guardar learnings: $ARGUMENTS
 
 ## Memoria
 
-Los learnings se guardan en `.agents/skills/self-improving/memory.md` con estructura tiered:
+Los learnings se guardan en `.opencode/skills/self-improving/memory.md` con estructura tiered:
 - **HOT** (≤100 líneas): siempre cargada
 - **WARM** (por proyecto): en `docs/sessions/`
 - **COLD** (archivada): en `docs/sessions/archive/`

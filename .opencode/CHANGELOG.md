@@ -4,6 +4,26 @@ All notable changes to this starter pack are documented here. The format follows
 
 ## [Unreleased]
 
+
+### Changed (2026-12-06, sesión 3) — limpieza de superficie, skills nativas y router con triggers
+
+- **Borrados los 7 tools de `.opencode/tools/`** (888 líneas inertes): opencode V2 no descubre esa ruta;
+  los tools se registran vía plugin (`ctx.tool.transform`). El eval E21 pasó a `noFiles` para impedir
+  reintroducirlos como si funcionaran.
+- **Schemas OOXML deduplicados**: docx y xlsx pierden `schemas/` + `validate.py` + `validators/` + `helpers/`
+  (2×973 KB). pptx los conserva porque su workflow sí los usa (`validate.py` en 7 pasos del SKILL.md).
+  docx valida ahora con `soffice.py --convert-to pdf` (smoke check real).
+- **Skills UI consolidadas**: `design-system` + `ui-design-systems` + `ui-ux-pro-max` +
+  `anthropic-frontend-design` + `make-interfaces-feel-better` → una sola `ui-design` (tokens, escalas,
+  polish, dirección visual). `frontend-a11y` absorbida por `accessibility` (WCAG 2.2 + patrones React).
+  108 → 102 skills.
+- **Skills movidas a `.opencode/skills/`** (ruta nativa V2, mayor precedencia). `.agents/skills/` sigue
+  leyéndose en runtime para skills propias del proyecto, y el instalador ya no la copia ni la poda.
+- **`triggers:` en los 68 agentes** (antes 0/68) + expansión ES→EN en el motor léxico y exclusión de
+  meta-skills/agentes. Routing eval: top-1 77% (antes 27% en intents de agente), top-3 97%, PASS.
+- `catalog.js` multi-raíz (`skillRoots()`), `measure-tokens` cuenta ambas rutas, `counts`/`smoke`/
+  `validate-frontmatter`/`eval-static`/`installer-test` apuntan a la ruta nativa.
+
 ### Changed (2026-12-06) — Remediación de auditoría: plugins V2, seguridad nativa, −40% tokens
 
 - **Allowlist de skills por agente**: los 68 agentes declaran `permissions` con `skill: *` deny +
@@ -267,7 +287,7 @@ Pack 1.1 polish: bug fixes, drift cleanup, scaffolding. **+1 primary, -11 trivia
 ### Fixed
 - **Stale "33/65" numbers in `build.md` marker comment** (C1) — actual counts are 40/72. Replaced with auto-generated numbers via `counts.js`.
 - **`code-reviewer.md` had `bash: deny`** (L6) — reviewer agents need to run their own smoke tests, `git diff`, `tsc --noEmit`, etc. Changed to `bash: allow`.
-- **72 agent files had `§ Prompt Defense` line in 3 encodings** (C2): 50 were non-utf-8 with correct content, 13 were utf-8 with `·` or `�` instead of `§`, 1 (`report-auditor.md`) had no line at all. All 72 now have the canonical `§ Prompt Defense Baseline: see INSTRUCTIONS.md § Prompt Defense Baseline (GLOBAL)` line in UTF-8. Plus 24 agent files had 284 double-encoded em-dash (`—`) characters and 1 had triple-encoded em-dash + Windows-1252 control chars — all cleaned.
+- **72 agent files had `§ Prompt Defense` line in 3 encodings** (C2): 50 were non-utf-8 with correct content, 13 were utf-8 with `·` or `-` instead of `§`, 1 (`report-auditor.md`) had no line at all. All 72 now have the canonical `§ Prompt Defense Baseline: see INSTRUCTIONS.md § Prompt Defense Baseline (GLOBAL)` line in UTF-8. Plus 24 agent files had 284 double-encoded em-dash (`—`) characters and 1 had triple-encoded em-dash + Windows-1252 control chars — all cleaned.
 - **9 broken skill cross-references in agent bodies** (C3a): `python-patterns`, `mle-workflow`, `fsharp-testing`, `dotnet-patterns`, `csharp-testing`, `swift-concurrency-6-2`, `swiftui-patterns`, `swift-protocol-di-testing`, `swift-actor-persistence`, `e2e-testing`, `laravel-patterns`, `laravel-security`, `laravel-tdd`, `postgres-patterns`, `database-migrations`. All re-pointed to existing skills (`backend-patterns`, `coding-standards`, `testing-patterns`, `security-review`, `tdd-workflow`, `task-decomposition`, `frontend-patterns`). One ref in `typescript-reviewer.md` acknowledged it didn't ship; rewording applied.
 - **Added `validateBodySkillRefs()` to `validate-frontmatter.js`** (C3b). New check finds `skill(s):` keyword, extracts backticked names from rest-of-line, warns on missing skills against `.agents/skills/` catalog. Caught 5 more broken refs the original audit missed (laravel/postgres/db) and is now durable. Currently 25 body-refs, all valid.
 
@@ -280,7 +300,7 @@ Pack 1.1 polish: bug fixes, drift cleanup, scaffolding. **+1 primary, -11 trivia
 
 - **68** agents (.opencode/agents)
 - **67** commands (.opencode/commands)
-- **107** skills (.agents/skills)
+- **102** skills (.opencode/skills)
 - **27** native CLIs (.opencode/bin)
 - **1** npm plugins + **4** local plugin(s)
 - **1** active MCPs + **13** optional MCP(s)

@@ -1,5 +1,6 @@
 ---
 description: "Expert React/JSX reviewer: hook correctness, render performance, server/client boundaries, a11y."
+triggers: [react, reviewer, review, "code review", audit, "quality gate", reactjsx, hook, correctness, render]
 mode: subagent
 steps: 40
 permissions:

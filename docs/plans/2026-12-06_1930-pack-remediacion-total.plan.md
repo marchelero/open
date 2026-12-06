@@ -268,3 +268,18 @@ digest de 86 KB trackeado (decisión D6, catálogo HTTP).
 **Corrección al informe externo**: los 7 tools de `.opencode/tools/` **no se cargan en V2** (V2
 no descubre esa ruta; los tools se añaden vía plugin `ctx.tool.transform`). No son una ventaja
 real hasta portarlos; el eval E21 los cuenta como archivos, no como tools vivas.
+
+## Estado de ejecución (2026-12-06, sesión 3)
+
+Hecho en este bloque (sin commit):
+
+| Ítem | Estado | Evidencia |
+|---|---|---|
+| 7 tools inertes de `.opencode/tools/` | borrados | E21 ahora `noFiles` |
+| Schemas OOXML docx+xlsx | deduplicados (−1,95 MB) | pptx conserva validate.py |
+| 5 skills UI + frontend-a11y | 6 → 2 (`ui-design`, `accessibility`) | 108 → 102 skills |
+| Skills a `.opencode/skills` | migradas | `catalog.js` multi-raíz; instalador 52/52 |
+| `triggers:` en agentes | 68/68 | routing top-1 77%, top-3 97% |
+| Router: ES→EN + meta excluidos | hecho | `route-engine.js` |
+
+Pendiente de decisión: commit de este bloque; poda B (skills sin referencias); empaquetado F.

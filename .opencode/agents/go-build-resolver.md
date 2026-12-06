@@ -1,5 +1,6 @@
 ---
 description: "Fixes Go build, vet, and linter errors with minimal changes. Use when Go builds fail."
+triggers: [build, resolver, "build error", "compile error", "fix build", "type error", fixes, vet, linter, errors]
 mode: subagent
 steps: 40
 permissions:

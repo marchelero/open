@@ -21,7 +21,7 @@ Herencia obligatoria; no copiar en agentes. Extender con `## Prompt Defense Exte
 9. **Project context** — `docs/PROJECT.md` vigente antes de tarea no trivial.
 
 ## Pointers
-- Catálogo completo de skills (incluidas las no anunciadas): `.agents/skills/INDEX.md`. Si falta una capacidad, leerlo y cargar la skill por nombre.
+- Catálogo completo de skills (incluidas las no anunciadas): `.opencode/skills/INDEX.md`. Si falta una capacidad, leerlo y cargar la skill por nombre.
 - Secrets/OWASP → `security-review` · TDD → `testing` · truncación >200 líneas o CLIs externos → `pack-reference` · continuidad tras compactar → `pack-governance`.
 
 ## Security (CRITICAL)

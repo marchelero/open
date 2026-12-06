@@ -1,5 +1,6 @@
 ---
 description: "Fixes Kotlin/Gradle build, compiler, and dependency errors with minimal changes. Use when Kotlin builds fail."
+triggers: [kotlin, build, resolver, "build error", "compile error", "fix build", "type error", fixes, kotlingradle, compiler]
 mode: subagent
 steps: 40
 permissions:

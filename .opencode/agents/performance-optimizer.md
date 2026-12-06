@@ -1,5 +1,6 @@
 ---
 description: "Performance analysis and optimization specialist."
+triggers: [performance, profiling, bottleneck, latency, memory]
 mode: subagent
 steps: 40
 permissions:

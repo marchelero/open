@@ -36,7 +36,7 @@ const TEMPLATE = path.join(ROOT, '.opencode', 'templates', 'PROJECT.md.template'
 const OUT = path.join(ROOT, 'docs', 'PROJECT.md');
 const AGENTS_DIR = path.join(ROOT, '.opencode', 'agents');
 const COMMANDS_DIR = path.join(ROOT, '.opencode', 'commands');
-const SKILLS_DIR = path.join(ROOT, '.agents', 'skills');
+const SKILLS_DIR = path.join(ROOT, '.opencode', 'skills');
 const BIN_DIR = path.join(__dirname); // .opencode/bin
 const PLUGINS_DIR = path.join(ROOT, '.opencode', 'plugins');
 const DOCS_DIR = path.join(ROOT, 'docs');
@@ -605,7 +605,7 @@ function detect() {
   if (isPack) {
     if (fs.existsSync(AGENTS_DIR)) data.directoryLayout.push(`\`.opencode/agents/\` — sub-agent definitions (${listDir(AGENTS_DIR, f => f.endsWith('.md')).length})`);
     if (fs.existsSync(COMMANDS_DIR)) data.directoryLayout.push(`\`.opencode/commands/\` — slash commands (${listDir(COMMANDS_DIR, f => f.endsWith('.md')).length})`);
-    if (fs.existsSync(SKILLS_DIR)) data.directoryLayout.push(`\`.agents/skills/\` — knowledge skills (${listDir(SKILLS_DIR).length})`);
+    if (fs.existsSync(SKILLS_DIR)) data.directoryLayout.push(`\`.opencode/skills/\` — knowledge skills (${listDir(SKILLS_DIR).length})`);
     if (fs.existsSync(BIN_DIR)) data.directoryLayout.push(`\`.opencode/bin/\` — native CLIs (${listDir(BIN_DIR, f => f.endsWith('.js')).length})`);
     if (fs.existsSync(PLUGINS_DIR)) data.directoryLayout.push(`\`.opencode/plugins/\` — local plugins`);
   }

@@ -1,6 +1,7 @@
 ---
 hidden: true
 description: "On-demand rubric judge. Scores a target (artifact, diff, output, or report) against a rubric and emits a stable verdict using the session model."
+triggers: [quality, judge, on-demand, rubric, scores, target, artifact, diff, output, report]
 mode: subagent
 steps: 40
 permissions:

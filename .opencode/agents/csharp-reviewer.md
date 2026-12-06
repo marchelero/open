@@ -1,5 +1,6 @@
 ---
 description: "Expert C# reviewer: .NET conventions, async, security, nullable types, performance. Use for all C# changes."
+triggers: [csharp, reviewer, review, "code review", audit, "quality gate", net, conventions, async, security]
 mode: subagent
 steps: 40
 permissions:

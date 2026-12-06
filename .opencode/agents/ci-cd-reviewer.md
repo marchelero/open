@@ -1,5 +1,6 @@
 ---
 description: "Expert CI/CD pipeline reviewer for GitHub Actions, GitLab CI, CircleCI, Jenkins, and Travis CI."
+triggers: [reviewer, review, "code review", audit, "quality gate", cicd, pipeline, github, actions, gitlab]
 mode: subagent
 steps: 40
 permissions:

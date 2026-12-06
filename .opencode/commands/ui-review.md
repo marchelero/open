@@ -9,7 +9,7 @@ Revisar interfaces contra estándares de diseño y accesibilidad: $ARGUMENTS
 
 ## Tu Task
 
-1. **Cargar skills**: `ui-ux-pro-max` + `accessibility`
+1. **Cargar skills**: `ui-design` + `accessibility`
 2. **Leer archivos** especificados (o detectar archivos de UI del proyecto)
 3. **Aplicar reglas**: 100+ reglas de Web Interface Guidelines
 4. **Generar reporte** por severidad

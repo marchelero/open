@@ -1,5 +1,6 @@
 ---
 description: "Expert Python reviewer: PEP 8, idioms, type hints, security, performance. Use for all Python code changes."
+triggers: [python, reviewer, review, "code review", audit, "quality gate", pep, idioms, type, hints]
 mode: subagent
 steps: 40
 permissions:

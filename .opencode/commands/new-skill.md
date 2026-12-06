@@ -1,11 +1,11 @@
 ---
-description: "Scaffold a new skill (.agents/skills/<name>/SKILL.md) with proper frontmatter, description, and triggers. Use when contributing a new skill to the opencode pack."
+description: "Scaffold a new skill (.opencode/skills/<name>/SKILL.md) with proper frontmatter, description, and triggers. Use when contributing a new skill to the opencode pack."
 agent: build
 ---
 
 # New Skill Command
 
-Scaffold a new skill at `.agents/skills/<name>/SKILL.md` with the canonical frontmatter (`name`, `description`, optional `triggers`) and a body template with `## When to Activate`, `## Core Principle`, `## Workflow`, `## Output Format`, `## Rules`, `## Anti-Patterns`, `## Integration`, `## Quick Example` sections.
+Scaffold a new skill at `.opencode/skills/<name>/SKILL.md` with the canonical frontmatter (`name`, `description`, optional `triggers`) and a body template with `## When to Activate`, `## Core Principle`, `## Workflow`, `## Output Format`, `## Rules`, `## Anti-Patterns`, `## Integration`, `## Quick Example` sections.
 
 ## Your Task
 
@@ -49,4 +49,4 @@ node .opencode/bin/scaffold-new-skill.js <name> --triggers "t1,t2,t3" --descript
 1. Replace the `TODO` sections in the scaffolded `SKILL.md`
 2. Refine the `description` and `triggers` in the frontmatter (these drive `route-match.js` matching)
 3. Run `node .opencode/bin/validate-frontmatter.js` to verify the frontmatter
-4. Run `node .opencode/bin/build-skills-index.js` to refresh `.agents/skills/INDEX.md`
+4. Run `node .opencode/bin/build-skills-index.js` to refresh `.opencode/skills/INDEX.md`

@@ -1,5 +1,6 @@
 ---
 description: Deeply analyzes existing codebase features by tracing execution paths, mapping architecture layers, and documenting dependencies to inform new development.
+triggers: [explore, codebase, "find code", trace, "how does it work"]
 mode: subagent
 steps: 40
 permissions:

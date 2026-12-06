@@ -1,6 +1,7 @@
 ---
 hidden: true
 description: "Expert Infrastructure-as-Code reviewer for Terraform, OpenTofu, Pulumi, AWS CloudFormation/CDK, and Ansible."
+triggers: [iac, reviewer, review, "code review", audit, "quality gate", infrastructure-as-code, terraform, opentofu, pulumi]
 mode: subagent
 steps: 40
 permissions:

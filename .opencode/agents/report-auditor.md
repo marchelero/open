@@ -1,5 +1,6 @@
 ---
 description: "Lightweight post-execution auditor."
+triggers: [report, auditor, audit, evidence, compliance, lightweight, post-execution]
 mode: subagent
 steps: 40
 permissions:

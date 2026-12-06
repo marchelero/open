@@ -1,5 +1,6 @@
 ---
 description: "Expert Rust reviewer: ownership, lifetimes, errors, unsafe, idioms. MUST BE USED for Rust projects."
+triggers: [rust, reviewer, review, "code review", audit, "quality gate", ownership, lifetimes, errors, unsafe]
 mode: subagent
 steps: 40
 permissions:

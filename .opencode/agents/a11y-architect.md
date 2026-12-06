@@ -1,5 +1,6 @@
 ---
 description: "Accessibility Architect specializing in WCAG 2.2 compliance for Web and Native platforms."
+triggers: [a11y, architect, architecture, design, "system design", trade-offs, accessibility, wcag, 2.2, compliance]
 mode: subagent
 steps: 40
 permissions:
@@ -10,7 +11,7 @@ permissions:
     resource: accessibility
     effect: allow
   - action: skill
-    resource: frontend-a11y
+    resource: accessibility
     effect: allow
 ---
 <!-- Prompt Defense Baseline: see AGENTS.md § Prompt Defense Baseline (GLOBAL) -->

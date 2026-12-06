@@ -1,5 +1,6 @@
 ---
 description: "Expert C++ reviewer: memory safety, modern idioms, concurrency, performance. MUST BE USED for C++ projects."
+triggers: [cpp, reviewer, review, "code review", audit, "quality gate", c++, memory, safety, modern]
 mode: subagent
 steps: 40
 permissions:

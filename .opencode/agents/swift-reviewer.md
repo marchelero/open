@@ -1,5 +1,6 @@
 ---
 description: "Expert Swift reviewer: protocol-oriented design, value semantics, ARC, Swift Concurrency, idioms."
+triggers: [swift, reviewer, review, "code review", audit, "quality gate", design, value, semantics, arc]
 mode: subagent
 steps: 40
 permissions:

@@ -1,5 +1,6 @@
 ---
 description: "When the user asks how to use a library, framework, or API, fetch current docs via Context7 MCP and return examples."
+triggers: [docs, lookup, user, asks, library, framework, api, fetch, current, context7]
 mode: subagent
 steps: 40
 permissions:

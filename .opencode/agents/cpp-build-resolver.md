@@ -1,5 +1,6 @@
 ---
 description: "Fixes C++ build, CMake, linker, and template errors with minimal changes. Use when C++ builds fail."
+triggers: [cpp, build, resolver, "build error", "compile error", "fix build", "type error", fixes, c++, cmake]
 mode: subagent
 steps: 40
 permissions:

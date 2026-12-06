@@ -1,5 +1,6 @@
 ---
 description: "Expert TypeScript/JavaScript reviewer: type safety, async correctness, Node/web security, idioms."
+triggers: [typescript, reviewer, review, "code review", audit, "quality gate", typescriptjavascript, type, safety, async]
 mode: subagent
 steps: 40
 permissions:

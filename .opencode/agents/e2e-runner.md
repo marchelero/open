@@ -1,5 +1,6 @@
 ---
 description: "End-to-end testing specialist using Vercel Agent Browser (preferred) with Playwright fallback."
+triggers: [e2e, runner, end-to-end, testing, specialist, vercel, agent, browser, playwright, fallback]
 mode: subagent
 steps: 40
 permissions:

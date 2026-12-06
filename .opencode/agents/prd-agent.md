@@ -1,5 +1,6 @@
 ---
 description: "MANDATORY FIRST STEP for any non-trivial task."
+triggers: [prd, requirements, spec, "acceptance criteria", "user story", scope]
 mode: subagent
 steps: 40
 permissions:

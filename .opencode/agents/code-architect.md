@@ -1,6 +1,7 @@
 ---
 hidden: true
 description: "Software architecture specialist for system design, scalability, and technical decision-making."
+triggers: [architecture, "module design", boundaries, coupling, adr]
 mode: subagent
 steps: 40
 permissions:

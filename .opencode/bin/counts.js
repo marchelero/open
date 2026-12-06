@@ -26,7 +26,7 @@ const path = require('path');
 const ROOT = path.join(__dirname, '..', '..');
 const AGENTS_DIR = path.join(ROOT, '.opencode', 'agents');
 const COMMANDS_DIR = path.join(ROOT, '.opencode', 'commands');
-const SKILLS_DIR = path.join(ROOT, '.agents', 'skills');
+const SKILLS_DIR = path.join(ROOT, '.opencode', 'skills');
 const BIN_DIR = path.join(__dirname); // this script's dir
 const PLUGINS_DIR = path.join(ROOT, '.opencode', 'plugins');
 const PKG = path.join(__dirname, '..', 'package.json');
@@ -107,7 +107,7 @@ function renderMarkdown(c) {
   lines.push('');
   lines.push(`- **${c.agents}** agents (.opencode/agents)`);
   lines.push(`- **${c.commands}** commands (.opencode/commands)`);
-  lines.push(`- **${c.skills}** skills (.agents/skills)`);
+  lines.push(`- **${c.skills}** skills (.opencode/skills)`);
   lines.push(`- **${c.clis}** native CLIs (.opencode/bin)`);
   lines.push(`- **${c.plugins_npm}** npm plugins + **${c.plugins_local}** local plugin(s)`);
   lines.push(`- **${c.mcps_active}** active MCPs + **${c.mcps_optional}** optional MCP(s)`);

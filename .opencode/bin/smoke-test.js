@@ -94,13 +94,13 @@ check('.opencode/manual/README.md exists', () => fs.existsSync('.opencode/manual
 check('.opencode/README.md exists', () => fs.existsSync('.opencode/README.md'));
 check('.opencode/CHANGELOG.md exists', () => fs.existsSync('.opencode/CHANGELOG.md'));
 check('.opencode/ folder', () => fs.existsSync('.opencode'));
-check('.agents/ folder', () => fs.existsSync('.agents'));
+check('.opencode/skills folder', () => fs.existsSync('.opencode/skills'));
 
 console.log('');
 console.log('[Counts]');
 const agents = countFiles('.opencode/agents', '.md');
-const skills = fs.existsSync('.agents/skills') ? fs.readdirSync('.agents/skills').filter(d => {
-  try { return fs.statSync(path.join('.agents/skills', d)).isDirectory(); } catch { return false; }
+const skills = fs.existsSync('.opencode/skills') ? fs.readdirSync('.opencode/skills').filter(d => {
+  try { return fs.statSync(path.join('.opencode/skills', d)).isDirectory(); } catch { return false; }
 }).length : 0;
 const commands = countFiles('.opencode/commands', '.md');
 const binScripts = countFiles('.opencode/bin', '.js');
@@ -123,7 +123,7 @@ check(`bin scripts (got ${binScripts}, expected 2+)`, () => binScripts >= 2);
 console.log('');
 console.log('[Symlinks legacy (must NOT exist)]');
 check('.opencode/agent absent (opencode >=1.14 reads .opencode/agents natively)', () => !fs.existsSync('.opencode/agent'));
-check('.opencode/skill absent (opencode >=1.14 reads .agents/skills natively)', () => !fs.existsSync('.opencode/skill'));
+check('.opencode/skill absent (opencode >=1.14 reads .opencode/skills natively)', () => !fs.existsSync('.opencode/skill'));
 
 console.log('');
 console.log('[Bin scripts]');
@@ -136,12 +136,12 @@ console.log('[Frontmatter]');
 check('agents have description:', () => hasFrontmatter('.opencode/agents', 'description'));
 check('commands have description:', () => hasFrontmatter('.opencode/commands', 'description'));
 check('SKILL.md files have name:', () => {
-  if (!fs.existsSync('.agents/skills')) return { warn: '.agents/skills missing' };
-  const dirs = fs.readdirSync('.agents/skills').filter(d => {
-    try { return fs.statSync(path.join('.agents/skills', d)).isDirectory(); } catch { return false; }
+  if (!fs.existsSync('.opencode/skills')) return { warn: '.opencode/skills missing' };
+  const dirs = fs.readdirSync('.opencode/skills').filter(d => {
+    try { return fs.statSync(path.join('.opencode/skills', d)).isDirectory(); } catch { return false; }
   });
   return dirs.every(d => {
-    const skill = path.join('.agents/skills', d, 'SKILL.md');
+    const skill = path.join('.opencode/skills', d, 'SKILL.md');
     if (!fs.existsSync(skill)) return { warn: `${d}/SKILL.md missing` };
     return readFile(skill).match(/^name:/m);
   });

@@ -1,5 +1,6 @@
 ---
 description: "Expert code reviewer for quality, security, and maintainability. Use immediately after writing or modifying code."
+triggers: [review, "code review", quality, maintainability, diff]
 mode: subagent
 steps: 40
 permissions:

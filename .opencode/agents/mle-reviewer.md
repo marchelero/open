@@ -1,6 +1,7 @@
 ---
 hidden: true
 description: "Production ML reviewer: data contracts, feature pipelines, training reproducibility, eval, and model serving."
+triggers: [mle, reviewer, review, "code review", audit, "quality gate", production, data, contracts, feature]
 mode: subagent
 steps: 40
 permissions:
