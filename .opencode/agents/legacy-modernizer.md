@@ -1,5 +1,4 @@
 ---
-hidden: true
 description: "Legacy code modernizer for migrating between frameworks, languages, or versions."
 triggers: [legacy, modernizer, frameworks, languages, versions]
 mode: subagent

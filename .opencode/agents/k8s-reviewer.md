@@ -1,5 +1,4 @@
 ---
-hidden: true
 description: "Expert Kubernetes / Helm / Kustomize reviewer for manifests, charts, and overlays."
 triggers: [k8s, reviewer, review, "code review", audit, "quality gate", kubernetes, helm, kustomize, manifests]
 mode: subagent

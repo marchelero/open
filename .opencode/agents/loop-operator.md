@@ -1,5 +1,4 @@
 ---
-hidden: true
 description: Operate autonomous agent loops, monitor progress, and intervene safely when loops stall.
 triggers: [loop, operator, operate, autonomous, agent, loops, monitor, progress, intervene, stall]
 mode: subagent

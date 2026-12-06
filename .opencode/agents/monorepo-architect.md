@@ -1,5 +1,4 @@
 ---
-hidden: true
 description: "Monorepo architecture specialist for Turborepo, Nx, pnpm workspaces, Lerna, and custom build systems."
 triggers: [monorepo, architect, architecture, design, "system design", trade-offs, specialist, turborepo, pnpm, workspaces]
 mode: subagent

@@ -1,5 +1,4 @@
 ---
-hidden: true
 description: "Dead code cleanup and consolidation specialist."
 triggers: [refactor, "dead code", cleanup, duplication]
 mode: subagent

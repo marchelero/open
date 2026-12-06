@@ -1,5 +1,4 @@
 ---
-hidden: true
 description: "Generates test fixtures, factories, seeds, and mock data for testing."
 triggers: [test, data, generator, generate, scaffold, create, generates, fixtures, factories, seeds]
 mode: subagent

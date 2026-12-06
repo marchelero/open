@@ -1,5 +1,4 @@
 ---
-hidden: true
 description: "Event-driven architecture specialist for message queues (RabbitMQ, Kafka, Redis Streams, BullMQ), event sourcing, CQRS, and saga patterns."
 triggers: [event, driven, architect, architecture, design, "system design", trade-offs, event-driven, specialist, message]
 mode: subagent

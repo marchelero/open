@@ -1,5 +1,4 @@
 ---
-hidden: true
 description: "Compiles all project artifacts (PRDs, plans, reports, code, tests, diagrams, API docs) into a comprehensive user manual."
 triggers: [manual, writer, documentation, docs, compiles, artifacts, prds, plans, reports, tests]
 mode: subagent

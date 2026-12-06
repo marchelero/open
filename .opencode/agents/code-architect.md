@@ -1,5 +1,4 @@
 ---
-hidden: true
 description: "Module-level design inside one codebase: file layout, dependency direction, boundaries, coupling and interface contracts."
 triggers: [architecture, "module design", boundaries, coupling, adr]
 mode: subagent

@@ -1,5 +1,4 @@
 ---
-hidden: true
 description: Analyze and improve the local agent harness configuration for reliability, cost, and throughput.
 triggers: [harness, optimizer, performance, optimize, profiling, bottleneck, analyze, improve, local, agent]
 mode: subagent

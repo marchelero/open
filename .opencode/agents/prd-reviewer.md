@@ -1,5 +1,4 @@
 ---
-hidden: true
 description: "Audits completed PRDs against the codebase to determine whether planned behavior was delivered or not."
 triggers: ["prd review", "requirements review", "acceptance criteria", "spec quality"]
 mode: subagent

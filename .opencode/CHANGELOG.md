@@ -4,7 +4,12 @@ All notable changes to this starter pack are documented here. The format follows
 
 ## [Unreleased]
 
-_Nothing yet._
+### Changed (2026-12-06, sesión 10)
+
+- **`archify` → `diagram-design`**: se eliminó `archify` (6,2 MB) y se instaló `diagram-design` (MIT, 54 tipos, HTML/SVG/PNG, import Mermaid/draw.io/PlantUML/Excalidraw), con licencia y atribución. Triggers bilingües y routing top1/top3 al 100%.
+- **Cero dependencias npm**: fuera `@tarquinen/opencode-dcp` y `@opencode-ai/plugin`; `dcp.json` eliminado; `npm audit` en **0 vulnerabilidades** y ahora es gate bloqueante.
+- **68/68 agentes visibles**: se quitaron los 20 `hidden: true`; +~590 tokens fijos, cobertura completa de agentes.
+- **Router**: casos canónicos actualizados y `ui-design-systems` corregido; `route-match --eval` 46/46 top1 y top3.
 
 ## [0.6.0] - 2026-12-06
 
