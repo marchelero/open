@@ -556,7 +556,30 @@ function t10() {
   else bad('skill propia PERDIDA tras migrar');
 }
 
-const SCENARIOS = [t1, t2, t3, t4, t5, t6, t7, t8, t9, t10];
+function t11() {
+  head('T11 - merge conservador: instructions y permissions del proyecto sobreviven');
+  const t11 = newProject(path.join(WORK, 't11-merge'));
+  fs.writeFileSync(path.join(t11, 'opencode.json'), JSON.stringify({
+    instructions: ['./MINE.md'],
+    permissions: [{ action: 'read', resource: '*', effect: 'allow' }],
+  }, null, 2));
+  runInit(t11);
+  let cfg = {};
+  try { cfg = JSON.parse(readFile(path.join(t11, 'opencode.json'))); } catch {}
+  const instr = Array.isArray(cfg.instructions) ? cfg.instructions : [];
+  if (instr.includes('./MINE.md') && instr.includes('.opencode/AGENTS.md')) ok('instructions: proyecto + pack');
+  else bad('instructions perdidas: ' + JSON.stringify(instr));
+  const perms = Array.isArray(cfg.permissions) ? cfg.permissions : [];
+  if (perms.some((p) => p.action === 'read' && p.resource === '*')) ok('permission propia conservada');
+  else bad('permission propia perdida');
+  if (perms.some((p) => p.action === 'external_directory' && p.effect === 'ask')) ok('regla del pack agregada (external_directory ask)');
+  else bad('regla del pack no agregada');
+  const pol = Array.isArray(cfg.policies) ? cfg.policies : [];
+  if (pol.length > 0) ok('policies del pack presentes (' + pol.length + ')');
+  else bad('policies del pack ausentes');
+}
+
+const SCENARIOS = [t1, t2, t3, t4, t5, t6, t7, t8, t9, t10, t11];
 
 // ---------------------------------------------------------------------------
 // Run

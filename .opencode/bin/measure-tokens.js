@@ -347,6 +347,7 @@ function main() {
     args.find((a) => a.startsWith(`--${name}=`))?.split("=")[1]
   const scenario = getArg("scenario") || "default"
   const cap = parseInt(getArg("cap") || String(DEFAULT_CAP), 10)
+  const maxTotal = getArg("max") ? parseInt(getArg("max"), 10) : null
   const baselineRef = getArg("baseline") || DEFAULT_BASELINE_REF
   const asJson = args.includes("--json")
 
@@ -428,7 +429,10 @@ function main() {
 
   // Gate: absolute cap on boot (PRD "techo absoluto"). The greeting scenario
   // reports the reduction info, but its gate is the same absolute cap.
-  const ok = bootStatus === "GREEN"
+  // Optional `--max=N` also gates the whole per-session budget (boot+catalog+router).
+  const totalStatus =
+    maxTotal === null || rep.current.totalTokens <= maxTotal ? "GREEN" : "RED"
+  const ok = bootStatus === "GREEN" && totalStatus === "GREEN"
 
   if (asJson) {
     const out = {
@@ -462,6 +466,8 @@ function main() {
       savingsPct: rep.savingsPct,
       cap,
       bootStatus,
+      maxTotal,
+      totalStatus,
     }
     if (greeting) out.greeting = greeting
     process.stdout.write(JSON.stringify(out, null, 2) + "\n")
@@ -495,6 +501,9 @@ function main() {
   }
   console.log("")
   console.log(`BOOT vs cap ${cap}: ${bootStatus} (${rep.current.bootTokens} tok)`)
+  if (maxTotal !== null) {
+    console.log(`TOTAL vs max ${maxTotal}: ${totalStatus} (${rep.current.totalTokens} tok)`)
+  }
   console.log("")
 
   if (greeting) {

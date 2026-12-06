@@ -346,3 +346,13 @@ Pendiente de decisión: commit de este bloque; poda B (skills sin referencias); 
 
 ### Verificaci?n
 10/10 gates verde ? lockfile re-pineado ? `measure-tokens` **TOTAL 3.712** (boot 759 ? cat?logo 2.953 ? router 0) vs 10.987 baseline = **?66%**.
+
+
+## Estado de ejecuci?n (2026-12-06, sesi?n 9) ? cierre 0.5.0
+
+- `setup-mcp.js`: secretos como `{env:VAR}` (nunca el valor en disco) + lista de `export` al terminar; `promptSecret` eliminado.
+- `init-opencode.js`: merge de arrays de objetos (permissions/policies) + verificaci?n final sobre `.opencode/skills` (antes daba "advertencias" con 0 errores) + mensaje de MCPs a `/mcp-on`.
+- `verification-loop`: sin Claude Code ni `set -o pipefail`; secretos con `bin/scan-secrets.js`.
+- `caveman`: default `lite`.
+- `measure-tokens --max=N`: gate de presupuesto; CI lo corre con `--max=4200` (dej? de ser informativo).
+- `pack.json` 0.5.0 ? CHANGELOG con secci?n 0.5.0 ? `installer-test` T11 (merge) ? 62/62.

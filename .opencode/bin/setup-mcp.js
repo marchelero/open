@@ -101,10 +101,6 @@ function prompt(question, { silent = false, defaultValue = "" } = {}) {
   })
 }
 
-async function promptSecret(question) {
-  return prompt(question, { silent: true })
-}
-
 // ---------- core ----------
 
 function listOptionals(template) {
@@ -218,26 +214,29 @@ async function activate(name, template, opencode) {
   console.log(`\n  Activating MCP: ${mcpDef.name}`)
   console.log(`  ${mcpDef.description}\n`)
 
-  // collect env vars
-  const env = {}
+  // Collect env: secrets are NEVER written to disk, only as {env:VAR} refs.
+  const envRefs = {}
+  const secretVars = []
   for (const [key, spec] of Object.entries(mcpDef.env || {})) {
-    const label = spec.secret ? `${key} (hidden)` : key
-    const val = spec.secret
-      ? await promptSecret(`  ${label}${spec.required ? "" : " (optional)"}`)
-      : await prompt(`  ${label}${spec.required ? "" : " (optional)"}`, {
-          defaultValue: spec.default || ""
-        })
-    if (val) env[key] = val
+    if (spec.secret) {
+      envRefs[key] = `{env:${key}}`
+      secretVars.push({ key, required: !!spec.required })
+      continue
+    }
+    const val = await prompt(`  ${key}${spec.required ? "" : " (optional)"}`, {
+      defaultValue: spec.default || ""
+    })
+    if (val) envRefs[key] = val
     else if (spec.required) die(`  ${key} is required. Aborting.`)
   }
 
-  // resolve ${VAR} placeholders in command array
-  const command = mcpDef.command.map((part) => {
-    return part.replace(/\$\{([A-Z_][A-Z0-9_]*)\}/g, (_, v) => {
-      if (!env[v]) die(`  command references \${${v}} but it was not provided.`)
-      return env[v]
+  // Resolve ${VAR} in the command: literals for public values, {env:VAR} for secrets.
+  const command = mcpDef.command.map((part) =>
+    part.replace(/\$\{([A-Z_][A-Z0-9_]*)\}/g, (_, v) => {
+      if (!(v in envRefs)) die(`  command references \${${v}} but it was not declared.`)
+      return envRefs[v]
     })
-  })
+  )
 
   // patch opencode.json
   const bak = backup(OPENCODE_JSON)
@@ -245,7 +244,7 @@ async function activate(name, template, opencode) {
   servers[name] = {
     type: getMcpType(mcpDef, template),
     command,
-    ...(Object.keys(env).length > 0 ? { environment: env } : {})
+    ...(Object.keys(envRefs).length > 0 ? { environment: envRefs } : {})
   }
 
   // mark in the optional template that this one is active (for `--status`)
@@ -256,6 +255,15 @@ async function activate(name, template, opencode) {
 
   console.log(`\n  [ok] ${name} added to opencode.json`)
   if (bak) console.log(`  [ok] backup: ${path.basename(bak)}`)
+  if (secretVars.length > 0) {
+    console.log("\n  Secrets are referenced as {env:VAR}; no value was written to disk.")
+    console.log("  Export them in the shell that launches opencode:")
+    for (const { key, required } of secretVars) {
+      const line =
+        process.platform === "win32" ? `$env:${key} = "..."` : `export ${key}=...`
+      console.log(`    ${line}${required ? "" : "   (optional)"}`)
+    }
+  }
   console.log(`\n  Restart opencode to activate: \`opencode .\`\n`)
 }
 

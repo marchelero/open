@@ -507,6 +507,7 @@ function mergeJsonConservative(src, dest, description) {
     let changed = false;
     const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
     const isStrArr = (v) => Array.isArray(v) && v.every((x) => typeof x === 'string');
+    const isObjArr = (v) => Array.isArray(v) && v.every((x) => x !== null && typeof x === 'object' && !Array.isArray(x));
     for (const key of Object.keys(srcObj)) {
       if (!(key in dst)) {
         dst[key] = srcObj[key];
@@ -518,6 +519,17 @@ function mergeJsonConservative(src, dest, description) {
       if (isStrArr(srcObj[key]) && isStrArr(dst[key])) {
         for (const v of srcObj[key]) {
           if (!dst[key].includes(v)) { dst[key].push(v); changed = true; }
+        }
+        continue;
+      }
+      // Arrays of objects (permissions, policies): union by identity. Without this,
+      // a project that already had `permissions` silently lost the pack's ask rules
+      // and `external_directory: ask`.
+      if (isObjArr(srcObj[key]) && isObjArr(dst[key])) {
+        const seen = new Set(dst[key].map((x) => JSON.stringify(x)));
+        for (const v of srcObj[key]) {
+          const id = JSON.stringify(v);
+          if (!seen.has(id)) { dst[key].push(v); seen.add(id); changed = true; }
         }
         continue;
       }
@@ -1272,7 +1284,7 @@ function main() {
   const checks = [
     { rel: '.opencode/agents', name: 'Agents', min: agentsMin },
     { rel: '.opencode/commands', name: 'Commands', min: 50 },
-    { rel: '.agents/skills', name: 'Skills', min: 55, dirs: true },
+    { rel: '.opencode/skills', name: 'Skills', min: 55, dirs: true },
     { rel: '.opencode/plugins', name: 'Plugins', min: 1 },
     { rel: '.opencode/bin', name: 'CLI Scripts', min: 10 },
     { rel: '.opencode/manual', name: 'Manual', min: 5 },
@@ -1328,7 +1340,7 @@ function main() {
   if (allGood && errors === 0) {
     const finAgents = countMd(path.join(projectPath, '.opencode', 'agents'));
     const finCommands = countMd(path.join(projectPath, '.opencode', 'commands'));
-    const finSkills = countDirs(path.join(projectPath, '.agents', 'skills'));
+    const finSkills = countDirs(path.join(projectPath, '.opencode', 'skills'));
     const finMcpNames = mcpNamesOf(mcpConfig);
     const filterText = agentsToDrop.length > 0
       ? "(filtrados por stack '" + detectedStack + "'; " + agentsToDrop.length + ' de lenguaje descartados)'
@@ -1341,7 +1353,7 @@ function main() {
     console.log('    - ' + finCommands + ' slash commands');
     console.log('    - ' + finSkills + ' skills (todas; no se filtran)');
     console.log('    - ' + finMcpNames.length + ' MCPs' + (finMcpNames.length ? ' (' + finMcpNames.join(', ') + ')' : '') +
-      '  | anydoc y el resto: opt-in via /setup-mcp');
+      '  | anydoc y el resto: opt-in via /mcp-on');
     console.log('    - CLI scripts de validacion y utilidades');
     console.log('    - Plugins (dcp)');
     console.log('    - Manual completo');
@@ -1367,8 +1379,8 @@ function main() {
     console.log('    "Deploy a Vercel"');
     console.log('    "Crea app movil con React Native"');
   } else {
-    console.log('  [AVISO] Instalacion completada con advertencias');
-    console.log('  Revisa los errores arriba');
+    console.log('  [AVISO] Instalacion completada, pero la verificacion final dio advertencias');
+    console.log('  Revisa los [WARN]/[FAIL] de arriba');
   }
 
   console.log('');

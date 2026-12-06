@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "generated": "2026-12-06T18:39:37.787Z",
+  "generated": "2026-12-06T18:50:19.946Z",
   "skills": {
     "accessibility": {
       "path": ".opencode/skills/accessibility/SKILL.md",
@@ -40,7 +40,7 @@
     },
     "caveman": {
       "path": ".opencode/skills/caveman/SKILL.md",
-      "sha256": "b2325433c3dd39ef51c4f5c7bd2a33e68c3719dfc77f59f04f9881ba7df7f824"
+      "sha256": "e7ab2a5b54ae4b90775541a4cd6cffc847791e3527abc5cf43a72cbca81747f1"
     },
     "changelog-automation": {
       "path": ".opencode/skills/changelog-automation/SKILL.md",
@@ -434,7 +434,7 @@
     },
     "verification-loop": {
       "path": ".opencode/skills/verification-loop/SKILL.md",
-      "sha256": "9fe1d7f23dd6df4f2c4c4d0d5647fb44c47dcfd9608a2110d3387b7735f375fd"
+      "sha256": "a36869b0049e350ac6f93484a90add9e7b4b435adb95fa46f6e3eed26e64cda3"
     },
     "webassembly-patterns": {
       "path": ".opencode/skills/webassembly-patterns/SKILL.md",

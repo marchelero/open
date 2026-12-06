@@ -4,6 +4,17 @@ All notable changes to this starter pack are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-06
+
+### Fixed (2026-12-06, cierre 0.5.0)
+
+- **`setup-mcp.js`**: los secretos se escriben como `{env:VAR}` — el valor nunca toca el disco — y al terminar lista los `export` necesarios.
+- **`init-opencode.js`**: el merge une también arrays de objetos, así `permissions`/`policies` del pack no se pierden cuando el proyecto ya tenía los suyos (`installer-test` T11 lo cubre).
+- **`init-opencode.js` (verificación final)**: contaba skills en `.agents/skills` y por eso anunciaba "advertencias" con 0 errores; ahora mira `.opencode/skills` y el mensaje dice qué revisar.
+- **`verification-loop`**: sin framing de Claude Code ni `set -o pipefail`; el escaneo de secretos usa `bin/scan-secrets.js`.
+- **`caveman`**: default `lite` (antes decía `full`, contradiciendo `AGENTS.md`).
+- **`measure-tokens --max=N`**: gate de presupuesto; CI deja de tratarlo como informativo.
+
 ### Added (2026-12-06, sesi?n 8) ? migraci?n de skills viejas y descubribilidad
 
 - **`init-opencode.js --migrate-skills`**: al reinstalar sobre una versi?n vieja, las skills del pack que quedaron en `.agents/skills` se resuelven en tres casos ? (a) registradas en el manifest como `.agents/skills/...` ? se **borran** (prueba de propiedad); (b) mismo nombre que una del pack sin manifest ? **aviso**, y con el flag se mueven a `.agents/.migrated-skills/<fecha>/` (recuperables); (c) nombre que el pack no tiene ? **se conserva y se reporta** como skill propia. Antes: `.agents/skills` se dejaba intacta siempre, as? que las copias viejas quedaban tapadas ocupando disco.

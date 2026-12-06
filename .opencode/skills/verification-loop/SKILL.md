@@ -7,7 +7,7 @@ origin: starter-pack
 
 # Verification Loop Skill
 
-A comprehensive verification system for Claude Code sessions.
+A comprehensive verification system for opencode sessions. Works in any repo, with or without this pack.
 
 ## When to Use
 
@@ -32,12 +32,14 @@ If build fails, STOP and fix before continuing.
 ### Phase 2: Type Check
 ```bash
 # TypeScript projects
-set -o pipefail
 npx --no-install tsc --noEmit 2>&1 | head -30
 
 # Python projects
 pyright . 2>&1 | head -30
 ```
+
+> Piping to `head` hides the exit code. If you need the real status, run the
+> command without the pipe (or check `$LASTEXITCODE` / `${PIPESTATUS[0]}`).
 
 Report all type errors. Fix critical ones before continuing.
 
@@ -67,12 +69,12 @@ Report:
 
 ### Phase 5: Security Scan
 ```bash
-# Check for secrets
-grep -rn "sk-" --include="*.ts" --include="*.js" . 2>/dev/null | head -10
-grep -rn "api_key" --include="*.ts" --include="*.js" . 2>/dev/null | head -10
+# Pack scanner: secrets + entropy, respects .opencode/secrets-allowlist.json
+node .opencode/bin/scan-secrets.js
+node .opencode/bin/scan-secrets.js --staged
 
-# Check for console.log
-grep -rn "console.log" --include="*.ts" --include="*.tsx" src/ 2>/dev/null | head -10
+# Debug leftovers in what you actually changed
+git diff --name-only | xargs grep -n "console\.log\|debugger" 2>/dev/null | head -10
 ```
 
 ### Phase 6: Diff Review
@@ -124,5 +126,6 @@ Run: /verify
 
 ## Integration with Hooks
 
-This skill complements PostToolUse hooks but provides deeper verification.
-Hooks catch issues immediately; this skill provides comprehensive review.
+This skill is the full pass; hooks are the fast path. The pack already ships
+`node .opencode/bin/smoke-test.js`, `eval-static.js` and `scan-secrets.js` — run
+them here rather than re-deriving checks.
