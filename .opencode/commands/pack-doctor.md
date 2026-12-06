@@ -148,7 +148,7 @@ node .opencode/bin/scan-secrets.js
 [5/13] Commands huerfanos    PASS
 [6/13] Permalinks rotos      WARN: 2 paths posiblemente rotos
 [7/13] Tamanio archivos      PASS
-[8/13] Stats                 68 agents, 108 skills, 64 commands, 3 PRDs, 7 reports, 0 audits
+[8/13] Stats                 68 agents, 102 skills, 62 commands, 3 PRDs, 7 reports, 0 audits
 [9/13] PRDs huerfanos        WARN: 1 PRD en DRAFT >7d (ex006-csv-import)
 [10/13] Symlinks legacy      PASS (ausentes, como debe ser)
 [11/13] Runtime              PASS (2.3.0 in >=2.3.0 <3.0.0)

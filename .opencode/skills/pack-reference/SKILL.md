@@ -11,7 +11,7 @@ Quick reference for opencode pack structure, conventions, and standards. Loaded 
 
 ## Que es esto
 
-Starter pack portable de opencode. El "producto" son los 68 agentes, 64 slash commands y 108 skills. No es codigo de aplicacion — es config + prompts + CLIs en `.opencode/bin/`.
+Starter pack portable de opencode. El "producto" son los 68 agentes, 62 slash commands y 102 skills. No es codigo de aplicacion — es config + prompts + CLIs en `.opencode/bin/`.
 
 ## Estructura
 
@@ -20,9 +20,9 @@ Starter pack portable de opencode. El "producto" son los 68 agentes, 64 slash co
 ├── opencode.json          Config principal
 ├── .opencode/             PACK template (portable)
 │   ├── agents/            68 subagentes (description + mode + permissions/steps)
-│   ├── commands/          64 slash commands
-│   ├── plugins/           Local plugins (hookify.js, gateguard.js, cost-ledger.js, stack-env.js, deps-guard.js)
-│   ├── bin/               22 CLIs nativos
+│   ├── commands/          62 slash commands
+│   ├── plugins/           Local plugins V2 (cost-ledger.js, stack-env.js, memory.js, deps-guard.js)
+│   ├── bin/               27 CLIs nativos
 │   ├── examples/          3 downstream demos (node-api, python-data, react-app)
 │   ├── manual/            PACK docs (info del pack, NO del proyecto)
 │   ├── package.json       Plugin deps (npm install on first clone)
@@ -52,16 +52,15 @@ Starter pack portable de opencode. El "producto" son los 68 agentes, 64 slash co
 
 **npm** (en `.opencode/package.json`): `@tarquinen/opencode-dcp` + `@opencode-ai/plugin` peer.
 
-**Local** (auto-cargado desde `.opencode/plugins/`), 5 plugins. Todos exportan `{ id, setup, server }` — dual: `server()` para opencode **v1** (desktop) y `setup()` para **v2** (CLI):
-- **hookify.js** — `SecretBlocker` (bloquea writes a `.env`/`*.key`/`*.pem`/`id_rsa*`/etc, allowlist `.env.example`) + `PolicyEngine` (reglas declarativas de `.opencode/policy-rules.json`, severidades warn/ask/deny) + `PermissionAsk`.
-- **gateguard.js** — clasificador destructivo cross-platform (POSIX + Windows) *shell-aware*; perfiles `GATEGUARD_MODE` (warn por defecto / block / off).
-- **cost-ledger.js** — escribe `docs/state/cost-*.json` en session idle + snapshot factual en `docs/sessions/` + instruccion de continuidad en compaction.
-- **stack-env.js** — hook `shell.env`: inyecta `OPENCODE_STACK_*` (lenguaje, framework, runtime, package manager, monorepo, test runner, linter, formatter) en cada bash; detección compartida con `refresh-project.js` vía `bin/lib/stack-detect.js`. Opt-out `OPENCODE_STACK_ENV=0|false|off`. Self-test: `node .opencode/plugins/stack-env.js --selftest`.
+**Local** (auto-cargado desde `.opencode/plugins/`), 4 plugins, todos con la API V2: `export default { id, setup(ctx) }`, y los hooks se registran con `await ctx.<dominio>.hook(...)`. `setup()` puede devolver una función de cleanup; **devolver un mapa de hooks V1 no registra nada** (V2 ignora `server()`).
+- **cost-ledger.js** — `ctx.session.hook("context")` acumula tokens/costo por mensaje; `ctx.session.hook("compaction")` escribe `docs/state/cost-*.json` + snapshot en `docs/sessions/`; `ctx.event.subscribe({})` es best-effort.
+- **stack-env.js** — `ctx.shell.hook("create.before")` inyecta `OPENCODE_STACK_*` (lenguaje, framework, runtime, package manager, monorepo, test runner, linter, formatter) en cada shell; detección compartida con `refresh-project.js` vía `bin/lib/stack-detect.js`. Opt-out `OPENCODE_STACK_ENV=0|false|off`. Self-test: `node .opencode/plugins/stack-env.js --selftest`.
+- **memory.js** — `ctx.session.hook("prompt")` inyecta `docs/memory/DIGEST.md`. **Apagado por defecto** (cuesta tokens): `OPENCODE_MEMORY_AUTO=1`. No inyecta en sesiones hijas (fail-closed si no puede saberlo).
 - **deps-guard.js** — guard de arranque (solo builtins): si falta `.opencode/node_modules`, lo registra (`[deps-guard] ...`) y lanza `bin/install-plugins.js` en segundo plano; no bloquea el arranque.
 
-La clave de config en `opencode.json` es `plugins` (**plural**, V2). V1 usaba `plugin` (singular): no declarar ambas, en V2 se carga todo dos veces.
+La seguridad **no** vive en plugins: son `policies` + `permissions` nativos de `opencode.json` (ver `manual/POLICIES.md`). El viejo motor propio (`hookify.js`, `gateguard.js`, `policy-rules.json`, `policy-engine.js`) se eliminó el 2026-12-06 porque nunca corrió en V2.
 
-Los logs de auditoría van a `.opencode/logs/policy.log` y `.opencode/logs/gateguard.log` (gitignored).
+La clave de config en `opencode.json` es `plugins` (**plural**, V2). V1 usaba `plugin` (singular): no declarar ambas, en V2 se carga todo dos veces.
 
 **Auto-install**: `cd .opencode && npm install` (postinstall corre `bin/install-plugins.js` idempotentemente). `package.json` y `package-lock.json` tracked; `node_modules/` gitignored.
 

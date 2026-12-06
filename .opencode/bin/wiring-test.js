@@ -34,11 +34,14 @@ const path = require('path')
 const ROOT = path.resolve(__dirname, '..', '..')
 const AGENTS_DIR = path.join(ROOT, '.opencode', 'agents')
 const COMMANDS_DIR = path.join(ROOT, '.opencode', 'commands')
-const SKILLS_DIR = path.join(ROOT, '.agents', 'skills')
+// Skills live in the native V2 path; `.agents/skills` is a compatibility root.
+// Same resolution as lib/catalog.js — do not fork the definition.
+const SKILLS_DIRS = require('./lib/catalog').skillRoots()
+const SKILLS_DIR = SKILLS_DIRS[0]
 const ROUTE = path.join(ROOT, '.opencode', 'manual', 'ROUTE.md')
-const ROUTER = path.join(ROOT, '.agents', 'skills', 'router', 'SKILL.md')
+const ROUTER = path.join(SKILLS_DIR, 'router', 'SKILL.md')
 const AGENTS_INDEX = path.join(ROOT, '.opencode', 'AGENTS_INDEX.md')
-const SKILLS_INDEX = path.join(ROOT, '.agents', 'skills', 'INDEX.md')
+const SKILLS_INDEX = path.join(SKILLS_DIR, 'INDEX.md')
 const COMMANDS_DOC = path.join(ROOT, '.opencode', 'manual', 'COMMANDS.md')
 
 // Same list validate-frontmatter.js uses — do not fork the definition.
@@ -81,11 +84,23 @@ function exists(p) { try { fs.accessSync(p); return true } catch { return false 
 // ---------------------------------------------------------------------------
 const agentFiles = listMd(AGENTS_DIR)
 const commandFiles = listMd(COMMANDS_DIR)
-let skillDirs = []
-try {
-  skillDirs = fs.readdirSync(SKILLS_DIR)
-    .filter(d => fs.statSync(path.join(SKILLS_DIR, d)).isDirectory())
-} catch { skillDirs = [] }
+let skills = [] // { name, dir } — deduped by name, native root wins
+{
+  const seen = new Set()
+  for (const root of SKILLS_DIRS) {
+    let names = []
+    try {
+      names = fs.readdirSync(root).filter(d => fs.statSync(path.join(root, d)).isDirectory())
+    } catch { names = [] }
+    for (const d of names) {
+      if (seen.has(d)) continue
+      seen.add(d)
+      skills.push({ name: d, dir: path.join(root, d) })
+    }
+  }
+}
+const skillDirs = skills.map(s => s.name)
+const skillPath = (d) => (skills.find(s => s.name === d) || {}).dir || path.join(SKILLS_DIR, d)
 
 const corpus = [
   ROUTE, ROUTER, AGENTS_INDEX, SKILLS_INDEX, COMMANDS_DOC,
@@ -124,7 +139,7 @@ check('W3', 'skills alcanzables', () => {
   const s = [read(ROUTE), read(ROUTER), read(AGENTS_INDEX), read(SKILLS_INDEX),
     read(COMMANDS_DOC), corpus].join('\n')
   const orphan = skillDirs.filter(d => !s.includes(d))
-  return { ok: orphan.length === 0, detail: orphan.length ? orphan.join(', ') : skillDirs.length + ' skills' }
+  return { ok: skillDirs.length > 0 && orphan.length === 0, detail: skillDirs.length === 0 ? '0 skills (path drift?)' : orphan.length ? orphan.join(', ') : skillDirs.length + ' skills' }
 })
 
 // W4 — skill identity: name: matches dir, unique
@@ -132,29 +147,29 @@ check('W4', 'skill name unico y coincide con el dir', () => {
   const seen = new Map()
   const bad = []
   for (const d of skillDirs) {
-    const t = read(path.join(SKILLS_DIR, d, 'SKILL.md'))
+    const t = read(path.join(skillPath(d), 'SKILL.md'))
     const n = (fm(t).match(/^name:\s*([^\s\r\n]+)/m) || [])[1]
     if (!n) { bad.push(d + ' (sin name:)'); continue }
     if (n !== d) bad.push(d + ' (name: ' + n + ')')
     if (seen.has(n)) bad.push(n + ' duplicado en ' + seen.get(n) + ' y ' + d)
     seen.set(n, d)
   }
-  return { ok: bad.length === 0, detail: bad.length ? bad.join(' | ') : skillDirs.length + ' skills' }
+  return { ok: skillDirs.length > 0 && bad.length === 0, detail: skillDirs.length === 0 ? '0 skills (path drift?)' : bad.length ? bad.join(' | ') : skillDirs.length + ' skills' }
 })
 
 // W5 — skill has an activation signal
 check('W5', 'skill con triggers o description', () => {
   const bad = skillDirs.filter(d => {
-    const f = fm(read(path.join(SKILLS_DIR, d, 'SKILL.md')))
+    const f = fm(read(path.join(skillPath(d), 'SKILL.md')))
     return !/^triggers:/m.test(f) && !/^description:/m.test(f)
   })
-  return { ok: bad.length === 0, detail: bad.length ? bad.join(', ') : skillDirs.length + ' skills' }
+  return { ok: skillDirs.length > 0 && bad.length === 0, detail: skillDirs.length === 0 ? '0 skills (path drift?)' : bad.length ? bad.join(', ') : skillDirs.length + ' skills' }
 })
 
 // W6 — skill dir actually has SKILL.md
 check('W6', 'dir de skill con SKILL.md', () => {
-  const bad = skillDirs.filter(d => !exists(path.join(SKILLS_DIR, d, 'SKILL.md')))
-  return { ok: bad.length === 0, detail: bad.length ? bad.join(', ') : skillDirs.length + ' dirs' }
+  const bad = skillDirs.filter(d => !exists(path.join(skillPath(d), 'SKILL.md')))
+  return { ok: skillDirs.length > 0 && bad.length === 0, detail: skillDirs.length === 0 ? '0 dirs (path drift?)' : bad.length ? bad.join(', ') : skillDirs.length + ' dirs' }
 })
 
 // W7 — command has a description and a body

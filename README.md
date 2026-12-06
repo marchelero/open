@@ -66,6 +66,22 @@ Volver a correr el instalador **reemplaza** los archivos del pack por la versió
 node init-opencode.js --project-path "C:\mi-proyecto" --prune
 ```
 
+#### Skills que quedaron en `.agents/skills` (instalaciones viejas)
+
+Hasta la v0.4 el pack copiaba sus skills a `.agents/skills`. Desde v0.5 viven en `.opencode/skills` (ruta nativa de opencode V2), así que una copia vieja queda **tapada**: la nativa gana, pero ocupa disco y puede confundir al modelo. Al reinstalar:
+
+| Qué encuentra | Qué hace |
+|---|---|
+| Skill registrada en el manifest como `.agents/skills/...` | La **borra** (prueba de que la instaló el pack) |
+| Mismo nombre que una del pack, sin manifest | **Avisa**; con `--migrate-skills` la mueve a `.agents/.migrated-skills/<fecha>/` (recuperable) |
+| Nombre que el pack no tiene | Es **tuya**: se conserva y se reporta (se anuncia y `/route` la puntúa) |
+
+```bash
+node init-opencode.js --project-path "C:\mi-proyecto" --migrate-skills
+```
+
+Si tu skill propia tiene el **mismo nombre** que una del pack, gana la del pack. Renombrala (`name:` del frontmatter) o movela a `.opencode/skills/` para que sea la tuya.
+
 ### 2. Arranca opencode
 
 ```bash
@@ -146,6 +162,6 @@ Funciona sin red ni secretos; con `/route` como punto de entrada.
     ├── commands/              Slash commands
     ├── bin/                   CLIs de validación y utilidades
     ├── manual/                Documentación de referencia
-    ├── plugins/               Hooks (hookify, cost-ledger)
+    ├── plugins/               Hooks V2 (stack-env, cost-ledger, memory, deps-guard)
     └── templates/             Plantillas
 ```

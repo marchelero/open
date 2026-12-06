@@ -33,7 +33,7 @@ check "secrets (staged)" .opencode/bin/scan-secrets.js --staged
 
 # 2. Counts stay consistent with the disk (only existing targets).
 targets=""
-for f in README.md .opencode/README.md .opencode/manual/README.md .opencode/CHANGELOG.md; do
+for f in README.md .opencode/README.md .opencode/manual/README.md .opencode/CHANGELOG.md .opencode/AGENTS_INDEX.md; do
   [ -f "$f" ] && targets="$targets $f"
 done
 if [ -n "$targets" ]; then

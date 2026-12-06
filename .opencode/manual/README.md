@@ -23,7 +23,7 @@ Detalles:
 - Sub-agentes: revisores, planners, resolvers, especialistas por stack
 - Skills portables: patrones de API, TDD, seguridad, error handling, testing, refactoring, debugging, etc.
 - Slash commands: atajos recurrentes
-- MCPs: `context7` (docs) activo por defecto. `anydoc` y 12 más son opt-in (`/mcp-on <name>`); no cargan en boot.
+- MCPs: **ninguno activo por defecto** (0 en boot). `context7` y 13 más son opt-in (`/mcp-on <name>`); no cargan en boot.
 - Plugins npm: `@tarquinen/opencode-dcp` (+ `@opencode-ai/plugin` peer)
 - Plugins locales (4, API V2): `stack-env.js` (`ctx.shell.hook("create.before")`: exporta el stack detectado a cada shell), `cost-ledger.js` (`ctx.session.hook("context"|"compaction")`: ledger + snapshot), `memory.js` (`ctx.session.hook("prompt")`: digest opt-in, apagado por defecto) y `deps-guard.js` (guard de arranque). La seguridad ya no vive en plugins: son `policies` + `permissions` nativos de `opencode.json`.
 - Variables de stack en bash: `stack-env.js` inyecta `OPENCODE_STACK_{TYPE,LANGUAGE,FRAMEWORK,RUNTIME,PACKAGE_MANAGER,MONOREPO,TEST_RUNNER,LINTER,FORMATTER}` (solo hechos detectados; nunca `"?"`). Detección compartida con `refresh-project.js` vía `.opencode/bin/lib/stack-detect.js`. Desactivar con `OPENCODE_STACK_ENV=0` (`false`/`off`)
@@ -150,10 +150,12 @@ node .opencode/bin/refresh-project.js --status
 ## Documentación adicional
 
 - **[ROUTE.md](./ROUTE.md)** — elige el sub-agente correcto según la intención (legacy; `/route` es la vía automática)
-- **[COMMANDS.md](./COMMANDS.md)** — los 64 slash commands agrupados por intención
+- **[COMMANDS.md](./COMMANDS.md)** — los 62 slash commands agrupados por intención
 - **[EXAMPLES.md](./EXAMPLES.md)** — 6 flujos completos de proyectos reales
 - **[ARCH.md](./ARCH.md)** — 4 capas, flujo PRD, ciclo de instintos, estructura de archivos
 - **[SURFACES.md](./SURFACES.md)** — cuándo usar regla vs skill vs MCP vs agente vs CLI
+- **[POLICIES.md](./POLICIES.md)** — policies vs permissions: qué bloquea, qué pregunta y por qué
+- **[SANDBOX.md](./SANDBOX.md)** — cerca lógica, sus límites y recetas de contenedor
 
 ## Solución de problemas
 

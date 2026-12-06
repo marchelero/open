@@ -129,7 +129,7 @@ La regla global `{ "action": "skill", "resource": "*", "effect": "allow" }` en `
 ├── CHANGELOG.md                     historial de versiones
 ├── .gitignore                       ignora node_modules, .opencode/state, .opencode/node_modules, OS junk
 ├── .agents/                         skills del proyecto (pack + user-installed)
-│   └── skills/                      108 skills portables (<nombre>/SKILL.md)
+│   └── skills/                      102 skills portables (<nombre>/SKILL.md)
 │       ├── router/                  matriz intent → agent + skill (on-demand: `/route` + `route-match.js`)
 │       ├── api-design/
 │       ├── backend-patterns/
@@ -164,7 +164,7 @@ La regla global `{ "action": "skill", "resource": "*", "effect": "allow" }` en `
     ├── package-lock.json
     ├── .gitignore                   ignora node_modules y bun.lock
     ├── agents/                      67 sub-agentes (.md)
-    ├── commands/                    64 slash commands (.md)
+    ├── commands/                    62 slash commands (.md)
     ├── bin/                         20 CLIs cero-deps (solo Node stdlib)
     │   ├── instinct.js
     │   ├── context.js
@@ -175,7 +175,7 @@ La regla global `{ "action": "skill", "resource": "*", "effect": "allow" }` en `
     │   ├── build-skills-index.js
     │   ├── state.js
     │   └── install-plugins.js
-    ├── plugins/                    hooks locales auto-cargados (hookify, gateguard, cost-ledger, stack-env, deps-guard)
+    ├── plugins/                    hooks locales V2 (cost-ledger, stack-env, memory, deps-guard)
     ├── manual/                      documentación del pack (lo que estás leyendo)
     │   ├── README.md                punto de entrada (español)
     │   ├── START-HERE.md            5-minute orientation (inglés)

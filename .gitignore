@@ -34,3 +34,7 @@ Thumbs.db
 # Legacy singular-path symlinks (removed; opencode >=1.14 usa .opencode/agents/ y .agents/skills/ nativo)
 /.opencode/agent
 /.opencode/skill
+
+# Python bytecode (skill scripts)
+__pycache__/
+*.pyc

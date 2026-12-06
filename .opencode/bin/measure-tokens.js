@@ -226,17 +226,20 @@ function gitComponents(ref) {
   const tree = gitListTree(ref)
   if (!tree) return null
   const skillPaths = tree.filter((p) =>
-    /^\.agents\/skills\/[^/]+\/SKILL\.md$/.test(p)
+    /^\.(?:opencode|agents)\/skills\/[^/]+\/SKILL\.md$/.test(p)
   )
   const agentPaths = tree.filter(
     (p) => /^\.opencode\/agents\/[^/]+\.md$/.test(p) && !p.endsWith("/INDEX.md")
   )
+  const routerPath = tree.find((p) =>
+    /^\.(?:opencode|agents)\/skills\/router\/SKILL\.md$/.test(p)
+  ) || ROUTER_MD
   const files = [
     AGENTS_MD,
     OPENCODE_JSON,
     VIBEGUARD_CFG,
     DCP_CFG,
-    ROUTER_MD,
+    routerPath,
     ...skillPaths,
     ...agentPaths,
   ]
@@ -286,7 +289,7 @@ function gitComponents(ref) {
   }
 
   const agentsContent = get(AGENTS_MD)
-  const routerContent = get(ROUTER_MD)
+  const routerContent = get(routerPath)
   return {
     agentsBytes: byteLen(agentsContent),
     mcpNames: [],

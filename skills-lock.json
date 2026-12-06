@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "generated": "2026-12-06T18:02:26.807Z",
+  "generated": "2026-12-06T18:39:37.787Z",
   "skills": {
     "accessibility": {
       "path": ".opencode/skills/accessibility/SKILL.md",
@@ -286,7 +286,7 @@
     },
     "pack-reference": {
       "path": ".opencode/skills/pack-reference/SKILL.md",
-      "sha256": "f020b232626e0f505e97d54db98c18355bbcd5a6b7679473fbe869385e625824"
+      "sha256": "35343518f0cea28d5466046826fd2456d89fec879a6c209793e13fdc977db01f"
     },
     "pdf": {
       "path": ".opencode/skills/pdf/SKILL.md",

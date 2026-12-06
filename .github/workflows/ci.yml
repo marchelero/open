@@ -1,19 +1,19 @@
-# CI gate — deterministic battery + behavioural invariants
+# CI gate â€” deterministic battery + behavioural invariants
 #
-# Adapted from the MKY/agentes fork (fase 1 de fusión de infraestructura).
+# Adapted from the MKY/agentes fork (fase 1 de fusiÃ³n de infraestructura).
 # Deliberate differences:
 #   - NO compat junctions/symlinks step: this pack removed the legacy
 #     `.opencode/agent` and `.opencode/skill` links (opencode >=1.14 reads
-#     `.opencode/agents/` and `.agents/skills/` natively).
+#     `.opencode/agents/` and `.opencode/skills/` natively).
 #   - Node 20 (matches package.json engines), not Node 24.
 #   - `counts --check` is passed explicit files (with no args it is a no-op).
 #
 # Tiers:
 #   1. Structural verifiers (counts, frontmatter, lockfile, smoke, lint-docs,
-#      wiring, installer) — hard gate.
-#   2. Plugin runtime registration (plugins-test) + stack-env self-test — hard gate.
-#   3. eval-static — behavioural invariants (evals/cases/*.json) — hard gate.
-#   4. measure-tokens — informational (continue-on-error).
+#      wiring, installer) â€” hard gate.
+#   2. Plugin runtime registration (plugins-test) + stack-env self-test â€” hard gate.
+#   3. eval-static â€” behavioural invariants (evals/cases/*.json) â€” hard gate.
+#   4. measure-tokens â€” informational (continue-on-error).
 
 name: ci
 
@@ -71,7 +71,7 @@ jobs:
         run: node .opencode/bin/scan-secrets.js
 
       - name: "counts --check"
-        run: node .opencode/bin/counts.js --check README.md .opencode/README.md .opencode/manual/README.md .opencode/CHANGELOG.md
+        run: node .opencode/bin/counts.js --check README.md .opencode/README.md .opencode/manual/README.md .opencode/CHANGELOG.md .opencode/AGENTS_INDEX.md
 
       - name: "validate-frontmatter"
         run: node .opencode/bin/validate-frontmatter.js
@@ -123,7 +123,7 @@ jobs:
         run: node .opencode/bin/scan-secrets.js
 
       - name: "counts --check"
-        run: node .opencode/bin/counts.js --check README.md .opencode/README.md .opencode/manual/README.md .opencode/CHANGELOG.md
+        run: node .opencode/bin/counts.js --check README.md .opencode/README.md .opencode/manual/README.md .opencode/CHANGELOG.md .opencode/AGENTS_INDEX.md
 
       - name: "validate-frontmatter"
         run: node .opencode/bin/validate-frontmatter.js
