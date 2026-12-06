@@ -431,8 +431,5 @@
         "keep": {
             "tokens": 12000
         }
-    },
-    "plugins": [
-        "@tarquinen/opencode-dcp"
-    ]
+    }
 }

@@ -390,7 +390,7 @@ Pack 1.1 polish: bug fixes, drift cleanup, scaffolding. **+1 primary, -11 trivia
 - **73** commands (.opencode/commands)
 - **102** skills (.opencode/skills)
 - **27** native CLIs (.opencode/bin)
-- **1** npm plugins + **4** local plugin(s)
+- **0** npm plugins + **4** local plugin(s)
 - **0** active MCPs + **13** optional MCP(s)
 <!-- COUNTS-END -->` markers) in any markdown file. `--check` mode exits non-zero if any tracked file is stale. Both `build-agents-index.js` and `build-skills-index.js` now use `counts.compute()` for their footers — no more hardcoded numbers that drift.
 - **`.opencode/AGENTS.md` is now ~1.2KB lighter at boot** — see M2 above.

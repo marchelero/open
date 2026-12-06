@@ -14,7 +14,7 @@
 - **73** commands (.opencode/commands)
 - **102** skills (.opencode/skills)
 - **27** native CLIs (.opencode/bin)
-- **1** npm plugins + **4** local plugin(s)
+- **0** npm plugins + **4** local plugin(s)
 - **0** active MCPs + **13** optional MCP(s)
 <!-- COUNTS-END -->
 
@@ -24,7 +24,7 @@ Detalles:
 - Skills portables: patrones de API, TDD, seguridad, error handling, testing, refactoring, debugging, etc.
 - Slash commands: atajos recurrentes
 - MCPs: **ninguno activo por defecto** (0 en boot). Hay **13 opt-in** en `.opencode/mcp.optional.json` (context7 incluido): `/mcp-on <name>`; no cargan en boot.
-- Plugins npm: `@tarquinen/opencode-dcp` (+ `@opencode-ai/plugin` peer)
+- Plugins npm: **ninguno** — el pack es cero-dependencias.
 - Plugins locales (4, API V2): `stack-env.js` (`ctx.shell.hook("create.before")`: exporta el stack detectado a cada shell), `cost-ledger.js` (`ctx.session.hook("context"|"compaction")`: ledger + snapshot), `memory.js` (`ctx.session.hook("prompt")`: digest opt-in, apagado por defecto) y `deps-guard.js` (guard de arranque). La seguridad ya no vive en plugins: son `policies` + `permissions` nativos de `opencode.json`.
 - Variables de stack en bash: `stack-env.js` inyecta `OPENCODE_STACK_{TYPE,LANGUAGE,FRAMEWORK,RUNTIME,PACKAGE_MANAGER,MONOREPO,TEST_RUNNER,LINTER,FORMATTER}` (solo hechos detectados; nunca `"?"`). Detección compartida con `refresh-project.js` vía `.opencode/bin/lib/stack-detect.js`. Desactivar con `OPENCODE_STACK_ENV=0` (`false`/`off`)
 - **3 ejemplos downstream** en `.opencode/examples/` (node-api, python-data, react-app) — borrar tras grokking el pack
@@ -94,7 +94,7 @@ node .opencode/bin/setup-mcp.js               # wizard interactivo para activar 
 node .opencode/bin/scaffold-new-project.js    # scaffold <name>  (crea docs/{prds,plans,...} + PROJECT.md)
 node .opencode/bin/scaffold-new-skill.js      # scaffold <name>  (crea .opencode/skills/<name>/SKILL.md)
 node .opencode/bin/scaffold-new-agent.js      # scaffold <name>  (crea .opencode/agents/<name>.md)
-node .opencode/bin/install-plugins.js         # postinstall npm (idempotente)
+node .opencode/bin/install-plugins.js         # opcional: solo si agregás deps npm propias
 ```
 
 ## 4 capas de memoria
@@ -161,21 +161,16 @@ node .opencode/bin/refresh-project.js --status
 
 ### La UI no responde / el chat se queda mudo (sin error en pantalla)
 
-Causa más común: falta `.opencode/node_modules`. Es **gitignored**, así que **no viaja** con un `git clone` ni con una copia. Los tools nativos (`.opencode/tools/*.ts`) hacen `import ... from "@opencode-ai/plugin"`; sin dependencias, algunos builds —p.ej. el **desktop**, que embebe opencode 1.19.0— fallan en `prompt_async` con `ERR_MODULE_NOT_FOUND` **y no muestran nada** en la UI.
-
-Repara:
-
-```bash
-cd .opencode && npm install
-```
+Este pack **no tiene dependencias npm** ni `.opencode/tools/*.ts`, así que no necesita `node_modules`. Si venís de una versión anterior con DCP, borrá `.opencode/node_modules` y quitá `plugins` de `opencode.json`.
 
 Verificación rápida:
 
 ```bash
-node .opencode/bin/install-plugins.js --check   # exit 1 si faltan dependencias
+node .opencode/bin/check-runtime.js
+node .opencode/bin/plugins-test.js
 ```
 
-Red de seguridad: el plugin `.opencode/plugins/deps-guard.js` detecta dependencias faltantes al arrancar, lo registra con `[deps-guard] ...` y lanza la instalación **en segundo plano** (no bloquea el arranque). El instalador `init-opencode.js` además verifica las dependencias una a una y falla de forma ruidosa si quedan ausentes.
+`install-plugins.js` y `deps-guard.js` quedan como no-ops para quien agregue dependencias propias; con cero deps no hacen nada.
 
 ### ¿Dónde está el log?
 

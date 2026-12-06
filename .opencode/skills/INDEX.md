@@ -97,7 +97,7 @@
 | `hexagonal-architecture` | hexagonal, ports and adapters, domain boundary, dependency inversion, use case, adapter... | 11.2KB | Use when introducing or refactoring toward Ports and Adapters, or when domain logic has become en... |
 | `intent-driven-development` | PRD, requirement, acceptance criteria, scope, objective, success criteria... | 16.5KB | Use when a request needs acceptance criteria before implementation, or to de-risk security, data,... |
 | `pack-governance` | compact, compaction, recover, resume, session start, session end... | 4.4KB | Use when a session is compacted or resumed, or when coordinating multi-agent handoffs between PRD... |
-| `pack-reference` | — | 7.4KB | Use when you need opencode pack structure, naming conventions, doc paths, session memory, or non-... |
+| `pack-reference` | — | 7.3KB | Use when you need opencode pack structure, naming conventions, doc paths, session memory, or non-... |
 | `performance-budget` | performance, budget, LCP, FID, CLS, bundle size... | 5.0KB | Use when defining or enforcing performance budgets for web pages: Core Web Vitals, bundle size, l... |
 | `persistent-memory` | memory, memoria, persist, persistir, recordar, remember... | 5.9KB | Use when the user wants to persist knowledge, decisions, or context across sessions beyond the bu... |
 | `refactoring-patterns` | refactor, refactoring, extract method, extract function, inline, rename... | 13.6KB | Use this skill when restructuring existing code without changing its behavior. |
@@ -236,5 +236,5 @@ When a user request comes in, the primary agent loads the right skill based on t
 - **73** commands
 - **102** skills (this file)
 - **27** native CLIs
-- **1** npm plugins + **4** local plugin(s)
+- **0** npm plugins + **4** local plugin(s)
 - **0** active MCPs + **13** optional MCP(s)

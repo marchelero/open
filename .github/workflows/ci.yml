@@ -44,15 +44,9 @@ jobs:
         working-directory: .opencode
         run: npm ci
 
-      # Informational on purpose. The advisories live in transitive deps of
-      # @opencode-ai/plugin (zod, toml, cross-spawn via @opencode-ai/sdk) and
-      # @tarquinen/opencode-dcp (solid-js/seroval via @opentui/solid). There is
-      # no non-breaking upstream fix yet, so blocking here would keep CI red
-      # forever and train people to ignore it. `npm ci` stays blocking, and
-      # /deps-audit is the human review path.
-      - name: "npm audit (informational)"
+      # Zero npm dependencies: this must stay clean and blocking.
+      - name: "npm audit"
         working-directory: .opencode
-        continue-on-error: true
         run: npm audit --omit=dev --audit-level=high
 
   verify-windows:

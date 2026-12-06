@@ -1183,7 +1183,16 @@ function main() {
   // ============================================================
   // FASE 6: INSTALAR DEPENDENCIAS NPM
   // ============================================================
-  if (!opts.skipInstall) {
+  const installPkgPath = path.join(projectPath, '.opencode', 'package.json');
+  let installDeps = {};
+  try { installDeps = JSON.parse(fs.readFileSync(installPkgPath, 'utf8')).dependencies || {}; } catch {}
+  if (!opts.skipInstall && Object.keys(installDeps).length === 0) {
+    console.log('');
+    console.log(DASH);
+    console.log('[6/7] Sin dependencias npm declaradas: skip.');
+    console.log(DASH);
+    skipped++;
+  } else if (!opts.skipInstall) {
     console.log('');
     console.log(DASH);
     console.log('[6/7] Instalando plugins npm...');

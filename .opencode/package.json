@@ -2,14 +2,7 @@
   "name": "opencode-starter-pack-plugins",
   "version": "1.0.0",
   "private": true,
-  "description": "Optional plugins for the opencode starter pack. Run `node .opencode/bin/install-plugins.js` after cloning.",
-  "scripts": {
-    "postinstall": "node bin/install-plugins.js"
-  },
-  "dependencies": {
-    "@opencode-ai/plugin": "1.19.6",
-    "@tarquinen/opencode-dcp": "3.2.1"
-  },
+  "description": "Metadata only: the pack has zero npm dependencies. Local V2 plugins live in .opencode/plugins/ and are zero-dep.",
   "engines": {
     "node": ">=20.0.0"
   }

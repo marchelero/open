@@ -50,19 +50,19 @@ Starter pack portable de opencode. El "producto" son los 68 agentes, 73 slash co
 
 ## Plugins
 
-**npm** (en `.opencode/package.json`): `@tarquinen/opencode-dcp` + `@opencode-ai/plugin` peer.
+**npm** (en `.opencode/package.json`): **ninguno**. El pack es cero-dependencias; no hay `node_modules` ni `npm install`.
 
 **Local** (auto-cargado desde `.opencode/plugins/`), 4 plugins, todos con la API V2: `export default { id, setup(ctx) }`, y los hooks se registran con `await ctx.<dominio>.hook(...)`. `setup()` puede devolver una función de cleanup; **devolver un mapa de hooks V1 no registra nada** (V2 ignora `server()`).
 - **cost-ledger.js** — `ctx.session.hook("context")` acumula tokens/costo por mensaje; `ctx.session.hook("compaction")` escribe `docs/state/cost-*.json` + snapshot en `docs/sessions/`; `ctx.event.subscribe({})` es best-effort.
 - **stack-env.js** — `ctx.shell.hook("create.before")` inyecta `OPENCODE_STACK_*` (lenguaje, framework, runtime, package manager, monorepo, test runner, linter, formatter) en cada shell; detección compartida con `refresh-project.js` vía `bin/lib/stack-detect.js`. Opt-out `OPENCODE_STACK_ENV=0|false|off`. Self-test: `node .opencode/plugins/stack-env.js --selftest`.
 - **memory.js** — `ctx.session.hook("prompt")` inyecta `docs/memory/DIGEST.md`. **Apagado por defecto** (cuesta tokens): `OPENCODE_MEMORY_AUTO=1`. No inyecta en sesiones hijas (fail-closed si no puede saberlo).
-- **deps-guard.js** — guard de arranque (solo builtins): si falta `.opencode/node_modules`, lo registra (`[deps-guard] ...`) y lanza `bin/install-plugins.js` en segundo plano; no bloquea el arranque.
+- **deps-guard.js** — no-op con cero dependencias. Si agregás deps npm propias, al arrancar detecta las faltantes y lanza `bin/install-plugins.js` en segundo plano.
 
 La seguridad **no** vive en plugins: son `policies` + `permissions` nativos de `opencode.json` (ver `manual/POLICIES.md`). El viejo motor propio (`hookify.js`, `gateguard.js`, `policy-rules.json`, `policy-engine.js`) se eliminó el 2026-12-06 porque nunca corrió en V2.
 
 La clave de config en `opencode.json` es `plugins` (**plural**, V2). V1 usaba `plugin` (singular): no declarar ambas, en V2 se carga todo dos veces.
 
-**Auto-install**: `cd .opencode && npm install` (postinstall corre `bin/install-plugins.js` idempotentemente). `package.json` y `package-lock.json` tracked; `node_modules/` gitignored.
+**Auto-install**: no hace falta. `package.json` queda como metadata y `package-lock.json` vacío (0 deps); `node_modules/` no se usa y sigue gitignored.
 
 ## External Tools (integrados)
 

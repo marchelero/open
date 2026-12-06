@@ -160,12 +160,12 @@ La regla global `{ "action": "skill", "resource": "*", "effect": "allow" }` en `
     ├── AGENTS.md                    capa 1: 9 comportamientos obligatorios + reglas globales
     ├── AGENTS_INDEX.md              índice de los 68 agents (auto-gen, movido aquí en 1.2.1)
     ├── CONVENTIONS.md               naming + path conventions
-    ├── package.json                 plugin deps (npm install una vez)
+    ├── package.json                 metadata (cero dependencias npm)
     ├── package-lock.json
     ├── .gitignore                   ignora node_modules y bun.lock
-    ├── agents/                      67 sub-agentes (.md)
+    ├── agents/                      68 sub-agentes (.md)
     ├── commands/                    73 slash commands (.md)
-    ├── bin/                         20 CLIs cero-deps (solo Node stdlib)
+    ├── bin/                         27 CLIs cero-deps (solo Node stdlib)
     │   ├── instinct.js
     │   ├── context.js
     │   ├── refresh-project.js       --status, --auto, --dry-run, --check
@@ -184,7 +184,7 @@ La regla global `{ "action": "skill", "resource": "*", "effect": "allow" }` en `
     │   ├── EXAMPLES.md              6 flujos completos
     │   ├── ARCH.md                  este archivo
     │   └── SURFACES.md              regla vs skill vs MCP vs agente vs CLI
-    └── node_modules/                1 plugin npm (dcp) + peer; gitignored
+    └── node_modules/                no usado (cero deps); gitignored
 # CI recomendado: smoke-test + validate-frontmatter (workflow no incluido en el pack)
 # package.json (root) intencionalmente ausente (regla cero-deps)
 ```
