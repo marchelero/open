@@ -1,6 +1,6 @@
 # COMMANDS
 
-> 73 slash commands, agrupados por intención. Igual que `ROUTE.md` pero para comandos.
+> 74 slash commands, agrupados por intención. Igual que `ROUTE.md` pero para comandos.
 > El archivo vive en `.opencode/commands/<nombre>.md` con frontmatter `description` y `agent`.
 
 ## "Quiero clarificar antes de implementar"
@@ -8,6 +8,7 @@
 | Comando | Qué hace | Agent |
 |---------|----------|-------|
 | `/prd` | Clarifica intención y escribe el PRD. **Primer paso obligatorio** en tareas no triviales. | prd-agent |
+| `/threat-model` | Gate de diseño preventivo: STRIDE sobre el DFD del PRD, amenazas rankeadas y AC de seguridad para `/spec-lint`. | build |
 | `/quick-prd` | Mini-PRD de 10 lineas para bugs, fixes o one-liners. Auto-regenera a PRD completo si crece. | build |
 | `/spec-lint` | Linter PREVENTIVO del spec: valida un PRD contra vaguedad y criterios no medibles antes de `/plan`. | prd-agent |
 | `/change-request` | Gestiona un cambio de spec tras aprobar el PRD (impacto + CR-NN + propagación al plan). | prd-agent |

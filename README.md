@@ -8,7 +8,7 @@ Aplicado a tu día a día, el pack cubre **cuatro prácticas** a la vez:
 
 | Práctica | Cómo la cubre |
 |---|---|
-| **Spec-driven** | Especificar antes de construir y demostrar al cerrar: `/prd` → `/plan` → `/tasks` → `/verify` → `/audit-report` → `/definition-of-done` |
+| **Spec-driven** | Especificar antes de construir y demostrar al cerrar: `/prd` → `/threat-model` → `/spec-lint` → `/plan` → `/tasks` → `/verify` → `/audit-report` → `/definition-of-done` |
 | **Context engineering** | Las skills se cargan **solo cuando hacen falta**; `AGENTS.md` se mantiene corto para no inflar cada turno |
 | **Verification gate** | 8 verificadores automáticos (CI en Windows + Linux) que no dejan pasar una regresión |
 | **Eval-driven** | Un dataset de invariantes de comportamiento (`eval-static`) que protege las reglas del pack |
@@ -20,8 +20,8 @@ Aplicado a tu día a día, el pack cubre **cuatro prácticas** a la vez:
 > Regenerate: `node .opencode/bin/counts.js --update <files...>`
 
 - **68** agents (.opencode/agents)
-- **73** commands (.opencode/commands)
-- **102** skills (.opencode/skills)
+- **74** commands (.opencode/commands)
+- **103** skills (.opencode/skills)
 - **27** native CLIs (.opencode/bin)
 - **0** npm plugins + **4** local plugin(s)
 - **0** active MCPs + **13** optional MCP(s)
@@ -103,7 +103,7 @@ opencode .
 ## El ciclo SDD (Spec-Driven Development)
 
 ```text
-/prd ─► /spec-lint ─► /plan ─► /tasks ─► implementar
+/prd ─► /threat-model ─► /spec-lint ─► /plan ─► /tasks ─► implementar
                                              │
    /definition-of-done ◄─ /trace ◄─ /audit-report ◄─ /verify
                                              ▲

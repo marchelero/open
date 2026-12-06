@@ -28,4 +28,4 @@ Herencia obligatoria; no copiar en agentes. Extender con `## Prompt Defense Exte
 Si el pedido no es Q&A y el dominio no está entre las skills anunciadas, ejecutá `node .opencode/bin/route-match.js "<pedido>" --json` antes de improvisar. Si `recommended` existe con `score >= 15`, cargá esa skill por ID; si no, seguí sin skill. No rutear saludos, preguntas simples ni skills/commands ya nombrados. Una vez por pedido.
 
 ## Security (CRITICAL)
-Secrets solo por env vars, nunca hardcodeados; issue → STOP → `security-reviewer`.
+Secrets solo por env vars, nunca hardcodeados; issue → STOP → `security-reviewer`. Diseño nuevo con auth/datos/terceros → `/threat-model` (skill `threat-modeling`) antes de `/spec-lint`.

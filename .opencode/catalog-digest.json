@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "count": 170,
-  "descriptionBytes": 17688,
+  "count": 171,
+  "descriptionBytes": 18009,
   "entries": [
     {
       "name": "accessibility",
@@ -1956,6 +1956,30 @@
       "hash": "a364039689dd9a8da241bd891e7b1b0bcaa0e706233977acf7e3b4568b5a2a3a"
     },
     {
+      "name": "threat-modeling",
+      "type": "skill",
+      "path": ".opencode/skills/threat-modeling/SKILL.md",
+      "summary": "Use when designing a feature, service or integration and you need to find what can go wrong before code exists - STRIDE over a data-flow diagram, trust boundaries, ranked threats with mitigations and",
+      "triggers": [
+        "threat model",
+        "threat modeling",
+        "STRIDE",
+        "DFD",
+        "data flow diagram",
+        "attack surface",
+        "trust boundary",
+        "security design",
+        "security review",
+        "design review",
+        "riesgo de seguridad",
+        "modelo de amenazas",
+        "superficie de ataque",
+        "límite de confianza"
+      ],
+      "bytes": 321,
+      "hash": "3da12acccb946c315ac4b1e3355ea56303b7315b0719f729dab315b79f8e7758"
+    },
+    {
       "name": "turso-libsql",
       "type": "skill",
       "path": ".opencode/skills/turso-libsql/SKILL.md",
@@ -3239,11 +3263,10 @@
         "security",
         "vulnerability",
         "owasp",
-        "secrets",
-        "threat model"
+        "secrets"
       ],
       "bytes": 60,
-      "hash": "30eb887c51a1add004dd3e31e5e3795b46f17c6d1988184fe2153b4ce42b9809"
+      "hash": "332079b57be270788e50dd69770af5bafb01a15b6da7dba8915f87de5823ba8d"
     },
     {
       "name": "svelte-reviewer",

@@ -11,8 +11,8 @@
 > Regenerate: `node .opencode/bin/counts.js --update <files...>`
 
 - **68** agents (.opencode/agents)
-- **73** commands (.opencode/commands)
-- **102** skills (.opencode/skills)
+- **74** commands (.opencode/commands)
+- **103** skills (.opencode/skills)
 - **27** native CLIs (.opencode/bin)
 - **0** npm plugins + **4** local plugin(s)
 - **0** active MCPs + **13** optional MCP(s)
@@ -59,11 +59,12 @@ cd /ruta/a/tu/proyecto && opencode .
 8. **Routing** — el primary dispatcha sub-agentes solo para implementar/corregir/revisar/planear (o >1 archivo); Q&A pura responde directo. `/route` puntúa el catálogo con `route-match.js`.
 9. **Always-On Project Context** — el primary garantiza que `docs/PROJECT.md` esté vigente antes de cualquier task no-trivial. Auto-busca si falta, auto-refresca si stale (>7d).
 
-## 9 comandos principales
+## 10 comandos principales
 
 | Comando | Función |
 |---------|---------|
 | `/prd` | Clarifica intención y escribe el PRD |
+| `/threat-model` | STRIDE + DFD preventivo; produce AC de seguridad antes de `/spec-lint` |
 | `/plan` | Plan de implementación a partir de un PRD |
 | `/orchestrate` | Flujo multi-agente (Phase 0 = prd-agent automático) |
 | `/verify` | Valida cambios (revisión de código + seguridad + revisor del lenguaje) |

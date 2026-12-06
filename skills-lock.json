@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "generated": "2026-12-06T20:07:34.228Z",
+  "generated": "2026-12-06T20:15:37.848Z",
   "skills": {
     "accessibility": {
       "path": ".opencode/skills/accessibility/SKILL.md",
@@ -418,8 +418,8 @@
     },
     "pack-reference": {
       "path": ".opencode/skills/pack-reference/SKILL.md",
-      "sha256": "56744148188f64cbd9176f836e1b52b8017a9f182073220b4e1a530ed1f13c6b",
-      "tree": "e342930d820900f69942eca3f8c2133e8c4e21c6d58f095f328e132c6c3ed77b",
+      "sha256": "58adaa1e04483bd04eaa4f6752c6ab66157ba6be080383f92dd13d39008fdcd7",
+      "tree": "ae1adffbb18a219b5b2b1eeba2e4a315f23a87696bee1c09c8401e1585ee98b7",
       "files": 1
     },
     "pdf": {
@@ -583,6 +583,12 @@
       "path": ".opencode/skills/testing/SKILL.md",
       "sha256": "502454cf54e9962c74e8eed4f6b8344e4b33c9058e427bdb3bc012535fbffe0f",
       "tree": "23aa3330c60e0318449c0282683dd09643858e0b56f80de7f4dd9a18c9551020",
+      "files": 1
+    },
+    "threat-modeling": {
+      "path": ".opencode/skills/threat-modeling/SKILL.md",
+      "sha256": "ec30ce78505577b3c75d8d226634b7008f8237251c1ebaf09e29803b87f121d6",
+      "tree": "b8a616aa120e0a34545721c8b33291842ed3b7f9ecaba93a208c7b372bfef1c5",
       "files": 1
     },
     "turso-libsql": {
@@ -891,7 +897,7 @@
     },
     "security-reviewer": {
       "path": ".opencode/agents/security-reviewer.md",
-      "sha256": "375ee5ea2a8f79402a4167a04163d94c4e5bca9492997eb88884819347ef1e67"
+      "sha256": "f8b3bf3f7415218bfd83e2d6d4dcf7bdc14110a4abe761c8e97ed679648a4394"
     },
     "svelte-reviewer": {
       "path": ".opencode/agents/svelte-reviewer.md",

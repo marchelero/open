@@ -78,7 +78,8 @@
       ".opencode/commands/trace.md",
       ".opencode/commands/definition-of-done.md",
       ".opencode/commands/change-request.md",
-      ".opencode/commands/spec-to-tests.md"
+      ".opencode/commands/spec-to-tests.md",
+      ".opencode/commands/threat-model.md"
     ],
     "why": "el ciclo SDD /prd -> /spec-lint -> /plan -> /tasks -> /spec-to-tests -> /verify -> /audit-report -> /trace -> /definition-of-done"
   },
@@ -106,10 +107,10 @@
   {
     "id": "E11",
     "kind": "metric",
-    "title": "counts: 102 skills presentes (no se filtran)",
+    "title": "counts: 103 skills presentes (no se filtran)",
     "tool": "counts",
     "field": "skills",
-    "equals": 102,
+    "equals": 103,
     "why": "invariante propia de open: la poda del instalador NO toca skills; el pack viaja completo en .opencode/skills (ruta nativa V2)"
   },
   {
@@ -124,11 +125,11 @@
   {
     "id": "E13",
     "kind": "metric",
-    "title": "counts: 73 commands presentes",
+    "title": "counts: 74 commands presentes",
     "tool": "counts",
     "field": "commands",
-    "equals": 73,
-    "why": "invariante propia de open: 62 tras fusionar stubs + 11 atajos de stack (api-mock, django-review, docker-review, event-arch, graphql-review, iac-review, k8s-review, monorepo, svelte-review, test-data, vue-review)"
+    "equals": 74,
+    "why": "invariante propia de open: 63 tras fusionar stubs + 11 atajos de stack + /threat-model"
   },
   {
     "id": "E14",
@@ -144,12 +145,12 @@
   {
     "id": "E15",
     "kind": "count",
-    "title": "skills-lock.json cubre 102 skills + 68 agents (sha256 >= 170)",
+    "title": "skills-lock.json cubre 103 skills + 68 agents (sha256 >= 171)",
     "files": [
       "skills-lock.json"
     ],
     "pattern": "\"sha256\"",
-    "gte": 170,
+    "gte": 171,
     "why": "un lockfile casi vacio deja pasar drift de contenido (64+14+1+29 skills + 68 agents)",
     "min": 170,
     "expected": 170

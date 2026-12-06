@@ -201,6 +201,10 @@
     {
       "request": "mensaje de commit con contexto",
       "expected": "contextual-commits"
+    },
+    {
+      "request": "threat model STRIDE para el login",
+      "expected": "threat-modeling"
     }
   ]
 }

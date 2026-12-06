@@ -11,7 +11,7 @@ Quick reference for opencode pack structure, conventions, and standards. Loaded 
 
 ## Que es esto
 
-Starter pack portable de opencode. El "producto" son los 68 agentes, 73 slash commands y 102 skills. No es codigo de aplicacion — es config + prompts + CLIs en `.opencode/bin/`.
+Starter pack portable de opencode. El "producto" son los 68 agentes, 74 slash commands y 103 skills. No es codigo de aplicacion — es config + prompts + CLIs en `.opencode/bin/`.
 
 ## Estructura
 
@@ -20,7 +20,7 @@ Starter pack portable de opencode. El "producto" son los 68 agentes, 73 slash co
 ├── opencode.json          Config principal
 ├── .opencode/             PACK template (portable)
 │   ├── agents/            68 subagentes (description + mode + permissions/steps)
-│   ├── commands/          73 slash commands
+│   ├── commands/          74 slash commands
 │   ├── plugins/           Local plugins V2 (cost-ledger.js, stack-env.js, memory.js, deps-guard.js)
 │   ├── bin/               27 CLIs nativos
 │   ├── examples/          3 downstream demos (node-api, python-data, react-app)

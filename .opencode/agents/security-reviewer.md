@@ -1,6 +1,6 @@
 ---
 description: "Security vulnerability detection and remediation specialist."
-triggers: [security, vulnerability, owasp, secrets, "threat model"]
+triggers: [security, vulnerability, owasp, secrets]
 mode: subagent
 steps: 40
 permissions:

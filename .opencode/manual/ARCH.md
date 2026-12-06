@@ -129,7 +129,7 @@ La regla global `{ "action": "skill", "resource": "*", "effect": "allow" }` en `
 ├── CHANGELOG.md                     historial de versiones
 ├── .gitignore                       ignora node_modules, .opencode/state, .opencode/node_modules, OS junk
 ├── .agents/                         skills del proyecto (pack + user-installed)
-│   └── skills/                      102 skills portables (<nombre>/SKILL.md)
+│   └── skills/                      103 skills portables (<nombre>/SKILL.md)
 │       ├── router/                  matriz intent → agent + skill (on-demand: `/route` + `route-match.js`)
 │       ├── api-design/
 │       ├── backend-patterns/
@@ -164,7 +164,7 @@ La regla global `{ "action": "skill", "resource": "*", "effect": "allow" }` en `
     ├── package-lock.json
     ├── .gitignore                   ignora node_modules y bun.lock
     ├── agents/                      68 sub-agentes (.md)
-    ├── commands/                    73 slash commands (.md)
+    ├── commands/                    74 slash commands (.md)
     ├── bin/                         27 CLIs cero-deps (solo Node stdlib)
     │   ├── instinct.js
     │   ├── context.js
