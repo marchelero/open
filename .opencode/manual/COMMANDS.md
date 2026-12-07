@@ -1,6 +1,6 @@
 # COMMANDS
 
-> 74 slash commands, agrupados por intención. Igual que `ROUTE.md` pero para comandos.
+> 73 slash commands, agrupados por intención. Igual que `ROUTE.md` pero para comandos.
 > El archivo vive en `.opencode/commands/<nombre>.md` con frontmatter `description` y `agent`.
 
 ## "Quiero clarificar antes de implementar"
@@ -99,7 +99,7 @@
 | `/help` | Overview del pack: comandos principales, agentes, skills, convenciones. | build |
 | `/start-here` | Onboarding: primeros pasos tras instalar el pack. | build |
 | `/list-agents` | Lista los 68 agents con descripción y triggers. Filtros: keyword, categoría. | build |
-| `/list-skills` | Lista las 102 skills con descripción y triggers. Filtros: keyword. | build |
+| `/list-skills` | Lista las 103 skills con descripción y triggers. Filtros: keyword. | build |
 | `/list-mcps` | Lista MCPs activos y opcionales. | build |
 | `/pack-doctor` | Diagnostica la salud del pack (frontmatter, duplicados, permalinks, etc). | build |
 

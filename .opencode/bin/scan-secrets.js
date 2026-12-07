@@ -24,7 +24,7 @@ const { spawnSync } = require('child_process');
 
 const IS_WIN = process.platform === 'win32';
 const MAX_BYTES = 512 * 1024;
-const SKIP_DIRS = new Set(['.git', 'node_modules', 'graphify-out', 'dist', 'build', 'coverage', '.next', 'target', 'vendor']);
+const SKIP_DIRS = new Set(['.git', 'node_modules', 'dist', 'build', 'coverage', '.next', 'target', 'vendor']);
 
 const RULES = [
   { id: 'aws-access-key', re: /\bAKIA[0-9A-Z]{16}\b/g },

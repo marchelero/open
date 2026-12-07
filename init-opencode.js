@@ -44,7 +44,7 @@
  *   node init-opencode.js [--project-path <dir>] [--pack-path <dir>]
  *                         [--stack <name>] [--all-agents]
  *                         [--skip-install] [--skip-docs] [--force] [--prune|--prune-all]
- *                         [--no-hooks] [--no-graph]
+ *                         [--no-hooks]
  *
  *   --project-path  target project            (default: process.cwd())
  *   --pack-path     pack origin               (default: directory of this script)
@@ -200,10 +200,9 @@ function usage() {
   console.log('Uso: node init-opencode.js [--project-path <dir>] [--pack-path <dir>]');
   console.log('                           [--stack <name>] [--all-agents]');
   console.log('                           [--skip-install] [--skip-docs] [--force] [--prune|--prune-all]');
-  console.log('                           [--migrate-skills] [--no-hooks] [--no-graph]');
+  console.log('                           [--migrate-skills] [--no-hooks]');
   console.log('');
   console.log('  --no-hooks  no instala .githooks/ ni toca core.hooksPath');
-  console.log('  --no-graph  no intenta instalar/construir el grafo Graphify (opt-in)');
   console.log('  --prune   limpieza de una instalacion vieja SIN manifest: borra lo que el pack');
   console.log('            nuevo ya no trae, pero respeta agents/commands/plugins/tools (pueden ser tuyos).');
   console.log('            Nunca toca tus skills ni docs/. Imprime cada borrado.');
@@ -218,7 +217,7 @@ function usage() {
 // ---------------------------------------------------------------------------
 
 function parseArgs(argv) {
-  const opts = { projectPath: '', packPath: '', stack: '', allAgents: false, skipInstall: false, skipDocs: false, prune: false, pruneAll: false, migrateSkills: false, graph: true, hooks: true };
+  const opts = { projectPath: '', packPath: '', stack: '', allAgents: false, skipInstall: false, skipDocs: false, prune: false, pruneAll: false, migrateSkills: false, hooks: true };
   const valueFlags = { '--project-path': 'projectPath', '--pack-path': 'packPath', '--stack': 'stack' };
   const boolFlags = { '--all-agents': 'allAgents', '--skip-install': 'skipInstall', '--skip-docs': 'skipDocs', '--prune': 'prune', '--prune-all': 'pruneAll', '--migrate-skills': 'migrateSkills', '--force': true };
 
@@ -244,8 +243,6 @@ function parseArgs(argv) {
       opts[valueFlags[arg]] = v;
       continue;
     }
-    if (arg === '--no-graph') { opts.graph = false; continue; }
-    if (arg === '--with-graph') { opts.graph = true; continue; }
     if (arg === '--no-hooks') { opts.hooks = false; continue; }
     if (boolFlags[arg]) {
       if (boolFlags[arg] === true) continue; // --force: no-op kept for compatibility
@@ -1244,39 +1241,6 @@ function main() {
   }
 
   // ============================================================
-  // FASE 6b: GRAFO DE CODIGO (GRAPHIFY, OPCIONAL)
-  // ============================================================
-  if (opts.graph) {
-    console.log('');
-    console.log(DASH);
-    console.log('[6b/7] Grafo de codigo (Graphify, opcional)...');
-    console.log(DASH);
-    const graphScript = path.join(projectPath, '.opencode', 'bin', 'graphify-init.js');
-    if (!fs.existsSync(graphScript)) {
-      console.log('  [SKIP] graphify-init.js no encontrado');
-    } else {
-      const g = spawnSync(process.execPath, [graphScript, '--project', projectPath], {
-        cwd: projectPath, encoding: 'utf8', timeout: 600000,
-      });
-      const gOut = ((g.stdout || '') + (g.stderr || '')).trim();
-      if (g.error && g.error.code === 'ETIMEDOUT') {
-        console.log('  [WARN] Graphify tardo mas de 10 min; corre /graphify en la primera sesion.');
-      } else if (g.status === 0) {
-        const lines = gOut.split(/\r?\n/).filter(l => l.indexOf('[OK]') >= 0 || l.indexOf('skipped') >= 0);
-        for (const l of lines.slice(-3)) console.log('  ' + l.trim());
-        if (lines.length === 0) console.log('  [SKIP] Graphify no disponible (el pack funciona sin el)');
-      } else {
-        console.log('  [SKIP] Graphify no disponible (opcional): ' + firstLine(gOut));
-      }
-    }
-  } else {
-    console.log('');
-    console.log(DASH);
-    console.log('[6b/7] Grafo de codigo (OMITIDO: --no-graph)');
-    console.log(DASH);
-  }
-
-  // ============================================================
   // FASE 7: VERIFICACION FINAL + RESUMEN
   // ============================================================
   console.log('');
@@ -1372,7 +1336,6 @@ function main() {
     console.log('    - Manifest de upgrade: .opencode/.pack-manifest.json');
     console.log('    - Memoria acotada: /session-start lee docs/memory/DIGEST.md; /session-end la poda');
     if (opts.hooks) console.log('    - Pre-commit: .githooks/pre-commit (SKIP_PACK_HOOKS=1 para saltar)');
-    if (opts.graph) console.log('    - Graphify: auto al instalar (uv o python/pip); /graphify para refrescar');
     if (wasInstalled) console.log('      (re-instalacion: pack reemplazado, skills intactas, obsoletos limpiados)');
     console.log('');
     console.log('  Ciclo Spec-Driven disponible desde el minuto 1:');

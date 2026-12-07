@@ -11,7 +11,7 @@ Quick reference for opencode pack structure, conventions, and standards. Loaded 
 
 ## Que es esto
 
-Starter pack portable de opencode. El "producto" son los 68 agentes, 74 slash commands y 103 skills. No es codigo de aplicacion — es config + prompts + CLIs en `.opencode/bin/`.
+Starter pack portable de opencode. El "producto" son los 68 agentes, 73 slash commands y 103 skills. No es codigo de aplicacion — es config + prompts + CLIs en `.opencode/bin/`.
 
 ## Estructura
 
@@ -20,7 +20,7 @@ Starter pack portable de opencode. El "producto" son los 68 agentes, 74 slash co
 ├── opencode.json          Config principal
 ├── .opencode/             PACK template (portable)
 │   ├── agents/            68 subagentes (description + mode + permissions/steps)
-│   ├── commands/          74 slash commands
+│   ├── commands/          73 slash commands
 │   ├── plugins/           Local plugins V2 (cost-ledger.js, stack-env.js, memory.js, deps-guard.js)
 │   ├── bin/               28 CLIs nativos
 │   ├── examples/          3 downstream demos (node-api, python-data, react-app)
@@ -69,7 +69,6 @@ La clave de config en `opencode.json` es `plugins` (**plural**, V2). V1 usaba `p
 - **Diagram Design** — 54 tipos de diagrama (arquitectura, secuencia, ER, dataflow, Gantt, Sankey, Wardley, UML, etc.) → HTML/SVG/PNG autocontenido, con import de Mermaid/draw.io/PlantUML/Excalidraw. Skill: `diagram-design`. Uso: "analiza el repo y crea un diagrama de arquitectura con diagram-design".
 - **Context7** — documentación viva de librerías/frameworks. MCP activo por defecto. Uso: preguntas donde el training data puede estar viejo (React, Next.js, Prisma...).
 - **AnyDoc** — convierte PDF/Word/PPT/Excel/CSV/EPUB/RTF a Markdown limpio. MCP opt-in (`/mcp-on anydoc`). Skill: `convert-documents-to-markdown`. Uso: "convierte este archivo a markdown con anydoc".
-- **Graphify** — grafo de código local por proyecto (tree-sitter, sin vector store). El instalador intenta construirlo por defecto con `uv` o Python/pip; deja `graphify-out/` y `docs/CODEMAP.md`. Consultas: `graphify query|path|explain`. Refrescar: `/graphify`.
 
 ## Skills y agentes custom del usuario
 

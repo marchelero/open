@@ -127,13 +127,11 @@ node .opencode/bin/check-runtime.js
 node .opencode/bin/scan-secrets.js
 ```
 
-#### 13. Memoria y grafo
+#### 13. Memoria
 - Memoria acotada: `docs/memory/DIGEST.md` debe existir y pesar menos de ~2 KB (400 tokens). El plugin `memory.js` lo refresca en `session.idle` y lo inyecta solo en la primera sesión primaria; verificar que `.opencode/plugins/memory.js` exista.
-- Grafo: si existe `graphify-out/graph.json`, avisar si `docs/CODEMAP.md` no se regeneró.
 
 ```bash
 [ -f docs/memory/DIGEST.md ] && wc -c docs/memory/DIGEST.md || echo "WARN: sin digest (corre /session-start)"
-[ -f graphify-out/graph.json ] && [ ! -f docs/CODEMAP.md ] && echo "WARN: grafo sin CODEMAP (corre /graphify)"
 ```
 
 ### Salida
@@ -148,12 +146,12 @@ node .opencode/bin/scan-secrets.js
 [5/13] Commands huerfanos    PASS
 [6/13] Permalinks rotos      WARN: 2 paths posiblemente rotos
 [7/13] Tamanio archivos      PASS
-[8/13] Stats                 68 agents, 102 skills, 62 commands, 3 PRDs, 7 reports, 0 audits
+[8/13] Stats                 68 agents, 103 skills, 73 commands, 3 PRDs, 7 reports, 0 audits
 [9/13] PRDs huerfanos        WARN: 1 PRD en DRAFT >7d (ex006-csv-import)
 [10/13] Symlinks legacy      PASS (ausentes, como debe ser)
 [11/13] Runtime              PASS (2.3.0 in >=2.3.0 <3.0.0)
 [12/13] Secretos             PASS (974 files)
-[13/13] Memoria y grafo      WARN: sin digest (corre /session-start)
+[13/13] Memoria             PASS
 
 Total: 8 PASS, 2 WARN, 0 FAIL
 

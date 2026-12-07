@@ -4,6 +4,10 @@ All notable changes to this starter pack are documented here. The format follows
 
 ## [Unreleased]
 
+### Removed (2026-12-06)
+
+- **Graphify fuera del pack**: `graphify-init.js` eliminado, fase 6b del instalador borrada, `/graphify` y las menciones en AGENTS.md, pack-doctor, pack-reference y codebase-graph quitadas; `graphify-out/` ya no se agrega al .gitignore. Motivo: corría solo al instalar y el costo no se justificaba frente a grep/lectura directa.
+
 ### Changed (2026-12-06, sesión 10)
 
 - **`archify` → `diagram-design`**: se eliminó `archify` (6,2 MB) y se instaló `diagram-design` (MIT, 54 tipos, HTML/SVG/PNG, import Mermaid/draw.io/PlantUML/Excalidraw), con licencia y atribución. Triggers bilingües y routing top1/top3 al 100%.
@@ -392,9 +396,9 @@ Pack 1.1 polish: bug fixes, drift cleanup, scaffolding. **+1 primary, -11 trivia
 > Regenerate: `node .opencode/bin/counts.js --update <files...>`
 
 - **68** agents (.opencode/agents)
-- **74** commands (.opencode/commands)
+- **73** commands (.opencode/commands)
 - **103** skills (.opencode/skills)
-- **28** native CLIs (.opencode/bin)
+- **27** native CLIs (.opencode/bin)
 - **0** npm plugins + **4** local plugin(s)
 - **1** active MCPs + **12** optional MCP(s)
 <!-- COUNTS-END -->` markers) in any markdown file. `--check` mode exits non-zero if any tracked file is stale. Both `build-agents-index.js` and `build-skills-index.js` now use `counts.compute()` for their footers — no more hardcoded numbers that drift.

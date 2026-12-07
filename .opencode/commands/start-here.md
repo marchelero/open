@@ -94,7 +94,7 @@ When: "como esta el pack" / "que tengo disponible" / "se comporta raro"
 # → 68 agentes agrupados por categoria, con triggers
 
 /list-skills
-# → 102 skills con trigger map
+# → 103 skills con trigger map
 
 /help
 # → overview, o ruta libre si decis que queres hacer

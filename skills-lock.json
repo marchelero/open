@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "generated": "2026-12-06T21:07:39.339Z",
+  "generated": "2026-12-07T02:44:30.874Z",
   "skills": {
     "accessibility": {
       "path": ".opencode/skills/accessibility/SKILL.md",
@@ -79,8 +79,8 @@
     },
     "codebase-graph": {
       "path": ".opencode/skills/codebase-graph/SKILL.md",
-      "sha256": "6cc0ccd783a92ff294c3a9b8ab95d01ca57c5650844de6add582077bd520ac70",
-      "tree": "34c39c980ca5952d4e518d479661efb11861fb981a9203ba292ed0dc0d711510",
+      "sha256": "0a50412321ba6753993d1a432b9de21e3a980c2b1757c2ad08d2959128b2a6af",
+      "tree": "d4744e859b335dd80a59503875a351a071ce8d744f4475ee050940c280264995",
       "files": 1
     },
     "coding-standards": {
@@ -418,8 +418,8 @@
     },
     "pack-reference": {
       "path": ".opencode/skills/pack-reference/SKILL.md",
-      "sha256": "a3e71067df8e6c494117fae33613919af3d1949f2594a3e469d245eb93f59674",
-      "tree": "29a46de4f2218642acef67ff0e58f1cab8b71cb957424701b2a35877c356fd9b",
+      "sha256": "4de071e3c5a9c5a9de7d93d54a8f0f75e8778eac9fff599925d720effd503d23",
+      "tree": "d4fe59edc50145020447f4e5bcb542c40d3752db414eb58962752c9a32ca3784",
       "files": 1
     },
     "pdf": {

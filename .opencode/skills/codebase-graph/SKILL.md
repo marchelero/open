@@ -27,15 +27,6 @@ Turn code into interactive knowledge graphs for exploration and understanding.
 | **Architecture** | High-level component relationships | Onboarding, design review |
 | **Module** | Package/directory structure | Project navigation |
 
-## Graphify (when the graph exists)
-
-If `graphify-out/graph.json` exists, prefer it over generating a one-off diagram:
-`graphify query "<question>"`, `graphify path "<a>" "<b>"`, `graphify explain "<symbol>"`.
-Each result carries `file:line` evidence and `EXTRACTED`/`INFERRED`/`AMBIGUOUS` edge tags.
-If it does not exist, run `/graphify` once (installs the CLI when `uv` is available,
-writes `docs/CODEMAP.md`, gitignores `graphify-out/`) and rebuild only after large refactors.
-Use the static commands below when Graphify is unavailable or a visual artifact is the goal.
-
 ## Generation Approaches
 
 ### 1. Static Analysis (No Runtime)

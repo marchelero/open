@@ -125,11 +125,11 @@
   {
     "id": "E13",
     "kind": "metric",
-    "title": "counts: 74 commands presentes",
+    "title": "counts: 73 commands presentes",
     "tool": "counts",
     "field": "commands",
-    "equals": 74,
-    "why": "invariante propia de open: 63 tras fusionar stubs + 11 atajos de stack + /threat-model"
+    "equals": 73,
+    "why": "invariante propia de open: 74 previos menos /graphify (Graphify eliminado del pack)"
   },
   {
     "id": "E14",
