@@ -15,6 +15,11 @@
  *   { "paths": ["docs/example.md"], "patterns": ["TEST_KEY_[A-Z]+"] }
  * A line can also opt out with `allowlist secret` (or `pragma: allowlist secret`).
  *
+ * Noise control: in test/fixture/spec paths only the low-confidence
+ * `generic-assignment` heuristic is skipped (prefix-based rules such as AWS,
+ * GitHub, JWT or private keys still apply everywhere). Obvious sequential
+ * dummy values (e.g. `0123456789abcdef...`) are ignored in any file.
+ *
  * Exit: 0 clean, 1 findings, 2 usage/IO error.
  */
 
@@ -44,6 +49,12 @@ const RULES = [
 ];
 
 const PLACEHOLDER = /^(?:x+|\*+|\.+|<.*>|\$\{.*\}|example|your[_-]|changeme|placeholder|redacted|dummy|test[_-]?key|fake)/i;
+const DUMMY_SEQUENCE = /0123456789abcdef|1234567890|fedcba9876543210|abcdefghij|qwertyuiop/i;
+const TEST_PATH = /(^|\/)(?:tests?|__tests__|specs?|fixtures?|integration_test)\/|[._-](?:test|spec)\.[A-Za-z0-9]+$/i;
+
+function isTestPath(rel) {
+  return TEST_PATH.test(rel.replace(/\\/g, '/'));
+}
 
 function parseArgs(argv) {
   const opts = { staged: false, all: false, warn: false, json: false, file: null };
@@ -71,9 +82,16 @@ function git(args, cwd) {
 
 function listFiles(opts, cwd) {
   if (opts.file) return [path.resolve(cwd, opts.file)];
-  const r = git(opts.staged ? ['diff', '--cached', '--name-only', '--diff-filter=ACMR', '-z'] : ['ls-files', '-z'], cwd);
-  if (!r.error && r.status === 0 && r.stdout) {
-    return r.stdout.split('\0').filter(Boolean).map(f => path.resolve(cwd, f));
+  const gitArgs = opts.staged
+    ? ['diff', '--cached', '--name-only', '--diff-filter=ACMR', '-z']
+    : opts.all
+      ? ['ls-files', '-z', '--cached', '--others', '--exclude-standard']
+      : ['ls-files', '-z'];
+  const r = git(gitArgs, cwd);
+  // A successful git query with no output means "nothing to scan" (for
+  // --staged, no staged files); never fall back to walking ignored files.
+  if (!r.error && r.status === 0) {
+    return (r.stdout || '').split('\0').filter(Boolean).map(f => path.resolve(cwd, f));
   }
   const out = [];
   const walk = (dir) => {
@@ -129,16 +147,20 @@ function scanFile(file, allowlist, cwd) {
   const text = buf.toString('utf8');
   const findings = [];
   const lines = text.split(/\r?\n/);
+  const testPath = isTestPath(rel);
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
     if (/allowlist secret|pragma: allowlist secret/i.test(line)) continue;
     for (const rule of RULES) {
+      // Low-confidence heuristic: test/fixture code legitimately contains
+      // dummy passwords/tokens. High-signal rules still run everywhere.
+      if (rule.id === 'generic-assignment' && testPath) continue;
       rule.re.lastIndex = 0;
       let m;
       while ((m = rule.re.exec(line)) !== null) {
         const raw = rule.capture ? m[rule.capture] : m[0];
         if (!raw || raw.length < 12) continue;
-        if (PLACEHOLDER.test(raw)) continue;
+        if (PLACEHOLDER.test(raw) || DUMMY_SEQUENCE.test(raw)) continue;
         if (allowlist.patterns.some(p => p.test(raw))) continue;
         findings.push({ file: rel, line: i + 1, rule: rule.id, match: redact(raw) });
         if (!rule.re.global) break;

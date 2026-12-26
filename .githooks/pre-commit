@@ -31,10 +31,13 @@ check() {
 # 1. Never commit credentials.
 check "secrets (staged)" .opencode/bin/scan-secrets.js --staged
 
-# 2. Counts stay consistent with the disk (only existing targets).
+# 2. Counts stay consistent with the disk (only files that opt in with markers).
 targets=""
-for f in README.md .opencode/README.md .opencode/manual/README.md .opencode/CHANGELOG.md .opencode/AGENTS_INDEX.md; do
-  [ -f "$f" ] && targets="$targets $f"
+for f in README.md .opencode/README.md .opencode/manual/README.md .opencode/AGENTS_INDEX.md; do
+  [ -f "$f" ] || continue
+  if grep -q '<!-- COUNTS-START -->' "$f" && grep -q '<!-- COUNTS-END -->' "$f"; then
+    targets="$targets $f"
+  fi
 done
 if [ -n "$targets" ]; then
   check "counts" .opencode/bin/counts.js --check $targets

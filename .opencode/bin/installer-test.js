@@ -184,6 +184,10 @@ function testCounts(p) {
   }
 }
 
+function testDigest(p) {
+  return runNodeIn(p, 'measure-tokens.js', ['--digest', '--check']) === 0;
+}
+
 /** Historical residue from copying <dir> against an existing <dir>. */
 function getNesting(p) {
   return ['.opencode/.opencode', '.agents/.agents'].filter(n => fs.existsSync(path.join(p, n)));
@@ -285,6 +289,9 @@ function t1() {
   if (testCounts(t1)) ok('counts --check PASS');
   else bad('counts --check FAIL');
 
+  if (testDigest(t1)) ok('catalog-digest --check PASS tras filtrado de stack');
+  else bad('catalog-digest --check FAIL tras filtrado de stack');
+
   if (testSmoke(t1)) ok('smoke-test PASSED');
   else bad('smoke-test FAILED');
 }
@@ -363,6 +370,9 @@ function t3() {
   if (testCounts(t3)) ok('counts --check PASS tras 2 corridas');
   else bad('counts --check FAIL tras 2 corridas');
 
+  if (testDigest(t3)) ok('catalog-digest --check PASS tras 2 corridas');
+  else bad('catalog-digest --check FAIL tras 2 corridas');
+
   if (testSmoke(t3)) ok('smoke-test PASSED tras 2 corridas');
   else bad('smoke-test FAILED tras 2 corridas');
 }
@@ -388,6 +398,9 @@ function t4() {
 
   if (testCounts(t4)) ok('counts --check PASS');
   else bad('counts --check FAIL');
+
+  if (testDigest(t4)) ok('catalog-digest --check PASS');
+  else bad('catalog-digest --check FAIL');
 
   if (testSmoke(t4)) ok('smoke-test PASSED');
   else bad('smoke-test FAILED');
@@ -531,6 +544,9 @@ function t8() {
 
   if (testCounts(t8)) ok('counts --check PASS tras upgrade');
   else bad('counts --check FAIL tras upgrade');
+
+  if (testDigest(t8)) ok('catalog-digest --check PASS tras upgrade');
+  else bad('catalog-digest --check FAIL tras upgrade');
 }
 
 function t9() {

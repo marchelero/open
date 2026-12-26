@@ -4,6 +4,15 @@ All notable changes to this starter pack are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed (2026-12-26)
+
+- **`scan-secrets` falsos positivos en tests**: la heurística `generic-assignment` ya no marca constantes dummy en rutas de test/fixture/spec (`test/`, `*_test.dart`, `*.test.js`, etc.); las reglas de alta señal (AWS, GitHub, JWT, claves privadas) siguen aplicando en todos lados. Además se ignoran valores secuenciales obvios (`0123456789abcdef`, `fedcba9876543210`, etc.) en cualquier archivo. Antes bloqueaba el pre-commit al commitear tests con secretos de prueba.
+
+### Fixed (2026-12-15)
+
+- **`catalog-digest.json` en proyectos instalados**: `init-opencode.js` ahora regenera el digest después de filtrar agentes por stack y construir los índices. Antes copiaba el digest maestro, que quedaba obsoleto en proyectos filtrados y hacía fallar el gate `catalog-digest --check` del pre-commit en el primer commit. Cobertura nueva en `installer-test` (T1, T3, T4, T8).
+- **`scan-secrets --staged` sin archivos staged**: ya no cae al walk del filesystem (que escaneaba ignorados como `.agents/` o `node_modules/` y bloqueaba commits vacíos o ejecuciones manuales del hook); devuelve 0 archivos. `--all` ahora incluye untracked no ignorados como prometía la ayuda.
+
 ### Removed (2026-12-06)
 
 - **Graphify fuera del pack**: `graphify-init.js` eliminado, fase 6b del instalador borrada, `/graphify` y las menciones en AGENTS.md, pack-doctor, pack-reference y codebase-graph quitadas; `graphify-out/` ya no se agrega al .gitignore. Motivo: corría solo al instalar y el costo no se justificaba frente a grep/lectura directa.

@@ -1140,6 +1140,27 @@ function main() {
     skipped++;
   }
 
+  // catalog-digest.json is derived from the installed catalog. In a
+  // stack-filtered project the copied master digest references filtered-out
+  // agents, so the pre-commit freshness gate would fail on the first commit.
+  const digestScript = path.join(projectPath, '.opencode', 'bin', 'measure-tokens.js');
+  if (fs.existsSync(digestScript)) {
+    if (runNodeStatus([digestScript, '--digest', '--check'], projectPath) === 0) {
+      console.log('  [OK] catalog-digest.json ya consistente');
+    } else {
+      const err = spawnNodeQuiet([digestScript, '--digest'], projectPath);
+      if (err) {
+        console.log('  [WARN] No pude regenerar catalog-digest.json: ' + firstLine(err.message));
+      } else {
+        console.log('  [OK] catalog-digest.json regenerado para este proyecto');
+        copied++;
+      }
+    }
+  } else {
+    console.log('  [SKIP] measure-tokens.js no encontrado');
+    skipped++;
+  }
+
   // Re-pin skills-lock.json for THIS project: custom skills and stack-filtered
   // agents make the pack's lockfile drift, so verify-lockfile would fail
   // downstream. Mirrors the counts/index regeneration above.
