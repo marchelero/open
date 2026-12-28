@@ -110,8 +110,21 @@
       }
       if (a.hat === 'headset') { rect(ctx, cx - 58, cy - 82, 116, 12, olive); rect(ctx, cx - 58, cy - 80, 116, 7, '#2f3442'); rect(ctx, cx - 72, cy - 50, 16, 34, olive); rect(ctx, cx + 56, cy - 50, 16, 34, olive); rect(ctx, cx - 68, cy - 46, 8, 26, '#2f3442'); rect(ctx, cx + 60, cy - 46, 8, 26, '#2f3442'); }
     }
-    // eyebrows
-    rect(ctx, cx - 38, cy - 26, 26, 6, hair); rect(ctx, cx + 12, cy - 26, 26, 6, hair);
+    // eyebrows / expression
+    const mood = opts.mood || 'calm';
+    if (mood === 'think') {
+      rect(ctx, cx - 38, cy - 28, 18, 6, hair); rect(ctx, cx - 24, cy - 23, 12, 5, hair);
+      rect(ctx, cx + 12, cy - 23, 12, 5, hair); rect(ctx, cx + 22, cy - 28, 18, 6, hair);
+    } else if (mood === 'worry') {
+      rect(ctx, cx - 38, cy - 32, 22, 5, hair); rect(ctx, cx + 16, cy - 32, 22, 5, hair);
+      rect(ctx, cx - 38, cy - 27, 10, 4, hair); rect(ctx, cx + 28, cy - 27, 10, 4, hair);
+    } else if (mood === 'focus') {
+      rect(ctx, cx - 38, cy - 27, 24, 5, hair); rect(ctx, cx + 14, cy - 27, 24, 5, hair);
+    } else if (mood === 'talk') {
+      rect(ctx, cx - 38, cy - 29, 24, 5, hair); rect(ctx, cx + 14, cy - 29, 24, 5, hair);
+    } else {
+      rect(ctx, cx - 38, cy - 26, 26, 6, hair); rect(ctx, cx + 12, cy - 26, 26, 6, hair);
+    }
     // eyes
     if (blink) {
       rect(ctx, cx - 36, cy - 8, 22, 5, '#3a241d'); rect(ctx, cx + 14, cy - 8, 22, 5, '#3a241d');
@@ -142,17 +155,102 @@
       const open = Math.floor(t / 140) % 2 === 0;
       rect(ctx, cx - 18, cy + 30, 36, open ? 16 : 6, '#5a2a26');
       if (open) { rect(ctx, cx - 12, cy + 34, 24, 7, '#b85a54'); rect(ctx, cx - 10, cy + 30, 20, 4, '#fff7e6'); }
+    } else if (mood === 'worry') {
+      rect(ctx, cx - 14, cy + 32, 28, 8, '#5a2a26');
+      rect(ctx, cx - 4, cy + 34, 8, 4, '#b85a54');
+    } else if (mood === 'think') {
+      rect(ctx, cx - 14, cy + 34, 28, 4, '#6b3a30');
+      rect(ctx, cx + 10, cy + 31, 7, 4, '#6b3a30');
     } else {
       rect(ctx, cx - 16, cy + 33, 32, 5, '#6b3a30');
       rect(ctx, cx - 22, cy + 28, 6, 5, '#6b3a30'); rect(ctx, cx + 16, cy + 28, 6, 5, '#6b3a30');
     }
-    if ((a.seed || 0) % 7 === 0 && role !== 'librarian') {
+    if (!a.female && (a.seed || 0) % 7 === 0 && role !== 'librarian' && role !== 'operator') {
       rect(ctx, cx - 54, cy + 14, 10, 32, hair); rect(ctx, cx + 44, cy + 14, 10, 32, hair);
       rect(ctx, cx - 46, cy + 36, 92, 14, hair); rect(ctx, cx - 34, cy + 50, 68, 10, hair);
       rect(ctx, cx - 18, cy + 30, 36, 8, '#6b3a30');
-    } else if ((a.seed || 0) % 11 === 0 && role !== 'supreme') {
+    } else if (!a.female && (a.seed || 0) % 11 === 0 && role !== 'supreme' && role !== 'operator') {
       rect(ctx, cx - 22, cy + 24, 44, 8, hair); rect(ctx, cx - 28, cy + 26, 8, 5, hair); rect(ctx, cx + 20, cy + 26, 8, 5, hair);
     }
+  }
+
+  function drawRobotFace(ctx, cx, cy, app, opts) {
+    const a = app || {}; const t = (opts && opts.t) || 0; const out = SP.OUTLINE;
+    const metal = '#c8d1de'; const metalHi = '#e8eef4'; const metalSh = '#8f9bb0'; const metalDk = '#5f6c7d';
+    const accent = a.accent || '#e0b25c';
+    // shoulders / torso
+    rect(ctx, cx - 72, cy + 66, 144, 74, out);
+    rect(ctx, cx - 69, cy + 68, 138, 72, metalSh);
+    rect(ctx, cx - 69, cy + 68, 138, 8, metal);
+    rect(ctx, cx - 69, cy + 68, 16, 72, metalDk);
+    rect(ctx, cx + 53, cy + 68, 16, 72, metalDk);
+    rect(ctx, cx - 26, cy + 82, 52, 40, out);
+    rect(ctx, cx - 23, cy + 84, 46, 36, '#2b3444');
+    rect(ctx, cx - 18, cy + 89, 36, 10, '#101a2c');
+    for (let i = 0; i < 3; i++) rect(ctx, cx - 14 + i * 11, cy + 92, 6, 4, ['#5fe3ff', '#f2c14e', '#67d17a'][i]);
+    rect(ctx, cx - 16, cy + 104, 32, 4, accent);
+    // neck
+    rect(ctx, cx - 16, cy + 42, 32, 28, out);
+    rect(ctx, cx - 12, cy + 44, 24, 24, metalDk);
+    rect(ctx, cx - 8, cy + 48, 16, 4, metalSh);
+    // side ears
+    rect(ctx, cx - 74, cy - 40, 14, 38, out); rect(ctx, cx - 71, cy - 36, 8, 30, metalDk);
+    rect(ctx, cx + 60, cy - 40, 14, 38, out); rect(ctx, cx + 63, cy - 36, 8, 30, metalDk);
+    rect(ctx, cx - 64, cy - 48, 10, 10, out); rect(ctx, cx - 62, cy - 46, 6, 6, metalHi);
+    rect(ctx, cx + 54, cy - 48, 10, 10, out); rect(ctx, cx + 56, cy - 46, 6, 6, metalHi);
+    // antenna
+    rect(ctx, cx - 3, cy - 86, 6, 18, out); rect(ctx, cx - 1, cy - 84, 2, 16, metalDk);
+    const blink = Math.floor(t / 260 + 2) % 12 === 0;
+    rect(ctx, cx - 9, cy - 96, 18, 12, out);
+    rect(ctx, cx - 7, cy - 94, 14, 8, blink ? '#7e2a30' : '#e0645a');
+    rect(ctx, cx - 5, cy - 92, 4, 3, blink ? '#e0645a' : '#ffb1a9');
+    // head casing
+    rect(ctx, cx - 62, cy - 72, 124, 116, out);
+    rect(ctx, cx - 58, cy - 68, 116, 108, metal);
+    rect(ctx, cx - 58, cy - 68, 116, 8, metalHi);
+    rect(ctx, cx - 58, cy + 30, 116, 10, metalSh);
+    rect(ctx, cx - 58, cy - 60, 8, 88, metalHi);
+    rect(ctx, cx + 50, cy - 60, 8, 88, metalSh);
+    // rivets
+    for (const [rx, ry] of [[-50, -60], [46, -60], [-50, 24], [46, 24]]) { rect(ctx, cx + rx, cy + ry, 5, 5, out); rect(ctx, cx + rx + 1, cy + ry + 1, 3, 3, metalDk); }
+    // visor screen
+    rect(ctx, cx - 48, cy - 54, 96, 68, out);
+    rect(ctx, cx - 44, cy - 50, 88, 60, '#101a2c');
+    rect(ctx, cx - 44, cy - 50, 88, 4, '#1d2b45');
+    // glowing eyes
+    const eyeBlink = Math.floor(t / 150 + 2) % 44 === 0;
+    if (eyeBlink) {
+      rect(ctx, cx - 32, cy - 22, 20, 5, '#5fe3ff'); rect(ctx, cx + 12, cy - 22, 20, 5, '#5fe3ff');
+    } else {
+      const look = Math.floor(t / 1400) % 3 - 1;
+      rect(ctx, cx - 34 + look, cy - 28, 24, 14, '#5fe3ff');
+      rect(ctx, cx + 10 + look, cy - 28, 24, 14, '#5fe3ff');
+      rect(ctx, cx - 30 + look, cy - 26, 8, 5, '#d8fbff');
+      rect(ctx, cx + 14 + look, cy - 26, 8, 5, '#d8fbff');
+      rect(ctx, cx - 34 + look, cy - 14, 24, 3, '#2f8fbf');
+      rect(ctx, cx + 10 + look, cy - 14, 24, 3, '#2f8fbf');
+    }
+    // speaker mouth LEDs
+    const talk = Boolean(opts && opts.talking);
+    for (let i = 0; i < 6; i++) {
+      const hgt = talk ? 5 + (Math.floor(t / 110 + i) % 2) * 5 : 5;
+      rect(ctx, cx - 28 + i * 10, cy - 2, 6, hgt, i % 2 ? '#5fe3ff' : '#67d17a');
+    }
+    // chin grille
+    rect(ctx, cx - 26, cy + 18, 52, 5, metalDk);
+    for (let i = 0; i < 6; i++) rect(ctx, cx - 22 + i * 8, cy + 19, 3, 3, '#101a2c');
+    // small status decal
+    rect(ctx, cx + 34, cy - 66, 16, 6, accent);
+    rect(ctx, cx + 36, cy - 64, 12, 2, '#fff3c4');
+  }
+
+  const glowCache = new WeakMap();
+  function cachedGlowGradient(ctx, key, build) {
+    let map = glowCache.get(ctx);
+    if (!map) { map = new Map(); glowCache.set(ctx, map); }
+    let grad = map.get(key);
+    if (!grad) { grad = build(ctx); map.set(key, grad); if (map.size > 48) map.delete(map.keys().next().value); }
+    return grad;
   }
 
   function panel(ctx, x, y, w, h, th, accent) {
@@ -494,11 +592,120 @@
 
   function chatPOV(ctx, sc, app, t) {
     const cx = sc.cx; const base = sc.baseY;
-    const wob = Math.round(Math.sin(t / 280) * 9);
-    drawArm(ctx, sc, app, -1, cx - 54, base - 38 + wob, { t });
-    drawArm(ctx, sc, app, 1, cx + 54, base - 38 - wob, { t });
-    drawHand(ctx, cx - 54, base - 38 + wob, app, -1, { t, tap: true });
-    drawHand(ctx, cx + 54, base - 38 - wob, app, 1, { t, tap: true });
+    // table edge with mugs so the hands rest on something
+    rect(ctx, cx - 108, base - 16, 216, 22, SP.OUTLINE);
+    rect(ctx, cx - 104, base - 13, 208, 16, '#b98a5f');
+    rect(ctx, cx - 104, base - 13, 208, 4, '#d8a77a');
+    rect(ctx, cx - 104, base + 1, 208, 3, '#8a5f3f');
+    SP.drawMug(ctx, cx - 34, base - 18, '#e8e1d1', t);
+    SP.drawMug(ctx, cx + 30, base - 18, '#3f7cac', t);
+    const wob = Math.round(Math.sin(t / 420) * 2);
+    drawArm(ctx, sc, app, -1, cx - 68, base - 14, { t });
+    drawArm(ctx, sc, app, 1, cx + 32, base - 18, { t });
+    drawHand(ctx, cx - 68, base - 14, app, -1, { t });
+    drawHand(ctx, cx + 32 - wob, base - 18, app, 1, { t, grip: true });
+  }
+
+  // ------------------------------------------------- first-person PC / math
+  function drawPCScreen(ctx, x, y, w, h, mode, t) {
+    rect(ctx, x, y, w, h, '#101a2c');
+    rect(ctx, x, y, w, 9, '#22304a');
+    rect(ctx, x + 4, y + 3, 4, 3, '#e0645a'); rect(ctx, x + 10, y + 3, 4, 3, '#f2c14e'); rect(ctx, x + 16, y + 3, 4, 3, '#67d17a');
+    PF.draw(ctx, mode === 'think' ? 'CALCULOS' : (mode === 'speak' ? 'RESPUESTA' : 'OPENCODE'), x + 24, y + 2, { color: '#b8d4ff', scale: 1 });
+    const sy = y + 12; const sh = h - 14;
+    if (mode === 'think') {
+      for (let gx = x + 8; gx < x + w - 6; gx += 16) rect(ctx, gx, sy, 1, sh, 'rgba(99,179,237,0.13)');
+      for (let gy = sy + 4; gy < y + h - 2; gy += 12) rect(ctx, x + 2, gy, w - 4, 1, 'rgba(99,179,237,0.13)');
+      const forms = ['Y = 2X + 3', 'A = 3.14 * R', 'F(X) = X * X', '60 / 4 = 15', 'X + Y = 42'];
+      for (let i = 0; i < 2; i++) {
+        const line = forms[(i + Math.floor(t / 2600)) % forms.length];
+        PF.draw(ctx, line, x + 7, sy + 4 + i * 10, { color: i === 0 ? '#5fe3ff' : '#ffe06a', scale: 1 });
+      }
+      const gx0 = x + Math.round(w * 0.55); const gy0 = sy + 2;
+      ctx.save(); ctx.strokeStyle = '#f2c14e'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(gx0 + 12, gy0 + 4); ctx.lineTo(gx0 + 1, gy0 + 22); ctx.lineTo(gx0 + 23, gy0 + 22); ctx.closePath(); ctx.stroke();
+      ctx.strokeStyle = '#5fe3ff'; ctx.beginPath(); ctx.arc(gx0 + 34, gy0 + 14, 8 + Math.sin(t / 500), 0, Math.PI * 2); ctx.stroke();
+      ctx.restore();
+      rect(ctx, gx0 + 54, gy0 + 6, 14, 14, '#e07a5f');
+      // graph curve
+      const gx = x + 8; const gy = sy + 34; const gw = Math.round(w * 0.54); const gh = sh - 38;
+      rect(ctx, gx, gy, gw, gh, 'rgba(255,255,255,0.06)');
+      rect(ctx, gx, gy + gh, gw, 1, '#5b7f8f'); rect(ctx, gx, gy, 1, gh, '#5b7f8f');
+      for (let i = 0; i < gw - 2; i += 3) {
+        const yy = gy + gh / 2 - Math.sin((i / gw) * Math.PI * 2 + t / 450) * (gh * 0.34);
+        rect(ctx, gx + i, yy, 2, 2, '#67d17a');
+      }
+      // bar chart
+      const bx = x + Math.round(w * 0.6); const by = sy + 34; const bw = w - (bx - x) - 8; const bh = sh - 38;
+      const vals = [0.45, 0.72, 0.56, 0.9, 0.64];
+      for (let i = 0; i < 5; i++) {
+        const h2 = Math.max(2, Math.round(bh * (vals[i] + 0.06 * Math.sin(t / 900 + i))));
+        rect(ctx, bx + i * 8, by + bh - h2, 5, h2, ['#5fe3ff', '#f2c14e', '#67d17a', '#e0645a', '#b98cf0'][i]);
+      }
+      if (!(t % 1200 < 100)) SP.drawSparkle(ctx, x + w - 12, sy + 5 + Math.round(Math.sin(t / 250) * 2), t, 1, ['#ffe06a', '#fff3c4']);
+    } else if (mode === 'speak') {
+      const n = Math.max(8, Math.floor((w - 12) / 8));
+      for (let i = 0; i < n; i++) {
+        const hgt = 4 + Math.abs(Math.sin(t / 150 + i * 0.6)) * Math.min(22, sh - 20);
+        rect(ctx, x + 6 + i * 8, sy + 24 - hgt / 2, 5, hgt, i % 2 ? '#63b3ed' : '#67d17a');
+      }
+      rect(ctx, x + 6, sy + 36, Math.min(w - 12, 92), 7, '#254133');
+      PF.draw(ctx, 'RESPUESTA EN CURSO', x + 9, sy + 37, { color: '#d8f5e0', scale: 1 });
+    } else {
+      const cols = ['#67d17a', '#5fe3ff', '#f2c14e', '#e0645a', '#b98cf0'];
+      const rows = Math.max(2, Math.floor(sh / 8));
+      for (let i = 0; i < rows; i++) {
+        const len = Math.max(8, Math.round((((i * 37 + Math.floor(t / 520) * 7) % 70) + 22) / 100 * (w - 22)));
+        rect(ctx, x + 7 + (i % 3) * 8, sy + 2 + i * 8, len, 3, cols[i % cols.length]);
+      }
+    }
+    // screen reflection
+    ctx.save(); ctx.globalAlpha = 0.10; rect(ctx, x, y, w, 4, '#ffffff'); ctx.restore();
+  }
+
+  function deskPOV(ctx, sc, app, th, t, mode) {
+    const x = sc.x; const y = sc.y; const w = sc.w; const h = sc.h; const cx = sc.cx; const baseY = sc.baseY;
+    // foreground desk surface
+    rect(ctx, x, y + 186, w, h - 186, SP.OUTLINE);
+    rect(ctx, x, y + 189, w, h - 189, th.deskTop);
+    rect(ctx, x, y + 189, w, 6, SP.shade(th.deskTop, 0.22));
+    rect(ctx, x, y + 195, w, 2, th.deskEdge);
+    for (let i = 0; i < 4; i++) rect(ctx, x, y + 216 + i * 22, w, 1, SP.rgba(th.deskEdge, 0.25));
+    // monitor on desk
+    const mw = Math.min(198, w - 74); const mh = 104;
+    const mx = cx - Math.round(mw / 2); const my = y + 76;
+    rect(ctx, mx + 6, my + mh + 8, mw, 10, 'rgba(20,14,10,0.22)');
+    rect(ctx, mx - 4, my - 4, mw + 8, mh + 8, SP.OUTLINE);
+    rect(ctx, mx, my, mw, mh, '#2b3444');
+    drawPCScreen(ctx, mx + 5, my + 5, mw - 10, mh - 10, mode, t);
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    const glowKey = 'pc|' + cx + '|' + my + '|' + mw + '|' + mh;
+    const g = cachedGlowGradient(ctx, glowKey, (c) => {
+      const grad = c.createRadialGradient(cx, my + mh / 2, 8, cx, my + mh / 2, mw * 0.75);
+      grad.addColorStop(0, 'rgba(99,179,237,0.16)'); grad.addColorStop(1, 'rgba(0,0,0,0)');
+      return grad;
+    });
+    ctx.fillStyle = g; ctx.fillRect(mx - 56, my - 36, mw + 112, mh + 100);
+    ctx.restore();
+    rect(ctx, cx - 16, my + mh + 2, 32, 8, SP.OUTLINE); rect(ctx, cx - 12, my + mh + 3, 24, 6, '#39475c');
+    // mug + notes on the desk
+    SP.drawMug(ctx, x + 46, baseY - 16, '#e8e1d1', t);
+    rect(ctx, x + w - 76, baseY - 32, 38, 26, SP.OUTLINE); rect(ctx, x + w - 73, baseY - 29, 32, 20, '#fffaf0');
+    for (let i = 0; i < 3; i++) rect(ctx, x + w - 69, baseY - 25 + i * 5, 14 + (i % 2) * 7, 2, '#6b5b4a');
+    // hands on keyboard
+    typingHands(ctx, sc, app, t);
+    if (mode === 'think') {
+      const fm = ['X+Y=42', 'F(X)=X2', '3.14*R', '2X+3=Y'][Math.floor(t / 2200) % 4];
+      SP.drawBadge(ctx, fm, x + 16, y + 48, { align: 'left', bg: '#1b2330', border: '#63b3ed', color: '#d8f2ff', accent: '#63b3ed', scale: 2, maxChars: 10, padX: 4, padY: 2 });
+    }
+  }
+
+  function drawMiniPC(ctx, sc, th, t) {
+    const w = 112; const h = 54;
+    const mx = sc.cx - Math.round(w / 2); const my = sc.y + 34;
+    rect(ctx, mx - 3, my - 3, w + 6, h + 6, SP.OUTLINE);
+    rect(ctx, mx, my, w, h, '#2b3444');
+    drawPCScreen(ctx, mx + 4, my + 4, w - 8, h - 8, 'desk', t);
   }
 
   function meetPOV(ctx, sc, app, t, th, activity, partner) {
@@ -514,19 +721,36 @@
       gamepadHands(ctx, sc, app, t);
       SP.drawBadge(ctx, 'PUNTAJE 9-7', cx, sc.y + 22, { align: 'center', bg: '#3a3f5e', border: '#5fe3ff', color: '#d8f2ff', scale: 2, maxChars: 12, padX: 4, padY: 2 });
     } else {
-      rect(ctx, cx - 82, sc.y + 40, 156, 100, SP.OUTLINE);
-      rect(ctx, cx - 78, sc.y + 44, 148, 92, '#f7fafc');
-      rect(ctx, cx - 78, sc.y + 44, 148, 9, th.sofaDark);
+      rect(ctx, cx - 82, sc.y + 36, 156, 96, SP.OUTLINE);
+      rect(ctx, cx - 78, sc.y + 40, 148, 88, '#f7fafc');
+      rect(ctx, cx - 78, sc.y + 40, 148, 9, th.sofaDark);
       for (let i = 0; i < 3; i++) {
-        rect(ctx, cx - 64, sc.y + 62 + i * 19, 17, 17, ['#ffe08a', '#bfe3c0', '#c9dcf5'][i]);
-        rect(ctx, cx - 40, sc.y + 66 + i * 19, 78 - i * 14, 4, '#3f6272');
+        rect(ctx, cx - 64, sc.y + 57 + i * 18, 17, 17, ['#ffe08a', '#bfe3c0', '#c9dcf5'][i]);
+        rect(ctx, cx - 40, sc.y + 61 + i * 18, 78 - i * 14, 4, '#3f6272');
       }
-      if (partner) drawPartner(ctx, sc, partner, th, t, { sitting: true, x: sc.x + sc.w - 58, baseline: base - 4, line: partnerReply(partner, t), bubble: true });
-      const point = Math.round(Math.sin(t / 420) * 8);
-      drawArm(ctx, sc, app, 1, cx + 40, base - 56 + point, { t });
-      drawArm(ctx, sc, app, -1, cx - 66, base - 10, { t });
-      drawHand(ctx, cx + 40, base - 56 + point, app, 1, { t, tap: true });
-      drawHand(ctx, cx - 66, base - 10, app, -1, { t });
+      if (partner) drawPartner(ctx, sc, partner, th, t, { sitting: true, x: sc.x + sc.w - 58, baseline: sc.baseY - 8, line: partnerReply(partner, t), bubble: true });
+      // meeting table + notebook + coffee, hands resting on it
+      rect(ctx, cx - 112, base - 22, 224, 26, SP.OUTLINE);
+      rect(ctx, cx - 108, base - 19, 216, 20, '#b98a5f');
+      rect(ctx, cx - 108, base - 19, 216, 4, '#d8a77a');
+      rect(ctx, cx - 108, base + 1, 216, 3, '#8a5f3f');
+      SP.drawMug(ctx, cx - 30, base - 24, '#e8e1d1', t);
+      rect(ctx, cx + 8, base - 40, 46, 30, SP.OUTLINE);
+      rect(ctx, cx + 11, base - 37, 40, 24, '#fffaf0');
+      for (let i = 0; i < 3; i++) rect(ctx, cx + 15, base - 33 + i * 6, 22 + (i % 2) * 8, 2, '#6b5b4a');
+      if (!partner) {
+        // solo meeting: planner board / phone conf
+        SP.drawBadge(ctx, 'NOTAS', cx + 31, base - 58, { align: 'center', bg: '#26354d', border: '#63b3ed', color: '#d8f2ff', scale: 1, maxChars: 8, padX: 3, padY: 1 });
+      }
+      drawArm(ctx, sc, app, -1, cx - 58, base - 14, { t });
+      drawArm(ctx, sc, app, 1, cx + 46, base - 24, { t });
+      drawHand(ctx, cx - 58, base - 14, app, -1, { t });
+      // right hand holds a pen over the notebook
+      const wig = Math.round(Math.sin(t / 220) * 3);
+      rect(ctx, cx + 46 + wig, base - 46, 4, 26, SP.OUTLINE);
+      rect(ctx, cx + 47 + wig, base - 44, 2, 20, '#e3b23c');
+      rect(ctx, cx + 46 + wig, base - 50, 4, 5, '#e26a6a');
+      drawHand(ctx, cx + 46, base - 24, app, 1, { t, grip: true });
     }
   }
 
@@ -709,6 +933,58 @@
     chatPOV(ctx, sc, info.appearance || {}, t);
   }
 
+  function zoneBackdrop(ctx, sc, th, t, zone) {
+    const x = sc.x; const y = sc.y; const w = sc.w; const h = sc.h; const cx = sc.cx; const baseY = sc.baseY;
+    if (!zone) return;
+    if (zone === 'bathroom') {
+      rect(ctx, x, y, w, h - 104, SP.mix(th.wall, '#bfe7fb', 0.28));
+      for (let yy = y + 12; yy < y + h - 104; yy += 22) rect(ctx, x, yy, w, 1, 'rgba(127,169,184,0.35)');
+      for (let xx = x + 18; xx < x + w; xx += 28) rect(ctx, xx, y, 1, h - 104, 'rgba(127,169,184,0.28)');
+      rect(ctx, cx + 54, y + 42, 42, 46, th.frameWood); rect(ctx, cx + 57, y + 45, 36, 40, '#bfe7fb');
+      rect(ctx, cx + 60, y + 48, 12, 3, '#ffffff');
+    } else if (zone === 'kitchen') {
+      rect(ctx, x, y, w, h - 104, SP.mix(th.wall, '#f2ead8', 0.25));
+      for (let yy = y + 10; yy < y + h - 104; yy += 20) rect(ctx, x, yy, w, 1, SP.rgba(th.floorLine, 0.2));
+      for (let xx = x + 16; xx < x + w; xx += 26) rect(ctx, xx, y, 1, h - 104, SP.rgba(th.floorLine, 0.16));
+      rect(ctx, cx - 100, y + 34, 76, 10, th.frameWood);
+      rect(ctx, cx - 92, y + 26, 10, 8, '#e8e1d1'); rect(ctx, cx - 74, y + 24, 10, 10, '#e0645a'); rect(ctx, cx - 56, y + 26, 10, 8, '#3f7cac');
+    } else if (zone === 'library') {
+      for (let i = 0; i < 2; i++) {
+        const bx = i === 0 ? x + 6 : x + w - 64;
+        rect(ctx, bx, y + 30, 58, 104, th.frameWood);
+        for (let r = 0; r < 4; r++) {
+          rect(ctx, bx + 4, y + 36 + r * 24, 50, 18, SP.shade(th.frameWood, -0.25));
+          for (let b = 0; b < 7; b++) rect(ctx, bx + 6 + b * 7, y + 38 + r * 24, 5, 14, SP.BOOK_COLORS[(r * 5 + b * 3) % SP.BOOK_COLORS.length]);
+        }
+      }
+    } else if (zone === 'meeting') {
+      rect(ctx, cx - 92, y + 34, 184, 74, SP.OUTLINE); rect(ctx, cx - 88, y + 38, 176, 66, '#f7fafc');
+      rect(ctx, cx - 80, y + 46, 76, 4, '#3f6272'); rect(ctx, cx - 80, y + 56, 110, 4, '#e07a5f'); rect(ctx, cx - 80, y + 66, 58, 4, '#2f9e8f');
+      rect(ctx, cx + 52, y + 46, 20, 20, '#f2c14e');
+    } else if (zone === 'games') {
+      rect(ctx, x, y, w, h - 104, SP.mix(th.wall, '#1b2338', 0.45));
+      rect(ctx, x + 22, y + 44, 62, 96, SP.OUTLINE); rect(ctx, x + 26, y + 48, 54, 88, '#3a3f5e');
+      rect(ctx, x + 30, y + 54, 46, 30, '#10162a'); rect(ctx, x + 34, y + 60, 20, 4, '#5fe3ff'); rect(ctx, x + 34, y + 70, 30, 4, '#f2c14e');
+      rect(ctx, x + w - 92, y + 52, 64, 32, '#10162a'); rect(ctx, x + w - 88, y + 56, 24, 20, '#e0645a'); rect(ctx, x + w - 58, y + 56, 24, 20, '#67d17a');
+    } else if (zone === 'lounge') {
+      rect(ctx, x, y, w, h - 104, SP.mix(th.wall, th.rugLight, 0.12));
+      rect(ctx, cx - 90, y + 40, 180, 20, SP.rgba(th.rugDark, 0.5));
+      rect(ctx, cx - 80, y + 56, 160, 56, SP.rgba(th.sofaDark, 0.55));
+      rect(ctx, cx - 74, y + 60, 74, 42, SP.rgba(th.sofa, 0.7));
+      rect(ctx, cx + 6, y + 60, 70, 42, SP.rgba(th.sofa, 0.62));
+    } else if (zone === 'archive') {
+      for (let i = 0; i < 3; i++) {
+        const ax = x + 30 + i * 104;
+        rect(ctx, ax, y + 34, 72, 112, SP.OUTLINE); rect(ctx, ax + 2, y + 36, 68, 108, th.metal || '#9aa5b4');
+        for (let r = 0; r < 4; r++) { rect(ctx, ax + 8, y + 42 + r * 25, 56, 20, SP.shade(th.metal || '#9aa5b4', -0.22)); rect(ctx, ax + 30, y + 50 + r * 25, 12, 3, th.gold); }
+      }
+    } else if (zone === 'reception') {
+      rect(ctx, cx - 80, y + 38, 160, 74, SP.OUTLINE); rect(ctx, cx - 76, y + 42, 152, 66, SP.mix(th.sofa, th.wall, 0.45));
+      rect(ctx, cx - 68, y + 52, 44, 8, SP.rgba('#ffffff', 0.22));
+      rect(ctx, cx + 38, y + 48, 34, 54, '#2f5f72'); rect(ctx, cx + 43, y + 54, 24, 26, '#8fd3e6');
+    }
+  }
+
   function drawScene(ctx, info, th, t, x, y, w, h) {
     const actionKind = info.action ? info.action.kind : 'idle';
     const rt = info.runtime || {};
@@ -789,8 +1065,22 @@
       return;
     }
 
+    if (!info.action && task && task.type === 'library' && (task.phase === 'handoff' || task.phase === 'read')) {
+      sceneTitle(ctx, 'EN LA BIBLIOTECA', x + 12, y + 12, th, '#c2911f');
+      bookPOV(ctx, sc, app, t, {
+        cover: '#c2911f', glow: true, badge: PF.truncate(String(task.skill || task.target || 'SKILL').toUpperCase(), 14),
+        badgeBg: '#443618', badgeBorder: '#f2c14e'
+      });
+      return;
+    }
+
     if (!info.action) {
-      sceneTitle(ctx, ({ coffee: 'CAFE', drink: 'AGUA', eat: 'COMIDA', read: 'LEYENDO', nap: 'SIESTA', chat: 'CHARLA', phone: 'LLAMADA', water: 'REGANDO', wash: 'LAVADO', game: 'JUEGO', meet: 'REUNION', gaze: 'MIRANDO', stretch: 'ESTIRANDO' })[activity] || 'EN SU PUESTO', x + 12, y + 12, th);
+      if (rt.spot && rt.spot.zone) zoneBackdrop(ctx, sc, th, t, rt.spot.zone);
+      const titleMap = { coffee: 'CAFE', drink: 'AGUA', eat: 'COMIDA', read: 'LEYENDO', nap: 'SIESTA', chat: 'CHARLA', phone: 'LLAMADA', water: 'REGANDO', wash: 'LAVADO', game: 'JUEGO', meet: 'REUNION', gaze: 'MIRANDO', stretch: 'ESTIRANDO' };
+      let sceneLabel = titleMap[activity] || 'EN SU PUESTO';
+      if (activity === 'chat' && !info.partner) sceneLabel = 'LLAMADA';
+      if (activity === 'meet' && !info.partner) sceneLabel = 'REUNION';
+      sceneTitle(ctx, sceneLabel, x + 12, y + 12, th);
       if (activity === 'coffee' || activity === 'drink') {
         coffeePOV(ctx, sc, app, t);
       } else if (activity === 'eat') {
@@ -823,14 +1113,17 @@
       } else if (activity === 'stretch') {
         stretchPOV(ctx, sc, app, t);
       } else if (activity === 'chat') {
-        if (info.partner) drawPartner(ctx, sc, info.partner, th, t, { sitting: true, x: sc.x + sc.w - 66, baseline: baseY - 6, line: partnerReply(info.partner, t), bubble: true });
-        chatPOV(ctx, sc, app, t);
-        if (!info.partner) SP.drawBubble(ctx, ['HOLA'], cx - 60, y + 78, { border: th.bubbleBorder, bg: th.bubbleBg, ink: th.bubbleInk, scale: 2, accent: '#63b3ed' });
+        if (info.partner) {
+          drawPartner(ctx, sc, info.partner, th, t, { sitting: true, x: sc.x + sc.w - 66, baseline: baseY - 6, line: partnerReply(info.partner, t), bubble: true });
+          chatPOV(ctx, sc, app, t);
+        } else {
+          phonePOV(ctx, sc, app, t, { big: true });
+        }
       } else if (activity === 'nap') {
         napPOV(ctx, sc, app, t, th);
         SP.drawBadge(ctx, 'ZONA DE DESCANSO', cx, y + 30, { align: 'center', bg: '#2b3550', border: '#f2c14e', color: '#ffe9b0', scale: 2, maxChars: 16, padX: 4, padY: 2 });
       } else {
-        restingHands(ctx, sc, app, t);
+        deskPOV(ctx, sc, app, th, t, 'desk');
       }
       return;
     }
@@ -840,8 +1133,9 @@
     sceneTitle(ctx, kindLabels[k] || 'TRABAJANDO', x + 12, y + 12, th, SP.actionMeta(k).color);
 
     if (k === 'write') {
+      drawMiniPC(ctx, sc, th, t);
       // giant paper + pencil in hand + left hand resting on the sheet
-      const px = cx - 64; const py = y + 58;
+      const px = cx - 64; const py = y + 64;
       drawArm(ctx, sc, app, -1, px + 14, py + 126, { t });
       const gesture = (Math.sin(t / 130) + 1) / 2;
       const hx = px + 94 + Math.round(Math.sin(t / 190) * 20);
@@ -864,6 +1158,7 @@
       SP.drawBadge(ctx, 'DOC', px + 6, py - 4, { align: 'left', bg: '#3a2b63', border: '#7d5fd6', color: '#efe4ff', scale: 2, maxChars: 4, padX: 3, padY: 1 });
       SP.drawSparkle(ctx, px + 122, py + 114, t, 1, ['#ffe06a', '#fff3c4']);
     } else if (k === 'read') {
+      drawMiniPC(ctx, sc, th, t);
       bookPOV(ctx, sc, app, t, { badge: 'PAGINA ' + (1 + Math.floor(t / 1800) % 9), badgeBg: '#173a4d', badgeBorder: '#63b3ed' });
     } else if (k === 'shell' || k === 'work' || k === 'error' || k === 'compact') {
       // giant CRT terminal + keyboard + typing hands
@@ -911,23 +1206,15 @@
         badgeBg: '#443618', badgeBorder: '#f2c14e'
       });
     } else if (k === 'delegate') {
+      drawMiniPC(ctx, sc, th, t);
       phonePOV(ctx, sc, app, t, { big: false });
       rect(ctx, cx - 88, y + 58, 60, 5, '#7a6553'); rect(ctx, cx + 24, y + 58, 60, 5, '#7a6553');
       for (let i = 1; i < 4; i++) { rect(ctx, cx - 88, y + 58 + i * 13, 60 + (i % 2) * 24, 5, '#7a6553'); rect(ctx, cx + 24, y + 58 + i * 13, 60 - (i % 2) * 16, 5, '#7a6553'); }
       SP.drawBadge(ctx, 'NUEVA ORDEN', cx, y + 166, { align: 'center', bg: '#4a2632', border: '#e0645a', color: '#ffd6e0', scale: 2, maxChars: 11, padX: 4, padY: 2 });
     } else if (k === 'think') {
-      for (let i = 0; i < 5; i++) {
-        const cx2 = cx - 70 + i * 36; const cy2 = y + 90 + Math.round(Math.sin(t / 420 + i) * 10);
-        rect(ctx, cx2 - 2, cy2 - 2, 28, 28, SP.OUTLINE); rect(ctx, cx2, cy2, 24, 24, i % 2 ? '#9a8a7a' : '#7a6a5c');
-        rect(ctx, cx2 + 6, cy2 + 4, 6, 6, th.gold); rect(ctx, cx2 + 12, cy2 + 14, 4, 6, th.gold);
-      }
-      for (let i = 0; i < 3; i++) SP.drawSparkle(ctx, cx - 38 + i * 38, y + 154 + Math.round(Math.sin(t / 200 + i) * 4), t, i + 1, ['#ffe06a', '#fff3c4']);
-      restingHands(ctx, sc, app, t);
+      deskPOV(ctx, sc, app, th, t, 'think');
     } else if (k === 'speak') {
-      rect(ctx, cx - 92, y + 52, 184, 86, SP.OUTLINE); rect(ctx, cx - 88, y + 56, 176, 78, '#fffaf0'); rect(ctx, cx - 24, y + 138, 48, 12, '#fffaf0'); rect(ctx, cx - 18, y + 150, 36, 8, '#fffaf0');
-      for (let i = 0; i < 12; i++) { const hgt = 10 + Math.abs(Math.sin(t / 160 + i * 0.7)) * 42; rect(ctx, cx - 74 + i * 13, y + 95 - hgt / 2, 7, hgt, i % 2 ? '#348a53' : '#63b3ed'); }
-      chatPOV(ctx, sc, app, t);
-      SP.drawBadge(ctx, 'RESPUESTA EN CURSO', cx, y + 176, { align: 'center', bg: '#254133', border: '#67d17a', color: '#d8f5e0', scale: 2, maxChars: 18, padX: 4, padY: 2 });
+      deskPOV(ctx, sc, app, th, t, 'speak');
     } else {
       const col = k === 'error' ? '#e0645a' : th.metal;
       rect(ctx, cx - 64, y + 52, 128, 96, SP.OUTLINE); rect(ctx, cx - 60, y + 56, 120, 88, '#1d2638');
@@ -979,9 +1266,22 @@
       SP.rect(ctx, 24, 266, 192, 72, SP.rgba(th.floor, 0.55));
       SP.rect(ctx, 24, 262, 192, 4, SP.rgba(th.baseboard, 0.75));
       const talking = Boolean(info.action && ['speak', 'delegate'].includes(info.action.kind)) || Boolean(info.talking);
+      const k = info.action && info.action.kind;
+      const act = (info.runtime && info.runtime.activity) || '';
+      let mood = 'calm';
+      if (k === 'think') mood = 'think';
+      else if (k === 'error') mood = 'worry';
+      else if (k === 'speak' || k === 'delegate') mood = 'talk';
+      else if (k) mood = 'focus';
+      else if (act === 'chat' || act === 'meet') mood = 'talk';
+      const bob = Math.round(Math.sin(t / 900) * 1.3);
       // clip the bust to panel
       ctx.save(); ctx.beginPath(); ctx.rect(24, 26, 192, 312); ctx.clip();
-      drawBigFace(ctx, 120, 172, info.appearance, { t, role: info.appearance && info.appearance.role, talking, look: Math.floor(t / 1300) % 3 - 1 });
+      if (info.appearance && info.appearance.role === 'operator') {
+        drawRobotFace(ctx, 120, 172 + bob, info.appearance, { t, talking });
+      } else {
+        drawBigFace(ctx, 120, 172 + bob, info.appearance, { t, role: info.appearance && info.appearance.role, talking, mood, look: Math.floor(t / 1300) % 3 - 1 });
+      }
       ctx.restore();
     }
     // role badge over portrait

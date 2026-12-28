@@ -1,6 +1,6 @@
 'use strict';
 
-const { cleanText, baseName, shortCommand, shortUrl, shortPath } = require('./sanitize');
+const { cleanText, baseName, shortCommand, shortUrl, shortPath, redactSecrets } = require('./sanitize');
 
 /**
  * Action catalog. Every visual kind knows its Spanish label and whether it
@@ -115,8 +115,11 @@ function pickTarget(kind, tool, input) {
     case 'speak':
       return cleanText(obj.question || obj.prompt || obj.text || obj.message || '', 48);
     default: {
-      const generic = obj.filePath || obj.path || obj.command || obj.query || obj.url || obj.description || '';
-      return cleanText(typeof generic === 'string' ? generic : '', 42);
+      const src = obj.input || obj.code || obj.script || obj.cmd || obj.command;
+      if (typeof src === 'string') return shortCommand(src, 42);
+      if (typeof obj.url === 'string') return shortUrl(obj.url, 42);
+      const generic = obj.filePath || obj.path || obj.query || obj.description || '';
+      return redactSecrets(typeof generic === 'string' ? generic : '', 42);
     }
   }
 }

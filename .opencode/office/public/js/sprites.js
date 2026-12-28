@@ -311,8 +311,8 @@
     const blink = o.blink !== undefined ? o.blink : (!o.noBlink && Math.floor(t / 140 + seed * 5) % 43 === 0);
     const talking = Boolean(o.talking);
     const capColor = a.capColor || '#b33a3a';
-    const isBearded = !a.beard && (a.seed || 0) % 7 === 0 && role !== 'librarian';
-    const hasMustache = (a.seed || 0) % 11 === 0 && role !== 'librarian';
+    const isBearded = !a.female && !a.beard && (a.seed || 0) % 7 === 0 && role !== 'librarian' && role !== 'operator';
+    const hasMustache = !a.female && (a.seed || 0) % 11 === 0 && role !== 'librarian' && role !== 'operator';
     const longHair = a.hairStyle === 'long' && a.hat !== 'crown' && a.hat !== 'tophat' && a.hat !== 'cap' && a.hat !== 'headset';
     const hairVisible = a.hairStyle !== 'bald' && a.hat !== 'crown' && a.hat !== 'tophat' && a.hat !== 'cap' && a.hat !== 'headset';
 
@@ -810,6 +810,84 @@
       }
       drawRingWaves(ctx, x, y - 26, t || 0);
     }
+  }
+
+  /** Stack of papers/folders growing beside a desk (levels 1/3/5/10/20). */
+  function drawPaperStack(ctx, cx, baseY, theme, count, opts) {
+    const x = Math.round(cx); const y = Math.round(baseY);
+    if (!count || count <= 0) return;
+    const visual = count <= 1 ? 1 : count <= 2 ? 2 : count <= 4 ? 3 : count <= 7 ? 5 : count <= 14 ? 7 : 9;
+    const colors = ['#fffaf0', '#f4eddc', '#e8dfce', '#f2e6cf', '#e0b25c'];
+    rect(ctx, x - 10, y - 3, 20, 4, 'rgba(18,12,10,0.24)');
+    if (count >= 10) {
+      const h2 = count >= 20 ? 6 : 3;
+      for (let i = 0; i < h2; i++) {
+        const yy = y - 5 - i * 3;
+        rect(ctx, x - 17, yy - 2, 9, 4, OUTLINE);
+        rect(ctx, x - 16, yy - 1, 7, 2, colors[(i + 1) % colors.length]);
+        if (i % 2 === 0) rect(ctx, x - 15, yy - 3, 4, 2, '#c99541');
+      }
+    }
+    for (let i = 0; i < visual; i++) {
+      const yy = y - 5 - i * 3;
+      const off = i % 3 === 0 ? 1 : 0;
+      rect(ctx, x - 8 + off, yy - 2, 17, 4, OUTLINE);
+      rect(ctx, x - 7 + off, yy - 1, 15, 2, colors[i % colors.length]);
+      rect(ctx, x - 7 + off, yy - 1, 15, 1, i % 4 === 0 ? '#e0b25c' : '#ffffff');
+      if (i % 2 === 0) rect(ctx, x - 6 + off, yy - 3, 5, 2, '#c99541');
+    }
+    if (count >= 20) {
+      for (let i = 0; i < 4; i++) {
+        const yy = y - 12 - i * 3;
+        rect(ctx, x + 9, yy - 2, 10, 4, OUTLINE);
+        rect(ctx, x + 10, yy - 1, 8, 2, colors[(i + 2) % colors.length]);
+      }
+    }
+    const flutter = Math.round(Math.sin(((opts && opts.t) || 0) / 460 + x) * 1);
+    rect(ctx, x - 5, y - 9 - (visual - 1) * 3 + flutter, 12, 2, '#fffdf7');
+  }
+
+  /** Wheeled archive cart with a growing tower of papers/folders. */
+  function drawPaperCart(ctx, cx, baseY, theme, count, opts) {
+    const small = Boolean(opts && opts.small);
+    const scale = small ? 0.78 : 1;
+    ctx.save(); ctx.translate(Math.round(cx), Math.round(baseY)); ctx.scale(scale, scale);
+    rect(ctx, -20, -2, 40, 4, 'rgba(18,12,10,0.25)');
+    // wheels
+    rect(ctx, -16, -6, 8, 7, OUTLINE); rect(ctx, -15, -5, 6, 5, '#2b2f3d'); rect(ctx, -13, -3, 2, 2, '#7a8598');
+    rect(ctx, 8, -6, 8, 7, OUTLINE); rect(ctx, 9, -5, 6, 5, '#2b2f3d'); rect(ctx, 11, -3, 2, 2, '#7a8598');
+    // basket
+    rect(ctx, -21, -30, 42, 25, OUTLINE);
+    rect(ctx, -19, -28, 38, 21, theme.metal || '#9aa5b4');
+    rect(ctx, -19, -28, 38, 4, shade(theme.metal || '#9aa5b4', 0.25));
+    rect(ctx, -19, -13, 38, 6, shade(theme.metal || '#9aa5b4', -0.18));
+    for (let i = 0; i < 4; i++) rect(ctx, -15 + i * 9, -22, 6, 2, '#5f6c7d');
+    // handle
+    rect(ctx, 18, -38, 4, 3, OUTLINE); rect(ctx, 20, -38, 3, 18, OUTLINE); rect(ctx, 21, -36, 2, 15, '#6f7b8e');
+    if (count > 0) {
+      const visual = Math.min(11, count <= 1 ? 1 : count <= 3 ? 2 : count <= 5 ? 4 : count <= 10 ? 7 : 10);
+      for (let i = 0; i < visual; i++) {
+        const yy = -30 - i * 4;
+        const col = i % 2 ? '#fffaf0' : '#f2e6cf';
+        rect(ctx, -17, yy - 4, 23, 5, OUTLINE);
+        rect(ctx, -16, yy - 3, 21, 3, col);
+        rect(ctx, -16, yy - 3, 21, 1, i % 3 === 0 ? '#e0b25c' : '#ffffff');
+        if (i % 2 === 0) rect(ctx, -14, yy - 5, 7, 2, '#c99541');
+      }
+      if (count >= 10) {
+        const cols = Math.min(6, visual - 2);
+        for (let i = 0; i < cols; i++) {
+          const yy = -30 - i * 4;
+          rect(ctx, 5, yy - 4, 15, 5, OUTLINE);
+          rect(ctx, 6, yy - 3, 13, 3, i % 2 ? '#f4eddc' : '#fffaf0');
+          if (i % 2 === 0) rect(ctx, 8, yy - 5, 5, 2, '#c99541');
+        }
+      }
+      const flutter = Math.round(Math.sin(((opts && opts.t) || 0) / 380) * 1);
+      rect(ctx, -14, -34 - visual * 4 + flutter, 14, 2, '#fffdf7');
+    }
+    rect(ctx, -10, -11, 20, 6, '#2b3444'); rect(ctx, -7, -9, 14, 2, '#e0b25c');
+    ctx.restore();
   }
 
   function drawDeskBack(ctx, x, y, theme, opts) {
@@ -1354,6 +1432,7 @@
     rect(ctx, left + 45, top - 6 - (steam === 1 ? 1 : 0), 2, 3, 'rgba(255,255,255,0.35)');
   }
 
+  const spriteGlowCache = new WeakMap();
   function drawFloorLamp(ctx, x, y, theme, t, powered) {
     const cx = Math.round(x); const cy = Math.round(y);
     rect(ctx, cx - 13, cy - 2, 26, 3, '#2f2824');
@@ -1367,9 +1446,18 @@
     if (powered) {
       const pulse = 0.75 + 0.25 * Math.sin((t || 0) / 900);
       ctx.save();
-      const g = ctx.createRadialGradient(cx, cy - 68, 2, cx, cy - 68, 64);
-      g.addColorStop(0, rgba(theme.lamp, 0.42 * pulse));
-      g.addColorStop(1, rgba(theme.lamp, 0));
+      let cache = spriteGlowCache.get(ctx);
+      if (!cache) { cache = new Map(); spriteGlowCache.set(ctx, cache); }
+      const glowKey = cx + '|' + cy + '|' + theme.lamp;
+      let g = cache.get(glowKey);
+      if (!g) {
+        g = ctx.createRadialGradient(cx, cy - 68, 2, cx, cy - 68, 64);
+        g.addColorStop(0, rgba(theme.lamp, 0.42));
+        g.addColorStop(1, rgba(theme.lamp, 0));
+        cache.set(glowKey, g);
+        if (cache.size > 64) cache.delete(cache.keys().next().value);
+      }
+      ctx.globalAlpha = pulse;
       ctx.fillStyle = g;
       ctx.fillRect(cx - 66, cy - 132, 132, 132);
       ctx.restore();
@@ -1507,7 +1595,7 @@
     rect, clamp, rgba, shade, mix, shortAgentName, actionMeta,
     drawBadge, drawBubble, drawNameTag, drawNameTagClamped,
     drawCharacter, drawPortrait, drawRobot, drawChairBack, drawDeskBack, drawDesk, drawSeatedProp,
-    drawLaptop, drawBossDesk,
+    drawLaptop, drawBossDesk, drawPaperStack, drawPaperCart,
     drawChair, drawStool, drawBeanbag, drawArmchair, drawFloorMat, drawHotlinePhone,
     drawPhone, drawRingWaves, drawMug, drawOpenBook, drawWateringCan, drawSleepZ, drawMemo,
     drawSkillBook, drawFolder, drawClipboard, drawMagnifier, drawTerminalCart, drawGlobe, drawSparkle,

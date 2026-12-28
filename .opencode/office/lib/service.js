@@ -40,8 +40,10 @@ function discoverService(options = {}) {
   if (env.OPENCODE_SERVER_URL && env.OPENCODE_SERVER_PASSWORD) {
     try {
       const url = new URL(env.OPENCODE_SERVER_URL);
-      const loopback = ['127.0.0.1', 'localhost', '::1', '[::1]'].includes(url.hostname);
-      const safeScheme = url.protocol === 'https:' || (url.protocol === 'http:' && loopback);
+      const hostName = url.hostname;
+      const literalLoopback = hostName === '127.0.0.1' || hostName === '::1' || hostName === '[::1]';
+      const loopback = literalLoopback || (hostName === 'localhost' && url.protocol === 'https:');
+      const safeScheme = url.protocol === 'https:' || (url.protocol === 'http:' && literalLoopback);
       if (safeScheme && url.hostname && env.OPENCODE_SERVER_PASSWORD) {
         return {
           url: url.origin + url.pathname.replace(/\/+$/, ''),
@@ -194,6 +196,7 @@ class OpenCodeClient extends EventEmitter {
     this.pollFailures = 0;
     this.messageCache = new Map();
     this.promptCache = new Map();
+    this.fetchCursor = 0;
     this.lastError = null;
     this._pollSoonTimer = null;
   }
@@ -434,11 +437,12 @@ class OpenCodeClient extends EventEmitter {
       const changed = cached && recent && cached.updatedAt !== updatedAt;
       if (isActive || isNewRecent || changed) {
         if (isNewRecent) initial += 1;
-        toFetch.push({ id: s.id, updatedAt });
+        const urgent = isActive && (!cached || cached.updatedAt !== updatedAt);
+        toFetch.push({ id: s.id, updatedAt, urgent });
       }
     }
     for (const id of activeIDs) {
-      if (!seen.has(id)) toFetch.push({ id, updatedAt: 0 });
+      if (!seen.has(id)) toFetch.push({ id, updatedAt: 0, urgent: true });
     }
     // Hard cap per poll so a busy machine never floods the local API.
     if (this.messageCache.size > 150) {
@@ -450,7 +454,18 @@ class OpenCodeClient extends EventEmitter {
       const keep = new Map([...this.promptCache.entries()].sort((a, b) => score(b[1]) - score(a[1])).slice(0, 100));
       this.promptCache = keep;
     }
-    const queue = toFetch.slice(0, 14);
+    // Hard cap per poll so a busy machine never floods the local API, but rotate
+    // inactive/historical sessions round-robin so >14 sessions are all covered.
+    const urgent = toFetch.filter((item) => item.urgent);
+    const rest = toFetch.filter((item) => !item.urgent);
+    const queue = urgent.slice(0, 10);
+    if (queue.length < 14 && rest.length) {
+      const start = this.fetchCursor % rest.length;
+      const rotated = rest.slice(start).concat(rest.slice(0, start));
+      const take = Math.min(14 - queue.length, rotated.length);
+      for (let i = 0; i < take; i++) queue.push(rotated[i]);
+      this.fetchCursor = rest.length ? (start + take) % rest.length : 0;
+    }
     for (const item of queue) {
       if (stale()) return;
       try {

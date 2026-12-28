@@ -9,7 +9,12 @@
   const H = 675;
   const FLOOR_Y = 120;
   const ROUTE_BOTTOM = 640;
-  const MAX_INTERNS = 12;
+  const MAX_INTERNS = 3;
+  const INTERN_BATCH_MAX = 5;
+  const CART_FLUSH_AT = 5;
+  const CART_MAX = 24;
+  const INTERN_NAMES = ['Paco', 'Luz', 'Teo', 'Mia', 'Bruno', 'Sol', 'Nora', 'Dani', 'Rita', 'Gael', 'Hugo', 'Alba', 'Val', 'Ines'];
+  const FEMALE_INTERN_NAMES = new Set(['Luz', 'Mia', 'Sol', 'Nora', 'Rita', 'Alba', 'Val', 'Ines']);
   const CHAT_LINES = [
     'JAJA', '¿CAFE?', 'DALE', '¿Y AHORA?', 'QUE LIO', 'OK', 'DESCANSO',
     'BUEN TRABAJO', '¿LO VISTE?', 'OTRA VEZ EL BUG', 'VOY AL BAÑO', '¿JUGAMOS?',
@@ -45,6 +50,12 @@
     }
     return PF.truncate(s, max);
   }
+  function fmtTok(n) {
+    const v = Number(n) || 0;
+    if (v >= 1000000) return (v / 1000000).toFixed(1) + 'M';
+    if (v >= 1000) return (v / 1000).toFixed(1) + 'k';
+    return String(v);
+  }
 
   function computeLayout(office, model) {
     const bosses = (office && Array.isArray(office.bosses) ? office.bosses : []).slice(0, 4);
@@ -60,8 +71,8 @@
     const pods = []; const bossPos = new Map(); const agentPos = new Map();
     let visibleCount = 0;
     const bossY = n === 4 ? 176 : 196;
-    const firstRowY = n === 4 ? 286 : 320;
-    const lastRowY = n === 4 ? 590 : 568;
+    const firstRowY = n === 4 ? 282 : 300;
+    const lastRowY = n === 4 ? 540 : 524;
     const maxRows = n === 4 ? 4 : 3;
     const rowGap = maxRows > 1 ? (lastRowY - firstRowY) / (maxRows - 1) : 0;
     const midRowY = (firstRowY + lastRowY) / 2;
@@ -71,15 +82,17 @@
       const x0 = work.x0 + i * (podW + gap);
       const x1 = x0 + podW;
       const cx = Math.round((x0 + x1) / 2);
-      let cols; let maxSlots; let spacingX;
-      if (n === 1) { cols = 4; maxSlots = maxRows * 4; spacingX = Math.min(132, Math.floor((podW - 54) / 4)); }
-      else if (n === 2) { cols = 3; maxSlots = maxRows * 3; spacingX = Math.min(104, Math.floor((podW - 34) / 3)); }
-      else if (n === 3) { cols = 2; maxSlots = maxRows * 2; spacingX = Math.min(92, Math.floor((podW - 24) / 2)); }
-      else { cols = 1; maxSlots = maxRows; spacingX = 0; }
+      let baseCols; let maxSlots;
+      if (n === 1) baseCols = 4; else if (n === 2) baseCols = 3; else if (n === 3) baseCols = 2; else baseCols = 1;
+      maxSlots = maxRows * baseCols;
       const bp = { x: cx, y: bossY, laneY: bossY + 28 };
       bossPos.set(boss.id, bp);
       const all = byBoss.get(boss.id) || [];
       const visible = all.slice(0, maxSlots);
+      let cols = baseCols;
+      if (n === 1) cols = visible.length <= 2 ? 2 : (visible.length <= 6 ? 3 : 4);
+      else if (n === 2) cols = visible.length <= 2 ? 2 : 3;
+      const spacingX = cols <= 1 ? 0 : Math.min(n === 1 ? 150 : (n === 2 ? 118 : 92), Math.floor((podW - (cols >= 4 || cols === 3 ? 34 : 34)) / cols));
       const usedRows = Math.min(maxRows, Math.max(1, Math.ceil(visible.length / cols)));
       const podRows = [];
       for (let r = 0; r < usedRows; r++) {
@@ -95,12 +108,17 @@
       });
       const lastDeskY = positions.length ? Math.max(...positions.map((p) => p.y)) : bp.y;
       const rugBottom = Math.min(work.y1, Math.max(bp.y + 84, lastDeskY + 58));
-      pods.push({ index: i, x0, x1, cx, y0: work.y0, y1: work.y1, rugBottom, maxSlots, boss, agents: positions, hidden: Math.max(0, all.length - maxSlots), bossPos: bp });
+      const contentW = Math.max(214, (cols > 1 ? (cols - 1) * spacingX : 0) + 120);
+      const maxHalf = Math.floor((x1 - x0) / 2) - 8;
+      const rugHalf = Math.min(maxHalf, Math.max(152, Math.ceil(contentW / 2)));
+      const rugX0 = Math.round(cx - rugHalf); const rugX1 = Math.round(cx + rugHalf);
+      pods.push({ index: i, x0, x1, cx, y0: work.y0, y1: work.y1, rugBottom, rugX0, rugX1, maxSlots, boss, agents: positions, hidden: Math.max(0, all.length - maxSlots), bossPos: bp });
     });
     const lanes = [...laneSet].sort((a, b) => a - b);
     const zoneData = OM.buildZoneData(model);
     return {
       model, bosses, pods, bossPos, agentPos, lanes, zoneData, crossY,
+      cart: model.cart || { x: 600, y: 620 },
       hiddenAgents: Math.max(0, ((office && office.agents) || []).length - visibleCount),
       nameChars: 8,
       routeCtx: { leftCorr: model.corridorL, rightCorr: model.corridorR, crossY, bottom: crossY, edgeL: 14, edgeR: W - 14 },
@@ -158,16 +176,47 @@
       try { this.reducedMotion = global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { /* ignore */ }
       this._originalOfficeId = null; this._bossRank = new Map(); this._agentRank = new Map(); this._displayOffice = null;
       this._lastPrompt = undefined; this._orderCallAt = null; this._orderCallPrompt = '';
+      this._staticLayer = null; this._staticKey = ''; this._cartModelKey = ''; this._gradCache = new Map();
+      this._closeupFn = null; this._started = false; this._labelBusy = []; this._hoverKey = null; this.selectedZone = null; this._lastRafAt = 0;
+      this._onVis = this._onVis.bind(this);
       this._resetDirector(null);
       this.loop = this.loop.bind(this);
     }
 
     _rankOf(map, id) { if (!map.has(id)) map.set(id, map.size); return map.get(id); }
 
+    _initCartState() {
+      const spot = (this.layout && this.layout.model && this.layout.model.cart) || { x: 600, y: 590 };
+      const pos = { x: spot.x, y: spot.y };
+      return {
+        pos, x: pos.x, y: pos.y, papers: 0, path: [], waypoints: [], wpIndex: 0,
+        phase: 'roam', timer: 0, wait: 0.6, facing: 1, dest: null, mustArchive: false,
+        filing: false, speed: 56, pulseUntil: 0, _routeKey: ''
+      };
+    }
+
     _resetDirector(officeId) {
       this._officeId = officeId;
-      this.actors = new Map(); this.interns = []; this.spotsOcc = new Map(); this.libSlots = [null, null];
+      this.actors = new Map();
+      this.interns = [];
+      this.pendingInternTasks = [];
+      this.internSeq = 0;
+      const keepPapers = this.paperCart ? (this.paperCart.papers || 0) : 0;
+      this.paperCart = this._initCartState();
+      this.paperCart.papers = keepPapers;
+      this._cartCollected = 0; this._cartArchived = 0;
+      this.spotsOcc = new Map(); this.libSlots = [null, null];
       this.handledDispatch = new Set(); this.spawnedInterns = new Set(); this._pairMap = new Map();
+      this._lastCloseup = 0; this._robotAckUntil = 0; this._librarianAckUntil = 0;
+    }
+
+    resetOfficeRuntime() {
+      this.actors = new Map(); this.interns = []; this.pendingInternTasks = [];
+      this.paperCart = { x: 0, y: 0, papers: 0 }; this._cartModelKey = '';
+      this._originalOfficeId = null; this._bossRank = new Map(); this._agentRank = new Map();
+      this._lastPrompt = undefined; this._orderCallAt = null; this._orderCallPrompt = '';
+      this._lastStep = Date.now(); this.t = 0; this.dirty = true; this.office = null; this._rawOffice = null; this._displayOffice = null;
+      this._resetDirector(null);
     }
 
     setModel(key) {
@@ -214,6 +263,12 @@
       this._displayOffice = Object.assign({}, raw, { bosses, agents });
       this.office = this._displayOffice;
       this.layout = computeLayout(this._displayOffice, OM.getModel(this.modelKey));
+      if (this._cartModelKey !== this.layout.model.key) {
+        const keepPapers = this.paperCart ? (this.paperCart.papers || 0) : 0;
+        this._cartModelKey = this.layout.model.key;
+        this.paperCart = this._initCartState();
+        this.paperCart.papers = keepPapers;
+      } else if (!this.paperCart) this.paperCart = this._initCartState();
       if (this.selectedId && !this.layout.agentPos.has(this.selectedId)) this.selectedId = null;
       this.dirty = true;
     }
@@ -221,30 +276,53 @@
     setTheme(key) { if (SP.THEMES[key]) { this.themeKey = key; this.dirty = true; } }
     setLabels(on) { this.labels = Boolean(on); this.dirty = true; }
     setSelected(id) { this.selectedId = id || null; this.dirty = true; }
+    setHover(key) { if (this._hoverKey !== key) { this._hoverKey = key || null; this.dirty = true; } }
+    setSelectedZone(zone) { this.selectedZone = zone || null; this.dirty = true; }
+    setCloseupUpdater(fn) { this._closeupFn = typeof fn === 'function' ? fn : null; }
     setPaused(on) {
       this.paused = Boolean(on);
       if (!this.paused) this._lastStep = Date.now();
       this.dirty = true;
     }
 
+    _startTimers() {
+      if (document.hidden) return;
+      if (!this.raf) this.raf = requestAnimationFrame(this.loop);
+      if (!this._fallbackTimer) this._fallbackTimer = setInterval(() => this._fallbackTick(), 400);
+    }
+    _onVis() {
+      if (document.hidden) {
+        if (this.raf) cancelAnimationFrame(this.raf);
+        this.raf = null;
+        if (this._fallbackTimer) clearInterval(this._fallbackTimer);
+        this._fallbackTimer = null;
+      } else {
+        this.last = performance.now(); this._lastStep = Date.now(); this.lastDraw = 0; this.dirty = true; this._lastRafAt = 0;
+        this._startTimers();
+      }
+    }
     start() {
       if (this.raf) cancelAnimationFrame(this.raf);
       if (this._fallbackTimer) clearInterval(this._fallbackTimer);
+      if (!this._started) { document.addEventListener('visibilitychange', this._onVis); this._started = true; }
       this.last = performance.now(); this.wallClock = Date.now(); this._lastStep = Date.now();
-      this.raf = requestAnimationFrame(this.loop);
-      // Safety net: rAF is throttled/paused by Chrome when the window is occluded or minimized.
-      this._fallbackTimer = setInterval(() => this._fallbackTick(), 400);
+      this._startTimers();
     }
     stop() {
       if (this.raf) cancelAnimationFrame(this.raf);
       if (this._fallbackTimer) clearInterval(this._fallbackTimer);
+      if (this._started) { document.removeEventListener('visibilitychange', this._onVis); this._started = false; }
       this.raf = null; this._fallbackTimer = null;
     }
     _fallbackTick() {
-      if (this.paused || !this.office) return;
+      if (this.paused || !this.office || document.hidden) return;
+      const mono = performance.now();
+      // Only act as a safety net when requestAnimationFrame is actually stalled.
+      if (mono - this._lastRafAt < 650) return;
       const now = Date.now();
       if (now - this._lastStep >= 340) {
         this._step(now);
+        if (this._closeupFn) this._closeupFn(mono);
         this.render();
         this.dirty = false;
       }
@@ -259,8 +337,11 @@
       this._updateDirector(dt / 1000, this.t / 1000, this.t, this.layout);
     }
     loop(now) {
+      if (document.hidden) { this.raf = null; return; }
+      this._lastRafAt = typeof performance !== 'undefined' ? performance.now() : now;
       this.raf = requestAnimationFrame(this.loop);
       if (!this.paused) this._step(Date.now());
+      if (this._closeupFn && !this.paused) this._closeupFn(now);
       if (!this.office) return;
       if (this.paused && !this.dirty) return;
       if (now - this.lastDraw < 30) return;
@@ -286,7 +367,7 @@
       const walkMode = actor.mode === 'toSpot' || actor.mode === 'toDesk' || (actor.mode === 'bossVisit' && !(task && task.phase === 'talk'));
       const walking = Boolean((actor.path && actor.path.length > 0) || taskWalk || visitWalk || walkMode);
       return {
-        mode: actor.mode, spot: actor.spot ? { id: actor.spot.id, pose: actor.spot.pose, tagDy: actor.spot.tagDy } : null,
+        mode: actor.mode, spot: actor.spot ? { id: actor.spot.id, pose: actor.spot.pose, tagDy: actor.spot.tagDy, zone: actor.spot.zone || '' } : null,
         activity: actor.activity,
         task: task ? {
           type: task.type, phase: task.phase, target: task.target, skill: task.skill,
@@ -346,9 +427,10 @@
         desk: { seat: { x: desk.x, y: desk.y - 6 }, front: { x: desk.x, y: desk.laneY } },
         pos: { x: desk.x, y: desk.y - 6 }, path: [], speed: 76, mode: 'desk', facing: 0,
         spot: null, activity: null, activityStart: 0, activityTimer: 0,
-        idleTimer: 0.6 + r * 2.2, activeKey: null, task: null, def: null, seenActionKey: null,
-        nextTaskAt: type === 'boss' ? 3.0 + (desk.x / W) * 4.2 + r * 2.2 : 2.0 + r * 2.5,
-        lastSpot: null, ackUntil: 0
+        idleTimer: 1.4 + r * 3.2, activeKey: null, task: null, def: null, seenActionKey: null,
+        nextTaskAt: type === 'boss' ? 4.0 + (desk.x / W) * 4.2 + r * 2.2 : 2.4 + r * 3.0,
+        lastSpot: null, ackUntil: 0,
+        deskPapers: 0, archiveQueued: false, paperActionKey: null, paperMeta: null, archivedKey: null
       };
     }
 
@@ -388,15 +470,9 @@
           present.add(akey);
         }
       }
-      const exit = (layout.model && layout.model.exit) || { x: 600, y: H + 40 };
       for (const it of this.interns) {
-        if (it.phase === 'leave') continue;
-        const lostTarget = it.phase === 'to' && it.targetActorKey && !present.has(it.targetActorKey);
-        const lostOrigin = it.originActorKey && !present.has(it.originActorKey);
-        if (lostTarget || lostOrigin) {
-          it.phase = 'leave'; it.wave = false;
-          it.path = routeWaypoints({ x: it.pos.x, y: it.pos.y }, exit, layout.routeCtx);
-          it.facing = exit.x >= it.pos.x ? 1 : -1;
+        for (const item of it.items || []) {
+          if (item.targetActorKey && !present.has(item.targetActorKey)) item.targetActorKey = null;
         }
       }
       for (const [key, actor] of [...this.actors]) {
@@ -472,7 +548,17 @@
       return pool[Math.floor(this._rand(actor.key, Math.floor(nowSec * 3.1) + actor.seed) * pool.length) % pool.length];
     }
     _pickActivity(spot, actor, nowSec) {
-      const list = spot.activities || ['stretch'];
+      let list = spot.activities || ['stretch'];
+      if (list.length > 1) {
+        const h = new Date().getHours();
+        const pref = h >= 12 && h < 15 ? ['eat', 'coffee', 'chat']
+          : (h >= 9 && h < 12 ? ['coffee', 'read', 'meet', 'phone']
+            : (h >= 15 && h < 19 ? ['game', 'coffee', 'chat', 'meet']
+              : ['read', 'nap', 'gaze', 'chat']));
+        const weighted = [];
+        for (const a of list) { weighted.push(a); if (pref.includes(a)) weighted.push(a, a); }
+        if (weighted.length) list = weighted;
+      }
       return list[Math.floor(this._rand(actor.key, Math.floor(nowSec * 5.3) + 13.7) * list.length) % list.length];
     }
     _startIdleOuting(actor, layout, nowSec) {
@@ -485,7 +571,7 @@
       } else {
         const lane = layout.lanes[Math.floor(this._rand(actor.key, Math.floor(nowSec * 2.3)) * layout.lanes.length) % layout.lanes.length];
         const x = layout.work.x0 + 50 + Math.floor(this._rand(actor.key, Math.floor(nowSec * 1.7) + 4) * (layout.work.x1 - layout.work.x0 - 100));
-        const stroll = { id: 'stroll', virtual: true, x, y: lane, pose: 'stand', activities: ['stretch', 'phone', 'chat'], duration: [2.6, 4.5], face: 0, tagDy: 0 };
+        const stroll = { id: 'stroll', virtual: true, x, y: lane, pose: 'stand', activities: ['stretch', 'phone', 'chat'], duration: [8, 13], face: 0, tagDy: 0 };
         actor.spot = stroll; actor.activity = this._pickActivity(stroll, actor, nowSec);
         this._walkTo(actor, { x, y: lane }, layout, 80); actor.mode = 'toSpot';
       }
@@ -498,7 +584,7 @@
         if (actor.idleTimer <= 0) this._startIdleOuting(actor, layout, nowSec);
       } else if (actor.mode === 'toSpot') {
         if (this._advanceWalk(actor, dt)) {
-          const sp = actor.spot; const d = (sp && sp.duration) || [3, 5];
+          const sp = actor.spot; const d = (sp && sp.duration) || [8, 15];
           actor.mode = 'atSpot'; actor.pos = { x: sp.x, y: sp.y };
           actor.activityStart = nowSec; actor.activityTimer = d[0] + this._rand(actor.key, nowSec) * (d[1] - d[0]);
           actor.facing = sp.face || 0;
@@ -508,7 +594,7 @@
         if (actor.activityTimer <= 0) {
           const old = actor.spot; this._releaseSpot(actor);
           const r = this._rand(actor.key, nowSec + 9.1);
-          const next = r < 0.28 ? null : this._pickSpot(actor, nowSec, old && old.id);
+          const next = r < 0.18 ? null : this._pickSpot(actor, nowSec, old && old.id);
           if (next) {
             this.spotsOcc.set(next.id, actor.key);
             actor.spot = next; actor.lastSpot = next.id; actor.activity = this._pickActivity(next, actor, nowSec);
@@ -520,10 +606,55 @@
       } else if (actor.mode === 'toDesk') {
         if (this._advanceWalk(actor, dt)) {
           this._syncActorToDesk(actor);
-          actor.idleTimer = 0.9 + this._rand(actor.key, nowSec + 3.3) * 1.9;
+          actor.idleTimer = 1.5 + this._rand(actor.key, nowSec + 3.3) * 2.6;
           if (actor.type === 'boss') actor.nextTaskAt = nowSec + 1.2 + this._rand(actor.key, nowSec + 7) * 1.5;
         }
       }
+    }
+
+    _makeInternTask(agentDef, action, layout) {
+      const agentActor = agentDef ? (this.actors.get('agent:' + agentDef.agent.id) || null) : null;
+      const agentKey = agentActor ? agentActor.key : null;
+      const meta = SP.actionMeta(action.kind);
+      let targetShort = agentDef ? agentDef.shortName : 'AGENTE';
+      if (action.kind === 'write' || action.kind === 'read') {
+        const base = String(action.target || '').replace(/\.[a-z0-9]+$/i, '');
+        if (base) targetShort = PF.truncate(base.toUpperCase().replace(/[^A-Z0-9_-]/g, ''), 9) || targetShort;
+      }
+      const stops = [];
+      let label = PF.truncate(meta.label + ' → ' + targetShort, 16);
+      if (action.kind === 'write' || action.kind === 'compact') {
+        label = PF.truncate((action.kind === 'compact' ? 'COMPACTAR' : 'GUARDAR') + ' → ' + targetShort, 16);
+        if (agentKey) stops.push({ kind: 'actor', key: agentKey, action: 'pickup' });
+        stops.push({ kind: 'archive', action: 'file' });
+      } else if (action.kind === 'read') {
+        label = PF.truncate('LIBRO → ' + targetShort, 16);
+        const lib = layout.zoneData.lib;
+        const home = lib && lib.home ? lib.home : { x: layout.work.x0 + 60, y: layout.crossY };
+        stops.push({ kind: 'point', x: Math.max(20, home.x - 18), y: home.y + 2, role: 'librarian', action: 'pickup', label: 'BIBLIOTECA' });
+        if (agentKey) stops.push({ kind: 'actor', key: agentKey, action: 'drop' });
+      } else if (action.kind === 'shell') {
+        label = PF.truncate('SHELL → ' + targetShort, 16);
+        const op = layout.zoneData.operator || { x: layout.work.x0 + 80, y: 626 };
+        stops.push({ kind: 'point', x: Math.max(20, op.x - 38), y: op.y - 2, role: 'robot', action: 'pickup', label: 'ROBOT' });
+        if (agentKey) stops.push({ kind: 'actor', key: agentKey, action: 'drop' });
+      } else if (agentKey) {
+        stops.push({ kind: 'actor', key: agentKey, action: 'drop' });
+      } else {
+        stops.push({ kind: 'point', x: layout.work.x0 + 60, y: layout.crossY, action: 'drop' });
+      }
+      const fallbackName = INTERN_NAMES[hashStr(action.key) % INTERN_NAMES.length];
+      const internName = action.internName || fallbackName;
+      const appearance = action.internAppearance || SP.staffFallbackAppearance('intern');
+      if (appearance.female === undefined) appearance.female = FEMALE_INTERN_NAMES.has(internName);
+      return {
+        key: action.key, kind: action.kind, label, color: meta.color,
+        stops, stopIdx: 0, dispatchTargetKey: null,
+        agentKey: agentKey || '',
+        targetActorKey: agentKey,
+        name: internName,
+        appearance
+      };
     }
 
     _maybeSpawnIntern(agentDef, action, layout, nowSec) {
@@ -532,54 +663,108 @@
       if (this.spawnedInterns.has(action.key)) return;
       this.spawnedInterns.add(action.key);
       if (this.spawnedInterns.size > 800) this.spawnedInterns = new Set([...this.spawnedInterns].slice(-400));
-      const bossActor0 = this.actors.get('boss:' + agentDef.bossID);
-      const agentFront = { x: agentDef.pos.x, y: agentDef.pos.laneY };
-      const targetBase = bossActor0 ? { x: bossActor0.desk.front.x, y: bossActor0.desk.front.y } : agentFront;
-      const targetActor0 = this.actors.get('agent:' + agentDef.agent.id) || null;
-      const targetPos0 = targetActor0 ? this._internTargetPoint(targetActor0) : { x: agentFront.x + 34, y: agentFront.y };
-      const meta = SP.actionMeta(action.kind);
-      let targetShort = agentDef.shortName;
-      if (action.kind === 'write' || action.kind === 'read') {
-        const base = String(action.target || '').replace(/\.[a-z0-9]+$/i, '');
-        if (base) targetShort = PF.truncate(base.toUpperCase().replace(/[^A-Z0-9_-]/g, ''), 9) || agentDef.shortName;
+      this.pendingInternTasks.push(this._makeInternTask(agentDef, action, layout));
+      if (this.pendingInternTasks.length > 60) this.pendingInternTasks = this.pendingInternTasks.slice(-30);
+    }
+
+    _internEntry(layout) {
+      return (layout && layout.model && layout.model.exit) || { x: 1222, y: 592 };
+    }
+    _internTaskPoint(task, layout) {
+      if (task && task.targetActorKey) {
+        const tgt = this.actors.get(task.targetActorKey);
+        if (tgt) return this._internTargetPoint(tgt);
       }
-      const label = PF.truncate(meta.label + ' → ' + targetShort, 16);
-      const agentKey = 'agent:' + agentDef.agent.id;
-      const internName = action.internName || 'Pasante';
-      const existing = this.interns.find((it) => it.kind !== 'delegate' && it.targetActorKey === agentKey && it.phase !== 'back' && it.phase !== 'leave');
-      if (existing) { existing.key = action.key; existing.kind = action.kind; existing.label = label; existing.color = meta.color; existing.name = internName; return; }
-      if (this.interns.length >= MAX_INTERNS) return;
-      const appearance = action.internAppearance || SP.staffFallbackAppearance('intern');
-      let origin = targetBase;
-      if (bossActor0) {
-        const siblings = this.interns.filter((it) => it.originActorKey === bossActor0.key).length;
-        origin = { x: origin.x + ((siblings % 5) - 2) * 15, y: origin.y };
+      return (task && task.destPos) || { x: layout.work.x0 + 60, y: layout.crossY };
+    }
+    _internStop(item, layout) {
+      const stop = item.stops && item.stops[item.stopIdx];
+      if (!stop) return null;
+      if (stop.kind === 'actor') {
+        const actor = this.actors.get(stop.key);
+        if (!actor) return { stop, missing: true };
+        return { stop, actor, point: this._internTargetPoint(actor) };
       }
-      this.interns.push({
-        key: action.key, kind: action.kind, appearance, label, color: meta.color, labelLayer: hashStr(action.key) % 5,
-        name: internName, cargo: 'Pasante',
-        origin, dest: targetPos0, pos: { x: origin.x, y: origin.y }, path: routeWaypoints(origin, targetPos0, layout.routeCtx),
-        speed: 86, phase: 'to', timer: 0, targetActorKey: targetActor0 ? targetActor0.key : null, dispatchTargetKey: null,
-        seed: this._rand(action.key, 1) * 9, facing: targetPos0.x >= origin.x ? 1 : -1, wave: false, originActorKey: bossActor0 ? bossActor0.key : null
-      });
+      if (stop.kind === 'archive') {
+        const a = layout.zoneData.archive;
+        return { stop, point: { x: Math.round(a.x + 22), y: Math.round(a.y + 2) } };
+      }
+      return { stop, point: { x: stop.x, y: stop.y } };
+    }
+    _internNextStop(it, layout) {
+      while (it.index < it.items.length) {
+        const item = it.items[it.index];
+        while (item.stopIdx < item.stops.length) {
+          const info = this._internStop(item, layout);
+          if (info && !info.missing) {
+            it.dest = info.point;
+            it.path = routeWaypoints({ x: it.pos.x, y: it.pos.y }, info.point, layout.routeCtx);
+            it.facing = info.point.x >= it.pos.x ? 1 : -1;
+            it.phase = 'to';
+            return true;
+          }
+          item.stopIdx += 1;
+        }
+        it.index += 1;
+      }
+      this._sendInternToExit(it, layout);
+      return false;
+    }
+    _dispatchInternTasks(layout) {
+      while (this.pendingInternTasks.length) {
+        const nextTask = this.pendingInternTasks[0];
+        let target = this.interns.find((it) => it.phase !== 'leave' && it.items && it.items.length < INTERN_BATCH_MAX &&
+          it.items[0] && it.items[0].kind === nextTask.kind);
+        if (target) {
+          target.items.push(this.pendingInternTasks.shift());
+          continue;
+        }
+        if (this.interns.length >= MAX_INTERNS) break;
+        const first = this.pendingInternTasks.shift();
+        const batch = [first];
+        for (let i = 0; i < this.pendingInternTasks.length && batch.length < INTERN_BATCH_MAX;) {
+          const cand = this.pendingInternTasks[i];
+          if (cand.kind === first.kind) {
+            batch.push(cand); this.pendingInternTasks.splice(i, 1);
+          } else i++;
+        }
+        const entry = this._internEntry(layout);
+        const seq = this.internSeq++;
+        target = {
+          key: first.key + ':batch' + seq, kind: first.kind, label: first.label, color: first.color,
+          items: batch, index: 0, phase: 'to', timer: 0, wave: false,
+          name: first.name, appearance: first.appearance, hasCart: seq % 3 === 1 || first.kind === 'write' || first.kind === 'read',
+          labelLayer: hashStr(first.key) % 5,
+          pos: { x: entry.x, y: entry.y }, path: [], speed: 86, facing: -1, seed: this._rand(first.key, 1) * 9, origin: entry, dest: null
+        };
+        this.interns.push(target);
+        this._internNextStop(target, layout);
+      }
     }
 
     _spawnDispatchIntern(bossActor, agentActor, action, targetActor, targetShort, layout) {
-      const origin = { x: bossActor.desk.front.x, y: bossActor.desk.front.y };
       const destActor = targetActor || agentActor;
-      const dest = this._internTargetPoint(destActor);
+      const dest = this._internPointForActor(destActor);
       const label = PF.truncate('DELEGATE → ' + targetShort, 16);
-      this.interns.push({
-        key: action.key + ':dispatch', kind: 'delegate', appearance: action.internAppearance || SP.staffFallbackAppearance('intern'),
-        label, color: SP.actionMeta('delegate').color, labelLayer: hashStr(action.key) % 5,
-        name: action.internName || 'Pasante', cargo: 'Pasante',
-        origin, dest, pos: { x: origin.x, y: origin.y }, path: routeWaypoints(origin, dest, layout.routeCtx), speed: 88,
-        phase: 'to', timer: 0, targetActorKey: destActor ? destActor.key : null,
-        dispatchTargetKey: targetActor && targetActor.key !== agentActor.key ? targetActor.key : null,
-        seed: this._rand(action.key, 4) * 9, facing: dest.x >= origin.x ? 1 : -1, wave: false, originActorKey: bossActor.key
-      });
+      const fallbackName = INTERN_NAMES[hashStr(action.key) % INTERN_NAMES.length];
+      const internName = action.internName || fallbackName;
+      const internApp = action.internAppearance || SP.staffFallbackAppearance('intern');
+      if (internApp.female === undefined) internApp.female = FEMALE_INTERN_NAMES.has(internName);
+      const task = {
+        key: action.key + ':dispatch', kind: 'delegate', color: SP.actionMeta('delegate').color,
+        label, stops: [{ kind: 'actor', key: destActor.key, action: 'drop' }], stopIdx: 0,
+        agentKey: agentActor ? agentActor.key : '', targetActorKey: destActor.key, destPos: dest,
+        name: internName,
+        appearance: internApp,
+        dispatchTargetKey: targetActor && agentActor && targetActor.key !== agentActor.key ? targetActor.key : null
+      };
+      this.pendingInternTasks.push(task);
+      this._dispatchInternTasks(layout);
     }
 
+    _internPointForActor(actor) {
+      return this._internTargetPoint(actor || { mode: 'desk', desk: { front: { x: this.layout.work.x0 + 60, y: this.layout.crossY } }, pos: { x: this.layout.work.x0 + 60, y: this.layout.crossY } });
+    }
     _internTargetPoint(actor) {
       if (actor.mode === 'desk') return { x: actor.desk.front.x + 34, y: actor.desk.front.y };
       return { x: actor.pos.x + 26, y: actor.pos.y + 1 };
@@ -763,40 +948,109 @@
       }
     }
 
-    _updateArchiveTask(actor, action, running, dt, nowSec, layout) {
-      const task = actor.task; if (!task || task.type !== 'archive') return;
-      const stillWrite = running && action && action.kind === 'write' && action.key === task.actionKey;
-      if (task.phase === 'write') {
-        if (!stillWrite && running) { actor.task = null; return; }
-        task.timer -= dt;
-        if (task.timer <= 0) {
-          task.phase = 'go';
-          this._walkTo(actor, { x: layout.zoneData.archive.x, y: layout.zoneData.archive.y }, layout, 235);
-          actor.mode = 'archive'; actor.facing = 1;
+    _queueDeskArchive(actor) {
+      if (!actor || !actor.deskPapers) return;
+      actor.archiveQueued = true;
+    }
+    _queueCartArchive() {
+      if (!this.paperCart) return;
+      this.paperCart.mustArchive = true;
+    }
+    _completeActionPaper(actor, meta, layout) {
+      if (!meta || meta.kind === 'think' || meta.kind === 'error') return;
+      if (actor) actor.archiveQueued = (actor.deskPapers || 0) > 0;
+      if (meta.kind === 'compact') this._queueCartArchive();
+    }
+    _cartWaypoints(layout) {
+      const pts = [];
+      const add = (x, y) => {
+        x = Math.round(x); y = Math.round(y);
+        if (x < 18 || x > W - 18 || y < 140 || y > 606) return;
+        const last = pts[pts.length - 1];
+        if (last && Math.abs(last.x - x) < 6 && Math.abs(last.y - y) < 6) return;
+        pts.push({ x, y });
+      };
+      const pods = (layout.pods || []).filter((p) => p.agents && p.agents.length);
+      const rows = [...new Set(pods.flatMap((p) => p.agents.map((a) => a.laneY)))].sort((a, b) => a - b);
+      if (rows.length && pods.length) {
+        rows.forEach((y, rIdx) => {
+          const ordered = rIdx % 2 === 0 ? pods : pods.slice().reverse();
+          for (const p of ordered) add(p.cx, y);
+        });
+      } else {
+        const w = layout.work;
+        add(w.x0 + 70, 520); add(w.x1 - 70, 520); add(w.x1 - 70, 590); add(w.x0 + 70, 590);
+      }
+      if (!pts.length) { const w = layout.work; add(w.x0 + 70, 540); add(w.x1 - 70, 540); }
+      return pts;
+    }
+    _collectNearCart(layout) {
+      const c = this.paperCart; if (!c) return 0;
+      let picked = 0;
+      const room = Math.max(0, CART_MAX - (c.papers || 0));
+      if (room <= 0) return 0;
+      for (const actor of this.actors.values()) {
+        if (!actor.desk) continue;
+        if (actor.deskPapers <= 0) continue;
+        const f = actor.desk.front;
+        if (Math.hypot(f.x - c.pos.x, f.y - c.pos.y) > 178) continue;
+        if (actor.archiveQueued) actor.archiveQueued = false;
+        const take = Math.min(actor.deskPapers, room - picked);
+        if (take <= 0) break;
+        actor.deskPapers -= take;
+        if (actor.deskPapers > 0) actor.archiveQueued = true;
+        picked += take;
+      }
+      if (picked > 0) {
+        c.papers = Math.min(CART_MAX, (c.papers || 0) + picked);
+        c.pulseUntil = this.t + 700;
+        this._cartCollected = (this._cartCollected || 0) + picked;
+      }
+      return picked;
+    }
+    _updateCart(dt, nowSec, layout) {
+      const c = this.paperCart; if (!c) return;
+      if (!c.waypoints || !c.waypoints.length || c._routeKey !== layout.model.key) {
+        c.waypoints = this._cartWaypoints(layout);
+        c.wpIndex = 0; c._routeKey = layout.model.key;
+      }
+      if (c.phase === 'toArchive') {
+        const arch = layout.zoneData.archive;
+        if (!c.path || !c.path.length) {
+          c.dest = { x: Math.round(arch.x + 22), y: Math.round(arch.y + 2) };
+          c.path = routeWaypoints({ x: c.pos.x, y: c.pos.y }, c.dest, layout.routeCtx);
+          c.facing = c.dest.x >= c.pos.x ? 1 : -1;
+        }
+        if (this._advanceWalk(c, dt)) { c.phase = 'unload'; c.timer = 1.5; c.facing = 0; c.filing = true; c.path = []; }
+        return;
+      }
+      if (c.phase === 'unload') {
+        c.timer -= dt;
+        if (c.timer <= 0) {
+          this._cartArchived = (this._cartArchived || 0) + (c.papers || 0);
+          c.papers = 0; c.mustArchive = false; c.filing = false; c.phase = 'roam';
+          c.wait = 0.7; c.path = []; c.wpIndex = (c.wpIndex + 1) % c.waypoints.length;
         }
         return;
       }
-      if (task.phase === 'go') {
-        if (!stillWrite && running) {
-          actor.task = { type: 'summon' }; actor.mode = 'toDesk';
-          this._walkTo(actor, actor.desk.front, layout, 175, true); return;
-        }
-        if (this._advanceWalk(actor, dt)) { task.phase = 'file'; task.timer = 1.15; actor.facing = 0; }
-        return;
+      if (c.mustArchive && (c.papers > 0)) { c.phase = 'toArchive'; c.path = []; return; }
+      if (c.wait > 0) { c.wait -= dt; return; }
+      if (!c.path || !c.path.length) {
+        const wp = c.waypoints[c.wpIndex % c.waypoints.length];
+        if (!wp) return;
+        c.dest = wp;
+        c.path = routeWaypoints({ x: c.pos.x, y: c.pos.y }, wp, layout.routeCtx);
+        c.facing = wp.x >= c.pos.x ? 1 : -1;
       }
-      if (task.phase === 'file') {
-        task.timer -= dt;
-        if (task.timer <= 0) {
-          task.phase = 'back'; actor.mode = 'toDesk';
-          this._walkTo(actor, actor.desk.front, layout, 205, true);
+      if (this._advanceWalk(c, dt)) {
+        const picked = this._collectNearCart(layout);
+        if (picked > 0 || c.mustArchive || (c.papers || 0) >= CART_FLUSH_AT) {
+          c.phase = 'toArchive'; c.path = []; c.wait = 0; c.filing = false;
+          return;
         }
-        return;
-      }
-      if (task.phase === 'back') {
-        if (this._advanceWalk(actor, dt)) {
-          actor.task = null; this._syncActorToDesk(actor);
-          actor.idleTimer = 0.25;
-        }
+        c.wait = 0.7 + this._rand('cart:' + c.wpIndex, nowSec) * 0.8;
+        c.wpIndex = (c.wpIndex + 1) % c.waypoints.length;
+        c.path = [];
       }
     }
 
@@ -804,21 +1058,21 @@
       const def = actor.def; if (!def) return;
       const action = def.action; const running = Boolean(action); const actionKey = action ? action.key : null;
       if (actionKey && actionKey !== actor.seenActionKey) {
-        actor.seenActionKey = actionKey; this._maybeSpawnIntern(def, action, layout, nowSec);
+        actor.seenActionKey = actionKey;
+        if (!['think', 'speak', 'error'].includes(action.kind)) actor.deskPapers = Math.min(30, (actor.deskPapers || 0) + 1);
+        this._maybeSpawnIntern(def, action, layout, nowSec);
       } else if (!actionKey && actor.seenActionKey) actor.seenActionKey = null;
-
-      if (actor.task && actor.task.type === 'archive') {
-        this._updateArchiveTask(actor, action, running, dt, nowSec, layout);
-        if (actor.task && actor.task.type === 'archive') return;
-        if (!running) return;
+      if (actionKey && actionKey !== actor.paperActionKey) {
+        if (actor.paperActionKey && actor.paperMeta) this._completeActionPaper(actor, actor.paperMeta, layout);
+        actor.paperActionKey = actionKey;
+        actor.paperMeta = { kind: action.kind, label: action.label, target: action.target, line: action.line };
+      } else if (!actionKey && actor.paperActionKey) {
+        if (actor.paperMeta) this._completeActionPaper(actor, actor.paperMeta, layout);
+        actor.paperActionKey = null; actor.paperMeta = null;
       }
+      if (!running && actor.deskPapers > 0) this._queueDeskArchive(actor);
 
-      if (running && action.kind === 'write' && actor.mode === 'desk') {
-        if (!actor.task || actor.task.type !== 'archive') {
-          actor.task = { type: 'archive', actionKey, target: action.target || 'DOC', phase: 'write', timer: 0.75 };
-          actor.activeKey = actionKey; actor.idleTimer = 0; return;
-        }
-      }
+      if (actor.task && actor.task.type === 'archive') { actor.task = null; }
 
       if (actor.task && actor.task.type === 'summon' && !(running && action.kind === 'skill')) {
         if (!this._advanceWalk(actor, dt)) return;
@@ -876,48 +1130,79 @@
     }
 
     _sendInternToExit(it, layout) {
-      const exit = (layout.model && layout.model.exit) || { x: 600, y: H + 40 };
+      const exit = this._internEntry(layout);
       it.phase = 'leave'; it.wave = false;
       it.path = routeWaypoints({ x: it.pos.x, y: it.pos.y }, exit, layout.routeCtx);
       it.facing = exit.x >= it.pos.x ? 1 : -1;
     }
 
     _updateInterns(dt, nowSec, layout) {
+      this._dispatchInternTasks(layout);
       for (let i = this.interns.length - 1; i >= 0; i--) {
         const it = this.interns[i];
+        if (!it.items || !it.items.length) { this.interns.splice(i, 1); continue; }
         if (it.phase === 'to') {
-          if (it.targetActorKey) {
-            const tgt = this.actors.get(it.targetActorKey);
-            if (tgt) {
-              const desired = this._internTargetPoint(tgt);
-              if (dist(desired, it.dest) > 38) {
-                it.dest = desired;
-                it.path = routeWaypoints({ x: it.pos.x, y: it.pos.y }, desired, layout.routeCtx);
-                it.facing = desired.x >= it.pos.x ? 1 : -1;
-              }
+          const item = it.items[Math.min(it.index, it.items.length - 1)];
+          if (!item) { this._sendInternToExit(it, layout); continue; }
+          const info = this._internStop(item, layout);
+          if (!info || info.missing) {
+            if (info) item.stopIdx += 1;
+            this._internNextStop(it, layout);
+            continue;
+          }
+          if (info.actor) {
+            if (!it.dest || dist(info.point, it.dest) > 38) {
+              it.dest = info.point;
+              it.path = routeWaypoints({ x: it.pos.x, y: it.pos.y }, info.point, layout.routeCtx);
+              it.facing = info.point.x >= it.pos.x ? 1 : -1;
             }
+          } else if (!it.path || !it.path.length) {
+            it.dest = info.point;
+            it.path = routeWaypoints({ x: it.pos.x, y: it.pos.y }, info.point, layout.routeCtx);
+            it.facing = info.point.x >= it.pos.x ? 1 : -1;
           }
           if (this._advanceWalk(it, dt)) {
-            it.phase = 'handoff'; it.timer = 0.8; it.wave = true;
-            if (it.targetActorKey) {
-              const tgt = this.actors.get(it.targetActorKey);
-              if (tgt) { tgt.ackUntil = nowSec + 1.15; it.facing = tgt.pos.x >= it.pos.x ? 1 : -1; }
+            it.phase = 'handoff'; it.timer = 0.55; it.wave = true;
+            if (info.actor) {
+              info.actor.ackUntil = nowSec + 1.15;
+              it.facing = info.actor.pos.x >= it.pos.x ? 1 : -1;
             }
           }
         } else if (it.phase === 'handoff') {
           it.timer -= dt;
           if (it.timer <= 0) {
-            if (it.dispatchTargetKey) {
-              const tgt = this.actors.get(it.dispatchTargetKey); if (tgt) this._summonActor(tgt, layout);
+            const item = it.items[Math.min(it.index, it.items.length - 1)];
+            const stop = item && item.stops[item.stopIdx];
+            it.wave = false; it.dest = null;
+            if (stop && stop.kind === 'archive') {
+              it.phase = 'file'; it.timer = 1.25; it.facing = 0;
+              continue;
             }
-            it.phase = 'back'; it.wave = false;
-            it.path = routeWaypoints({ x: it.pos.x, y: it.pos.y }, it.origin, layout.routeCtx);
-            it.facing = it.origin.x >= it.pos.x ? 1 : -1;
+            if (stop && stop.kind === 'actor' && stop.action === 'pickup') {
+              const a = this.actors.get(stop.key);
+              if (a) { a.deskPapers = Math.max(0, (a.deskPapers || 0) - 1); if (!a.deskPapers) a.archiveQueued = false; }
+            }
+            if (stop && stop.kind === 'point') {
+              if (stop.role === 'robot') this._robotAckUntil = nowSec + 1.6;
+              if (stop.role === 'librarian') this._librarianAckUntil = nowSec + 1.6;
+            }
+            if (item && item.dispatchTargetKey) {
+              const tgt = this.actors.get(item.dispatchTargetKey); if (tgt) this._summonActor(tgt, layout);
+            }
+            if (item) item.stopIdx += 1;
+            this._internNextStop(it, layout);
           }
-        } else if (it.phase === 'back') {
-          if (this._advanceWalk(it, dt)) this._sendInternToExit(it, layout);
+        } else if (it.phase === 'file') {
+          it.timer -= dt;
+          if (it.timer <= 0) {
+            const item = it.items[Math.min(it.index, it.items.length - 1)];
+            if (item) item.stopIdx = item.stops.length;
+            this._internNextStop(it, layout);
+          }
         } else if (it.phase === 'leave') {
           if (this._advanceWalk(it, dt)) this.interns.splice(i, 1);
+        } else {
+          this._sendInternToExit(it, layout);
         }
       }
     }
@@ -930,9 +1215,25 @@
         else this._updateBoss(actor, dt, nowSec, layout);
       }
       this._updateInterns(dt, nowSec, layout);
+      this._updateCart(dt, nowSec, layout);
     }
 
     // --------------------------------------------------------------- rendering
+
+    _staticFor(model, th) {
+      const key = model.key + '|' + this.themeKey;
+      if (this._staticLayer && this._staticKey === key) return this._staticLayer;
+      const cv = document.createElement('canvas');
+      cv.width = W; cv.height = H;
+      const c = cv.getContext('2d');
+      c.imageSmoothingEnabled = false;
+      this._drawShell(c, th, model);
+      this._drawWallStatic(c, th, model);
+      const zd = (this.layout && this.layout.model && this.layout.model.key === model.key) ? this.layout.zoneData : OM.buildZoneData(model);
+      OM.drawZones(c, model, zd, th, this.themeKey, 0);
+      this._staticLayer = cv; this._staticKey = key;
+      return cv;
+    }
 
     render() {
       const ctx = this.ctx;
@@ -944,13 +1245,16 @@
       this.hitboxes = [];
       ctx.save(); ctx.imageSmoothingEnabled = false; ctx.clearRect(0, 0, W, H);
       if (!office) { SP.rect(ctx, 0, 0, W, H, th.frame); ctx.restore(); return; }
-      this._drawShell(ctx, th, model);
-      this._drawWall(ctx, th, t, office, model);
-      OM.drawZones(ctx, model, layout.zoneData, th, this.themeKey, t);
+      ctx.drawImage(this._staticFor(model, th), 0, 0);
+      this._drawSunbeams(ctx, th, model, t);
+      this._drawWallDynamic(ctx, th, t, office, model);
+      this._drawZoneDynamics(ctx, th, t, office, layout);
+      this._drawAmbient(ctx, th, t, office, layout);
       this._drawSkillOverlay(ctx, th, t, office, layout);
+      this._resetLabels(model, layout);
       this._drawPods(ctx, th, t, office, layout, model);
       this._drawOverlayLayer(ctx, th, t, office, layout, office.id ? this.t / 1000 : 0);
-      this._drawTint(ctx, th, office);
+      this._drawTint(ctx, th, office, layout, model);
       ctx.restore();
     }
 
@@ -985,16 +1289,126 @@
       SP.rect(ctx, 12, H - 11, W - 24, 2, th.frameWood);
     }
 
-    _drawWall(ctx, th, t, office, model) {
+    _drawWallStatic(ctx, th, model) {
       const w = model.wall;
-      SP.drawWindow(ctx, w.winL.x, w.winL.y, w.winL.w, w.winL.h, th, t, 0);
-      SP.drawWindow(ctx, w.winR.x, w.winR.y, w.winR.w, w.winR.h, th, t, 1);
+      SP.drawWindow(ctx, w.winL.x, w.winL.y, w.winL.w, w.winL.h, th, 0, 0);
+      SP.drawWindow(ctx, w.winR.x, w.winR.y, w.winR.w, w.winR.h, th, 0, 1);
       SP.drawBoard(ctx, w.mission.x, w.mission.y, w.mission.w, w.mission.h, th, { bg: th.board });
       SP.drawBoard(ctx, w.order.x, w.order.y, w.order.w, w.order.h, th, { bg: th.board });
       SP.drawBookshelf(ctx, w.shelf.x, w.shelf.y, w.shelf.w, w.shelf.h, th, { rows: 2, lamp: false, seed: 11 });
       SP.drawWallClock(ctx, w.clock.x, w.clock.y, th, new Date());
+    }
+
+    _drawWallDynamic(ctx, th, t, office, model) {
+      const w = model.wall;
       this._drawOrderBoard(ctx, th, office, w.order);
       this._drawMissionBoard(ctx, th, office, w.mission);
+    }
+
+    _cachedGradient(key, build) {
+      let map = this._gradCache;
+      if (!map) { map = this._gradCache = new Map(); }
+      let g = map.get(key);
+      if (!g) {
+        g = build(this.ctx);
+        map.set(key, g);
+        if (map.size > 96) map.delete(map.keys().next().value);
+      }
+      return g;
+    }
+
+    _drawSunbeams(ctx, th, model, t) {
+      const w = model.wall;
+      const beam = (win, dir) => {
+        const x0 = win.x + 6; const x1 = win.x + win.w - 6; const y0 = win.y + win.h;
+        const sway = Math.sin(t / 2600 + dir) * 6;
+        const off = dir * (58 + sway); const len = 180;
+        const col = this.themeKey === 'night' ? 'rgba(190,215,255,0.055)' : (this.themeKey === 'dusk' ? 'rgba(255,190,120,0.10)' : 'rgba(255,240,190,0.085)');
+        const g = this._cachedGradient('beam|' + this.themeKey + '|' + win.x + '|' + win.y + '|' + dir + '|' + Math.round(off / 16), (c) => {
+          const grad = c.createLinearGradient(0, y0, off, y0 + len);
+          grad.addColorStop(0, col); grad.addColorStop(1, 'rgba(0,0,0,0)');
+          return grad;
+        });
+        ctx.save(); ctx.fillStyle = g;
+        ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y0);
+        ctx.lineTo(x1 + off + 34, y0 + len + 34); ctx.lineTo(x0 + off, y0 + len); ctx.closePath(); ctx.fill();
+        ctx.restore();
+      };
+      beam(w.winL, 1);
+      if (w.winR) beam(w.winR, -1);
+    }
+
+    _drawAmbient(ctx, th, t, office, layout) {
+      if (this.reducedMotion) return;
+      ctx.save();
+      for (let i = 0; i < 12; i++) {
+        const px = 24 + ((i * 173 + Math.floor(t / 42 + i * 19)) % (W - 48));
+        const py = 140 + ((i * 97 + Math.floor(t / 64 + i * 31)) % (H - 180));
+        const a = 0.12 + 0.12 * Math.max(0, Math.sin(t / 760 + i * 1.3));
+        SP.rect(ctx, px, py, 2, 2, `rgba(255,244,214,${a.toFixed(2)})`);
+      }
+      const kz = layout.model.zones.kitchen;
+      if (kz) {
+        const sx = kz.x + Math.round(kz.w * 0.23); const sy = kz.y + 32;
+        for (let i = 0; i < 3; i++) {
+          const rise = ((Math.floor(t / 260) + i * 6) % 18);
+          SP.rect(ctx, sx - 4 + Math.round(Math.sin(t / 420 + i) * 3), sy - rise, 3, 7, 'rgba(255,255,255,0.16)');
+        }
+      }
+      const lz = layout.model.zones.lounge;
+      if (lz) {
+        const lx = lz.x + lz.w - 14; const ly = lz.y + lz.h - 44;
+        const a = 0.10 + 0.06 * Math.sin(t / 500);
+        const g = this._cachedGradient('lounge|' + lx + '|' + ly + '|' + (th.lamp || '#ffe6a8'), (c) => {
+          const grad = c.createRadialGradient(lx, ly, 2, lx, ly, 44);
+          grad.addColorStop(0, SP.rgba(th.lamp || '#ffe6a8', 0.16)); grad.addColorStop(1, 'rgba(0,0,0,0)');
+          return grad;
+        });
+        ctx.save(); ctx.globalAlpha = Math.max(0, Math.min(1, a / 0.16)); ctx.fillStyle = g; ctx.fillRect(lx - 48, ly - 48, 96, 96); ctx.restore();
+      }
+      ctx.restore();
+    }
+
+    _drawRing(ctx, x, y, t, color) {
+      const pulse = 0.55 + 0.35 * Math.sin(t / 170 + x * 0.01);
+      ctx.save();
+      ctx.strokeStyle = SP.rgba(color || '#ffe06a', Math.max(0.25, pulse));
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.ellipse(Math.round(x), Math.round(y), 20, 7, 0, 0, Math.PI * 2); ctx.stroke();
+      ctx.restore();
+    }
+
+    _drawZoneDynamics(ctx, th, t, office, layout) {
+      const zones = layout.model.zones;
+      const meet = zones.meeting;
+      if (meet) {
+        const bx = meet.x + Math.round(meet.w * 0.2); const bw = Math.round(meet.w * 0.6);
+        const by = meet.y + 26;
+        let meeting = 0;
+        for (const a of this.actors.values()) {
+          if (a.mode === 'atSpot' && a.spot && a.spot.zone === 'meeting' && a.activity === 'meet') meeting += 1;
+        }
+        const pulse = 0.35 + 0.25 * Math.sin(t / 380);
+        const fill = Math.min(bw - 10, Math.round((meeting ? (((t / 4200) % 1)) : 0.25) * (bw - 10)));
+        SP.rect(ctx, bx + 4, by + 12, bw - 8, 3, SP.rgba(th.boardInk, 0.18));
+        if (meeting) SP.rect(ctx, bx + 4, by + 12, fill, 3, SP.rgba('#67d17a', 0.85));
+        SP.rect(ctx, bx + 4, by + 4, Math.max(6, Math.round((bw - 8) * (0.3 + 0.12 * Math.sin(t / 700 + 1)))), 2, SP.rgba('#3f6272', pulse));
+        SP.rect(ctx, bx + 4, by + 8, Math.max(6, Math.round((bw - 8) * (0.5 + 0.1 * Math.sin(t / 900)))), 2, SP.rgba('#e07a5f', pulse));
+      }
+      const lib = zones.library;
+      if (lib) {
+        const px = lib.x + lib.w - 20; const py = lib.y + lib.h - 34;
+        const bob = Math.round(Math.sin(t / 520) * 2);
+        SP.rect(ctx, px, py + bob, 4, 12, SP.rgba(th.frameWood, 0.7));
+        SP.rect(ctx, px - 3, py - 3 + bob, 10, 6, SP.rgba('#ffe06a', 0.35 + 0.2 * Math.sin(t / 300)));
+      }
+      if (this.selectedZone && zones[this.selectedZone]) {
+        const r = zones[this.selectedZone];
+        ctx.save();
+        ctx.strokeStyle = SP.rgba(th.gold, 0.75); ctx.lineWidth = 3; ctx.setLineDash([10, 6]);
+        ctx.strokeRect(r.x - 1, r.y - 1, r.w + 2, r.h + 2);
+        ctx.restore();
+      }
     }
 
     _drawOrderBoard(ctx, th, office, r) {
@@ -1059,21 +1473,184 @@
       return '';
     }
 
+    _resetLabels(model, layout) {
+      this._labelBusy = [];
+      const signs = [];
+      if (model && model.zones && OM.ZONE_LABELS) {
+        for (const [key, r] of Object.entries(model.zones)) {
+          const label = OM.ZONE_LABELS[key]; if (!label) continue;
+          const w = PF.measure(label, 2) + 16; const h = 20;
+          signs.push({ x: r.x + 7, y: r.y + 4, w, h });
+        }
+      }
+      const lib = layout && layout.zoneData && layout.zoneData.lib;
+      if (lib) {
+        const t = 'BIBLIOTECA'; const w = PF.measure(t, 2) + 16;
+        signs.push({ x: Math.round(lib.signX - w / 2), y: lib.signY, w, h: 20 });
+      }
+      this._labelBusy = signs;
+    }
+    _labelFits(x, y, w, h) {
+      for (const b of this._labelBusy) {
+        if (x < b.x + b.w && x + w > b.x && y < b.y + b.h && y + h > b.y) return false;
+      }
+      return true;
+    }
+    _drawNameSmart(ctx, x, y, text, opts) {
+      const o = opts || {}; const scale = o.scale || 2; const maxChars = o.maxChars || 9;
+      const str = PF.truncate(text, maxChars);
+      const w = PF.measure(str, scale) + 6 * scale + (o.accent ? 2 * scale : 0);
+      const h = 7 * scale + 4 * scale;
+      const minX = o.minX === undefined ? 14 : o.minX; const maxX = o.maxX === undefined ? W - 14 : o.maxX;
+      const bx = Math.max(minX, Math.min(maxX - w, Math.round(x - w / 2))); const by = Math.round(y);
+      const rect = { x: bx, y: by, w, h };
+      if (!o.force && !this._labelFits(rect.x, rect.y, rect.w, rect.h)) return false;
+      this._labelBusy.push(rect);
+      SP.drawNameTagClamped(ctx, x, y, str, o);
+      return true;
+    }
+    _drawBubbleSmart(ctx, text, cx, bottomY, opts) {
+      const o = opts || {}; const scale = o.scale || 2; const maxChars = o.maxChars || 14;
+      const lines = (Array.isArray(text) ? text : [String(text || '')]).map((l) => PF.truncate(l, maxChars));
+      let maxW = 0; for (const l of lines) maxW = Math.max(maxW, PF.measure(l, scale));
+      const padX = o.padX === undefined ? 4 * scale : o.padX; const padY = o.padY === undefined ? 3 * scale : o.padY;
+      const w = Math.max(maxW + padX * 2 + (o.accent ? 2 * scale : 0), o.minWidth || 18 * scale);
+      const h = lines.length * 9 * scale + padY * 2 - scale;
+      const bx = Math.max(10, Math.min(W - 10 - w, Math.round(cx - w / 2)));
+      const by = Math.round(bottomY) - h;
+      const rect = { x: bx, y: by, w, h };
+      const force = Boolean(o.force);
+      const drawOpts = Object.assign({}, o); delete drawOpts.force;
+      if (!force && !this._labelFits(rect.x, rect.y, rect.w, rect.h)) return false;
+      this._labelBusy.push(rect);
+      SP.drawBubble(ctx, lines, bx + w / 2, bottomY, drawOpts);
+      return true;
+    }
+    _drawBadgeSmart(ctx, text, x, y, opts) {
+      const o = opts || {}; const scale = o.scale || 2; const maxChars = o.maxChars || 19;
+      const str = PF.truncate(text, maxChars);
+      const padX = o.padX === undefined ? 3 * scale : o.padX; const padY = o.padY === undefined ? 2 * scale : o.padY;
+      const w = o.width || (PF.measure(str, scale) + padX * 2 + (o.accent ? 2 * scale : 0));
+      const h = o.height || (7 * scale + padY * 2);
+      let bx = Math.round(x);
+      if (o.align === 'center') bx = Math.round(x - w / 2); else if (o.align === 'right') bx = Math.round(x - w);
+      bx = Math.max(10, Math.min(W - 10 - w, bx)); const by = Math.max(10, Math.round(y));
+      const rect = { x: bx, y: by, w, h };
+      const force = Boolean(o.force);
+      const drawOpts = Object.assign({}, o); delete drawOpts.force;
+      if (!force && !this._labelFits(rect.x, rect.y, rect.w, rect.h)) return false;
+      this._labelBusy.push(rect);
+      SP.drawBadge(ctx, str, bx, by, Object.assign(drawOpts, { align: 'left', width: w, height: h }));
+      return true;
+    }
+    hitZone(x, y) {
+      if (!this.layout || !this.layout.model || !this.layout.model.zones) return null;
+      for (const [key, r] of Object.entries(this.layout.model.zones)) {
+        if (x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h) {
+          return { type: 'zone', id: key, label: OM.ZONE_LABELS[key] || key, detail: this.zoneSummary(key).line };
+        }
+      }
+      return null;
+    }
+    zoneSummary(zone) {
+      const r = this.layout && this.layout.model && this.layout.model.zones ? this.layout.model.zones[zone] : null;
+      const label = (OM.ZONE_LABELS && OM.ZONE_LABELS[zone]) || String(zone || '').toUpperCase();
+      if (!r) return { zone, label, count: 0, names: [], line: 'Zona de la oficina' };
+      const names = [];
+      for (const a of this.actors.values()) {
+        if (a.pos.x >= r.x && a.pos.x <= r.x + r.w && a.pos.y >= r.y && a.pos.y <= r.y + r.h) {
+          const who = a.firstName || a.name || 'Persona';
+          const act = a.mode === 'desk' ? 'en escritorio' : (a.activity || a.mode || '');
+          names.push(who + (act ? ' (' + act + ')' : ''));
+        }
+      }
+      return { zone, label, count: names.length, names, line: names.length ? names.length + ' en ' + label.toLowerCase() + ': ' + names.slice(0, 4).join(', ') : 'Nadie por acá ahora' };
+    }
+
+    _drawPodDecor(ctx, th, t, pod) {
+      const bp = pod.bossPos;
+      const backW = Math.min(190, Math.max(120, (pod.rugX1 - pod.rugX0) - 70));
+      const bx = bp.x - Math.round(backW / 2); const by = pod.y0 + 3;
+      // private office glass/wood backdrop behind the model boss
+      SP.rect(ctx, bx - 2, by - 2, backW + 4, 32, SP.OUTLINE);
+      SP.rect(ctx, bx, by, backW, 28, SP.mix(th.wall, th.frameWood, 0.16));
+      SP.rect(ctx, bx + 3, by + 3, backW - 6, 10, SP.rgba('#bfe7fb', 0.24));
+      SP.rect(ctx, bx + 3, by + 18, backW - 6, 6, th.wainscot);
+      SP.rect(ctx, Math.round(bx + backW / 2) - 1, by, 2, 28, th.frameWood);
+      SP.rect(ctx, bx + 8, by + 13, 24, 5, th.frameWoodLight || th.frameWood);
+      SP.rect(ctx, bx + 8, by + 13, 24, 1, SP.rgba(th.gold, 0.65));
+      // diploma / plaque on the office wall
+      SP.rect(ctx, bx + backW - 34, by + 4, 22, 14, SP.OUTLINE);
+      SP.rect(ctx, bx + backW - 32, by + 6, 18, 10, '#fff7e0');
+      SP.rect(ctx, bx + backW - 28, by + 9, 10, 2, th.gold);
+      SP.rect(ctx, bx + backW - 28, by + 12, 7, 1, th.muted || '#6f5c4b');
+      // glass reflection
+      SP.rect(ctx, bx + 6, by + 4, 2, 8, 'rgba(255,255,255,0.35)');
+      SP.drawPlant(ctx, bx + backW - 14, by + 30, th, { size: 0.6, flowers: true, seed: 2 + pod.index, t });
+      if (!this.reducedMotion && Math.floor(t / 900 + pod.index) % 4 === 0) SP.drawSparkle(ctx, bp.x + 54, bp.y - 6, t, pod.index + 1, ['#ffe06a', '#fff3c4']);
+      // side decor fills space outside compact rug
+      const leftGap = pod.rugX0 - pod.x0; const rightGap = pod.x1 - pod.rugX1;
+      if (leftGap >= 34) {
+        SP.drawPlant(ctx, pod.x0 + 22, pod.y0 + 86, th, { size: 0.85, flowers: true, seed: 4, t });
+        SP.drawWaterCooler(ctx, pod.x0 + 24, pod.y0 + 138, th, t);
+        SP.drawFloorMat(ctx, pod.x0 + Math.round(leftGap / 2), pod.y0 + 154, SP.mix(th.rugDark, th.floor, 0.35), 30);
+      }
+      if (rightGap >= 34) {
+        SP.drawBookshelf(ctx, pod.x1 - 46, pod.y0 + 44, 34, 58, th, { rows: 3, seed: 7 + pod.index, lamp: false });
+        SP.drawFloorLamp(ctx, pod.x1 - 20, pod.y0 + 148, th, t, false);
+      }
+    }
+
+    _drawPaperCartEntity(ctx, th, t, layout) {
+      const c = this.paperCart; if (!c) return;
+      if (!c.pos) c.pos = { x: c.x || 0, y: c.y || 0 };
+      c.x = c.pos.x; c.y = c.pos.y;
+      const x = Math.round(c.pos.x); const y = Math.round(c.pos.y);
+      const count = c.papers || 0;
+      SP.drawPaperCart(ctx, x, y, th, count, { t });
+      const filing = c.phase === 'unload';
+      if (filing) {
+        const a = layout.zoneData.archive;
+        SP.rect(ctx, a.x - 20, a.y - 34, 40, 6, SP.rgba('#ffe06a', 0.55));
+        SP.drawSparkle(ctx, a.x + 14, a.y - 26 + Math.round(Math.sin(t / 180) * 2), t, 1, ['#ffe06a', '#fff7c2']);
+        SP.drawSparkle(ctx, x + 12, y - 38 + Math.round(Math.sin(t / 170) * 2), t, 2, ['#ffe06a', '#fff3c4']);
+      }
+      if ((c.pulseUntil && this.t < c.pulseUntil) && !this.reducedMotion) {
+        SP.drawSparkle(ctx, x + 12, y - 44, t, 1, ['#ffe06a', '#fff3c4']);
+      }
+      if (this.labels) {
+        const badge = filing ? 'ARCHIVANDO' : (count > 0 ? 'PAPELES ' + count : 'CARRITO');
+        this._drawBadgeSmart(ctx, badge, x, y - 46, {
+          align: 'center', bg: count > 0 ? '#fff7e0' : '#2a3444', border: count > 0 ? '#6b5b4a' : '#5f7590',
+          color: count > 0 ? '#2b1c14' : '#e6f0fa', accent: '#e0b25c', scale: 2, maxChars: 12, padX: 3, padY: 1
+        });
+      }
+      this.hitboxes.push({
+        type: 'cart', id: 'cart', x: x - 28, y: y - 60, w: 56, h: 66,
+        label: 'Carrito de archivo',
+        detail: filing ? 'Descargando papeles en el archivo' : (count ? `${count} papeles para archivar` : 'Recorre la oficina recogiendo papeles'),
+        sub: c.phase === 'toArchive' ? 'Va hacia el archivo' : 'Recoge pilas de los escritorios y las archiva'
+      });
+    }
+
     _drawPods(ctx, th, t, office, layout, model) {
       const orderCall = this._isOrderCall();
       for (const pod of layout.pods) {
         const accent = bossAccent(pod.boss);
         const bossFirst = pod.boss.firstName || pod.boss.name || 'Jefe';
         const bossCargo = pod.boss.cargo || 'Jefe';
-        SP.drawPodRug(ctx, pod.x0 + 2, pod.y0, pod.x1 - 2, pod.rugBottom || pod.y1, accent, th);
+        const bossHover = this._hoverKey === pod.boss.id;
+        SP.drawPodRug(ctx, pod.rugX0 !== undefined ? pod.rugX0 : pod.x0 + 2, pod.y0, pod.rugX1 !== undefined ? pod.rugX1 : pod.x1 - 2, pod.rugBottom || pod.y1, accent, th);
+        this._drawPodDecor(ctx, th, t, pod);
         const bp = pod.bossPos;
         const bossActor = this.actors.get('boss:' + pod.boss.id);
         const bossAtDesk = bossActor && bossActor.mode === 'desk';
         const bossHalf = (pod.x1 - pod.x0) >= 190 ? 68 : 62;
         SP.drawChairBack(ctx, bp.x, bp.y - 6, accent, true);
+        if (bossAtDesk && bossHover) this._drawRing(ctx, bp.x, bp.y + 2, t, accent);
         if (bossAtDesk && pod.boss.appearance) {
           const phoneTask = bossActor.task && bossActor.task.type === 'phone' && bossActor.task.phase === 'talk';
-          SP.drawCharacter(ctx, bp.x, bp.y - 6, pod.boss.appearance, { t, seed: pod.index * 0.3 + 0.2, pose: phoneTask ? 'phone' : '', talking: Boolean(phoneTask) });
+          SP.drawCharacter(ctx, bp.x, bp.y - 6, pod.boss.appearance, { t, seed: pod.index * 0.3 + 0.2, pose: phoneTask ? 'phone' : '', talking: Boolean(phoneTask), selected: bossHover });
           if (!phoneTask && pod.boss.activeAgents > 0 && !this.reducedMotion) SP.drawSparkle(ctx, bp.x + 16, bp.y - 48, t, pod.index, ['#ffe06a', '#fff3c4']);
         }
         SP.drawBossDesk(ctx, bp.x, bp.y, th, accent, { model: pod.boss.name, t, seed: pod.index + 2, half: bossHalf });
@@ -1081,27 +1658,30 @@
         if (phoneTask) {
           SP.drawPhone(ctx, bp.x + 34, bp.y - 8, t, { ringing: true });
           SP.drawRingWaves(ctx, bp.x + 34, bp.y - 15, t);
-          if (this.labels) SP.drawBubble(ctx, [bossActor.task.label], bp.x, bp.y - 52, { border: th.bubbleBorder, bg: th.bubbleBg, ink: th.bubbleInk, scale: 2, accent });
+          if (this.labels) this._drawBubbleSmart(ctx, [bossActor.task.label], bp.x, bp.y - 52, { border: th.bubbleBorder, bg: th.bubbleBg, ink: th.bubbleInk, scale: 2, accent });
         } else if (bossAtDesk && orderCall) {
           SP.drawPhone(ctx, bp.x + 34, bp.y - 8, t, { ringing: true });
           SP.drawRingWaves(ctx, bp.x + 34, bp.y - 15, t);
         }
-        if (this.labels && bossAtDesk) SP.drawNameTag(ctx, bp.x, bp.y + 20, PF.truncate(String(bossFirst).toUpperCase(), 8), { accent, bg: '#fff3d6', maxChars: 8 });
+        if (this.labels && bossAtDesk) this._drawNameSmart(ctx, bp.x, bp.y + 20, PF.truncate(String(bossFirst).toUpperCase(), 8), { accent, bg: '#fff3d6', maxChars: 8, force: bossHover });
         if (bossAtDesk && pod.boss.totalAgents > 0) {
           const bw = 60; const bx = bp.x - bw / 2; const by = bp.y + (this.labels ? 40 : 20);
           SP.rect(ctx, bx - 1, by - 1, bw + 2, 6, '#2a201a'); SP.rect(ctx, bx, by, bw, 4, '#4b3a30');
           SP.rect(ctx, bx, by, Math.round(bw * (pod.boss.activeAgents / pod.boss.totalAgents)), 4, pod.boss.activeAgents > 0 ? '#67d17a' : accent);
         }
-        this.hitboxes.push({ type: 'boss', id: pod.boss.id, x: bp.x - 64, y: bp.y - 62, w: 128, h: 104, label: bossFirst + ' - ' + bossCargo, detail: `${pod.boss.model} · ${pod.boss.activeAgents}/${pod.boss.totalAgents} agentes activos` });
+        const bossSub = `${pod.boss.model}${pod.boss.provider ? ' · ' + pod.boss.provider : ''} · tokens ${fmtTok(pod.boss.tokens)} · costo ${Number(pod.boss.cost || 0).toFixed(4)}`;
+        this.hitboxes.push({ type: 'boss', id: pod.boss.id, x: bp.x - 64, y: bp.y - 62, w: 128, h: 104, label: bossFirst + ' - ' + bossCargo, detail: `${pod.boss.activeAgents}/${pod.boss.totalAgents} agentes activos`, sub: bossSub });
 
         for (const pos of pod.agents) {
           const a = pos.agent; const actor = this.actors.get('agent:' + a.id);
-          const selected = this.selectedId === a.id;
+          const hovered = this._hoverKey === a.id;
+          const selected = this.selectedId === a.id || hovered;
           const atDesk = !actor || actor.mode === 'desk';
           const first = a.firstName || a.name;
           const cargo = a.cargo || a.name;
           const shortName = PF.truncate(String(first).toUpperCase(), layout.nameChars);
           SP.drawChairBack(ctx, pos.x, pos.y - 6, accent, false);
+          if (atDesk && selected) this._drawRing(ctx, pos.x, pos.y + 2, t, accent);
           if (atDesk && a.appearance) {
             const kind = a.action && a.action.status === 'running' ? a.action.kind : null;
             SP.drawCharacter(ctx, pos.x, pos.y - 6, a.appearance, {
@@ -1110,8 +1690,15 @@
             });
           }
           SP.drawDesk(ctx, pos.x, pos.y, th, { type: 'agent', accent, seed: (a.appearance && a.appearance.seed) || pos.index, t });
+          const paperCount = actor ? (actor.deskPapers || 0) : 0;
+          if (paperCount > 0) {
+            const sx = pos.x + 38; const sy = pos.y + 2;
+            SP.drawPaperStack(ctx, sx, sy, th, paperCount, { t });
+            if (this.labels) this._drawBadgeSmart(ctx, 'x' + paperCount, sx, sy - 8, { align: 'center', bg: '#fff7e0', border: '#6b5b4a', color: '#2b1c14', scale: 1, maxChars: 4, padX: 2, padY: 1 });
+          }
           if (this.labels && atDesk) {
-            SP.drawNameTag(ctx, pos.x, pos.y + 13, shortName, { accent, maxChars: layout.nameChars, bg: selected ? '#ffe9a8' : '#f8ead0' });
+            const isSel = this.selectedId === a.id;
+            this._drawNameSmart(ctx, pos.x, pos.y + 13, shortName, { accent, maxChars: layout.nameChars, bg: isSel ? '#ffe9a8' : '#f8ead0', force: isSel || hovered });
           }
           if (atDesk && a.action && a.action.status === 'running') {
             const action = a.action;
@@ -1120,27 +1707,32 @@
             }
             if (action.kind === 'think') {
               const dots = '.'.repeat(1 + (Math.floor(t / 420) % 3));
-              SP.drawBubble(ctx, [dots], pos.x, pos.y - 52, { border: th.bubbleBorder, bg: th.bubbleBg, ink: th.bubbleInk, scale: 2, minWidth: 60 });
+              if (this.labels) this._drawBubbleSmart(ctx, [dots], pos.x, pos.y - 52, { border: th.bubbleBorder, bg: th.bubbleBg, ink: th.bubbleInk, scale: 2, minWidth: 60 });
             } else if (action.kind === 'speak' && this.labels) {
-              SP.drawBubble(ctx, [PF.truncate(action.line || 'RESPONDE', 12)], pos.x, pos.y - 52, { border: th.bubbleBorder, bg: th.bubbleBg, ink: th.bubbleInk, scale: 2, accent });
+              this._drawBubbleSmart(ctx, [PF.truncate(action.line || 'RESPONDE', 12)], pos.x, pos.y - 52, { border: th.bubbleBorder, bg: th.bubbleBg, ink: th.bubbleInk, scale: 2, accent });
             } else if (action.kind === 'error') {
-              SP.drawBadge(ctx, 'ERROR', pos.x, pos.y - 50, { align: 'center', bg: '#e0645a', border: '#3a1b18', color: '#fff7e6', scale: 2, maxChars: 5 });
+              this._drawBadgeSmart(ctx, 'ERROR', pos.x, pos.y - 50, { align: 'center', bg: '#e0645a', border: '#3a1b18', color: '#fff7e6', scale: 2, maxChars: 5 });
             }
           }
-          this.hitboxes.push({ type: 'agent', id: a.id, x: pos.x - 36, y: pos.y - 58, w: 72, h: 90, label: first + ' - ' + cargo, detail: a.action && a.action.status === 'running' ? a.action.line : 'Descansando' });
+          const sub = `${a.model}${a.provider ? ' · ' + a.provider : ''} · tokens ${fmtTok(a.tokens)} · sesión ${String(a.sessionID).slice(-8)}`;
+          this.hitboxes.push({ type: 'agent', id: a.id, x: pos.x - 36, y: pos.y - 58, w: 72, h: 90, label: first + ' - ' + cargo, detail: a.action && a.action.status === 'running' ? a.action.line : 'Descansando', sub });
         }
-        if (pod.hidden > 0) SP.drawBadge(ctx, '+' + pod.hidden + ' AGENTES', pod.cx, (pod.rugBottom || pod.y1) - 22, { align: 'center', bg: th.rugDark, border: '#2a201a', color: '#ffe9b0', accent, scale: 2, maxChars: 11, padX: 4, padY: 2 });
+        if (pod.hidden > 0) this._drawBadgeSmart(ctx, '+' + pod.hidden + ' AGENTES', pod.cx, (pod.rugBottom || pod.y1) - 22, { align: 'center', bg: th.rugDark, border: '#2a201a', color: '#ffe9b0', accent, scale: 2, maxChars: 11, padX: 4, padY: 2 });
       }
-      // operator robot in its zone corner
+      // operator robot at its own terminal desk (outside the archive)
       const op = layout.zoneData.operator;
       if (op) {
         const opName = (office.staffNames && office.staffNames.operator) || 'Robot';
-        SP.drawTerminalCart(ctx, op.cartX, op.cartY, th, t);
-        SP.drawCharacter(ctx, op.x, op.y, (office.staff && office.staff.operator) || { role: 'operator', accent: '#3fa7d6' }, { t, seed: 0.9 });
-        if (this.labels) SP.drawNameTag(ctx, op.x, op.y + 2, PF.truncate(String(opName).toUpperCase(), 7), { accent: '#5fe3ff', bg: '#dff5ff', maxChars: 7 });
-        this.hitboxes.push({ type: 'operator', id: 'operator', x: op.x - 22, y: op.y - 56, w: 74, h: 70, label: opName + ' - Operador', detail: 'Ejecuta comandos en terminal' });
+        const opHover = this._hoverKey === 'operator';
+        SP.drawChairBack(ctx, op.x, op.y - 6, '#3f7fa6', false);
+        if (opHover) this._drawRing(ctx, op.x, op.y + 2, t, '#5fe3ff');
+        SP.drawCharacter(ctx, op.x, op.y - 6, (office.staff && office.staff.operator) || { role: 'operator', accent: '#3fa7d6' }, { t, seed: 0.9, selected: opHover, talking: this.t / 1000 < (this._robotAckUntil || 0) });
+        SP.drawDesk(ctx, op.x, op.y, th, { type: 'agent', accent: '#3fa7d6', seed: 9, t });
+        if (this.labels) this._drawBadgeSmart(ctx, 'ROBOT · TERMINAL', op.x, op.y - 78, { align: 'center', bg: '#173047', border: '#5fe3ff', color: '#d8f2ff', accent: '#5fa8d6', scale: 2, maxChars: 16, padX: 4, padY: 2 });
+        if (this.labels) this._drawNameSmart(ctx, op.x, op.y + 13, PF.truncate(String(opName).toUpperCase(), 7), { accent: '#5fe3ff', bg: '#dff5ff', maxChars: 7 });
+        this.hitboxes.push({ type: 'operator', id: 'operator', x: op.x - 38, y: op.y - 62, w: 76, h: 92, label: opName + ' - Operador', detail: 'Atiende el terminal en su escritorio', sub: 'Operador robot · terminal propio' });
       }
-      if (layout.hiddenAgents > 0) SP.drawBadge(ctx, '+' + layout.hiddenAgents + ' EN OTRA SALA', 600, H - 16, { align: 'center', bg: '#2b211c', border: '#f2c14e', color: '#ffe9b0', scale: 2, maxChars: 17, padX: 5, padY: 2 });
+      if (layout.hiddenAgents > 0) this._drawBadgeSmart(ctx, '+' + layout.hiddenAgents + ' EN OTRA SALA', 600, H - 16, { align: 'center', bg: '#2b211c', border: '#f2c14e', color: '#ffe9b0', scale: 2, maxChars: 17, padX: 5, padY: 2, force: true });
     }
 
     _actionProgress(action) {
@@ -1192,21 +1784,22 @@
       const lib = this._librarianView(layout);
       if (lib) entries.push({ y: lib.y + 2, kind: 'librarian', lib });
       for (const it of this.interns) entries.push({ y: it.pos.y, kind: 'intern', intern: it });
+      if (this.paperCart) entries.push({ y: this.paperCart.pos ? this.paperCart.pos.y : this.paperCart.y, kind: 'cart' });
       entries.sort((a, b) => a.y - b.y);
       const pairLines = this._pairDialogues(nowSec);
       this._pairMap = pairLines;
       for (const e of entries) {
         if (e.kind === 'actor') this._drawWanderActor(ctx, th, t, e.actor, nowSec, layout, lib, pairLines.get(e.actor.key) || null);
         else if (e.kind === 'librarian') this._drawLibrarian(ctx, th, t, office, lib);
+        else if (e.kind === 'cart') this._drawPaperCartEntity(ctx, th, t, layout);
         else this._drawIntern(ctx, th, t, e.intern);
       }
-      // archive drawer highlight while someone files a document
-      for (const actor of this.actors.values()) {
-        if (actor.task && actor.task.type === 'archive' && actor.task.phase === 'file') {
-          const a = layout.zoneData.archive;
-          SP.rect(ctx, a.x - 20, a.y - 34, 40, 6, SP.rgba('#ffe06a', 0.55));
-          SP.drawSparkle(ctx, a.x + 14, a.y - 26 + Math.round(Math.sin(t / 180) * 2), t, 1, ['#ffe06a', '#fff7c2']);
-        }
+      // archive drawer highlight while a passant or the cart files documents
+      const filing = this.interns.some((it) => it.phase === 'file') || (this.paperCart && this.paperCart.phase === 'unload');
+      if (filing) {
+        const a = layout.zoneData.archive;
+        SP.rect(ctx, a.x - 20, a.y - 34, 40, 6, SP.rgba('#ffe06a', 0.55));
+        SP.drawSparkle(ctx, a.x + 14, a.y - 26 + Math.round(Math.sin(t / 180) * 2), t, 1, ['#ffe06a', '#fff7c2']);
       }
     }
 
@@ -1223,16 +1816,17 @@
         } else SP.drawOpenBook(ctx, lib.x - 12, lib.y - 22, t, '#c2911f');
       } else {
         const bob = Math.sin(t / 800 + 0.6) > 0.86 ? -1 : 0;
-        SP.drawCharacter(ctx, lib.x, lib.y + bob, app, { t, seed: 0.6 });
-        if (this.labels) SP.drawNameTagClamped(ctx, lib.x, lib.y + 2, PF.truncate(String(libName).toUpperCase(), 8), { accent: '#f2c14e', bg: '#fff3d6', maxChars: 8 });
+        SP.drawCharacter(ctx, lib.x, lib.y + bob, app, { t, seed: 0.6, selected: this._hoverKey === 'librarian' });
+        if (this.labels) this._drawNameSmart(ctx, lib.x, lib.y + 2, PF.truncate(String(libName).toUpperCase(), 8), { accent: '#f2c14e', bg: '#fff3d6', maxChars: 8 });
       }
-      this.hitboxes.push({ type: 'librarian', id: 'librarian', x: lib.x - 20, y: lib.y - 54, w: 40, h: 66, label: libName + ' - Bibliotecaria', detail: 'Guarda las skills que usa el equipo' });
+      this.hitboxes.push({ type: 'librarian', id: 'librarian', x: lib.x - 20, y: lib.y - 54, w: 40, h: 66, label: libName + ' - Bibliotecaria', detail: 'Guarda las skills que usa el equipo', sub: 'Biblioteca · skills recientes' });
     }
 
     _drawWanderActor(ctx, th, t, actor, nowSec, layout, lib, pairLine) {
       const def = actor.def || {};
       const x = actor.pos.x; const y = actor.pos.y;
-      const selected = actor.type === 'agent' && this.selectedId === actor.id;
+      const hovered = Boolean(actor.id && this._hoverKey === actor.id);
+      const selected = actor.type === 'agent' && (this.selectedId === actor.id || hovered);
       const opts = { t, seed: actor.seed, selected, facing: actor.facing || 0, walking: false, sitting: false, talking: false, pose: '' };
       let drawX = x; let bubbleText = null; let bubbleAccent = null;
       let showPhone = false; let showMug = false; let showCan = false; let showBook = false; let showZzz = false; let showPaper = false; let showGame = false;
@@ -1262,7 +1856,7 @@
         opts.sitting = Boolean(spot && spot.pose === 'sit');
         if (act === 'nap') { opts.blink = true; showZzz = true; }
         else if (act === 'read') { opts.pose = 'hold'; showBook = true; }
-        else if (act === 'chat') { opts.talking = true; bubbleText = pairLine || CHAT_LINES[Math.floor(this._rand(actor.key, Math.floor(nowSec / 2.2) + 2) * CHAT_LINES.length) % CHAT_LINES.length]; }
+        else if (act === 'chat') { opts.talking = Boolean(pairLine); bubbleText = pairLine || null; }
         else if (act === 'coffee' || act === 'drink') { opts.pose = 'hold'; showMug = true; }
         else if (act === 'eat') { opts.pose = 'hold'; showMug = true; bubbleText = 'ÑAM'; }
         else if (act === 'water' || act === 'wash') { opts.pose = 'hold'; showCan = act === 'water'; bubbleText = act === 'wash' ? 'AGUA' : null; }
@@ -1275,6 +1869,7 @@
       }
       if (actor.ackUntil && nowSec < actor.ackUntil) bubbleText = 'OK!';
 
+      if (selected || (actor.type === 'boss' && hovered)) this._drawRing(ctx, Math.round(drawX), Math.round(y) + 2, t, actor.type === 'boss' ? bossAccent(def.boss) : (actor.appearance && (actor.appearance.accent || actor.appearance.shirt)) || '#ffe06a');
       SP.drawCharacter(ctx, Math.round(drawX), Math.round(y), actor.appearance, opts);
       if (showBook) SP.drawOpenBook(ctx, Math.round(drawX), y - 23, t, bubbleAccent || '#c0504d');
       if (showMug) SP.drawMug(ctx, Math.round(drawX) + 10, y - 18, '#e8e1d1', t);
@@ -1295,62 +1890,135 @@
         const bossTalk = actor.mode === 'bossVisit' && task && task.phase === 'talk';
         if (bubbleText) {
           const lift = (actor.spot && actor.spot.pose === 'sit') ? 2 : 0;
-          SP.drawBubble(ctx, [PF.truncate(bubbleText, 14)], Math.round(drawX), y - (bossTalk ? 46 : (actor.ackUntil && nowSec < actor.ackUntil ? 46 : 44)) - lift, {
-            border: th.bubbleBorder, bg: th.bubbleBg, ink: th.bubbleInk, scale: 2, accent: bubbleAccent || (actor.type === 'boss' ? bossAccent(def.boss) : null)
+          const force = selected || bossTalk || Boolean(actor.ackUntil && nowSec < actor.ackUntil);
+          this._drawBubbleSmart(ctx, PF.truncate(bubbleText, 14), Math.round(drawX), y - (bossTalk ? 46 : (actor.ackUntil && nowSec < actor.ackUntil ? 46 : 44)) - lift, {
+            border: th.bubbleBorder, bg: th.bubbleBg, ink: th.bubbleInk, scale: 2, maxChars: 14, force,
+            accent: bubbleAccent || (actor.type === 'boss' ? bossAccent(def.boss) : null)
           });
         }
         const tagY = bossTalk ? y - 86 : baseY;
-        SP.drawNameTagClamped(ctx, Math.round(drawX), tagY, actor.shortName, {
+        this._drawNameSmart(ctx, Math.round(drawX), tagY, actor.shortName, {
           accent: actor.type === 'boss' ? bossAccent(def.boss) : (actor.appearance && (actor.appearance.accent || actor.appearance.shirt)),
-          bg: selected ? '#ffe9a8' : '#fff3d6', maxChars: Math.max(actor.maxChars || 8, 6), minX: 14, maxX: W - 14
+          bg: selected ? '#ffe9a8' : '#fff3d6', maxChars: Math.max(actor.maxChars || 8, 6), minX: 14, maxX: W - 14, force: selected || actor.type === 'boss'
         });
       }
       if (actor.type === 'agent' || actor.type === 'boss') {
         const fullLabel = (actor.firstName || actor.name) + ' - ' + (actor.cargo || (actor.type === 'boss' ? 'Jefe' : actor.name));
+        const agent = def.agent || null;
+        const sub = actor.type === 'agent' && agent
+          ? `${agent.model}${agent.provider ? ' · ' + agent.provider : ''} · tokens ${fmtTok(agent.tokens)} · ${agent.role === 'subagent' ? 'subagente' : 'principal'}`
+          : `${def.boss ? def.boss.model + ' · ' : ''}${def.activeAgents || 0}/${def.totalAgents || 0} activos`;
         this.hitboxes.push({
           type: actor.type === 'boss' ? 'boss' : 'agent', id: actor.id, x: Math.round(drawX) - 18, y: y - 58, w: 36, h: 72,
           label: fullLabel, detail: task && task.type === 'library' ? 'yendo a la biblioteca por una skill'
             : task && task.type === 'archive' ? 'guardando documento en el archivo'
-            : (def.action ? def.action.line : (task && task.label) || 'Descansando')
+            : (def.action ? def.action.line : (task && task.label) || (actor.activity ? (actor.activity === 'phone' ? 'hablando por celular' : actor.activity) : 'Descansando')),
+          sub
         });
       }
     }
 
     _drawIntern(ctx, th, t, it) {
-      const walking = it.phase === 'to' || it.phase === 'back' || it.phase === 'leave';
+      const walking = it.phase === 'to' || it.phase === 'leave';
       const handoff = it.phase === 'handoff';
-      SP.drawCharacter(ctx, Math.round(it.pos.x), Math.round(it.pos.y), it.appearance, { t, seed: it.seed, walking, facing: it.facing || 1, pose: walking ? 'carry' : 'point', talking: handoff });
-      if (it.phase !== 'leave') {
-        const mx = it.pos.x + (it.facing || 1) * (handoff ? 16 : 11);
+      const filing = it.phase === 'file';
+      const item = it.items && it.items[Math.min(it.index, it.items.length - 1)];
+      const stop = item && item.stops && item.stops[item.stopIdx];
+      const remaining = it.items ? Math.max(0, it.items.length - it.index) : 0;
+      SP.drawCharacter(ctx, Math.round(it.pos.x), Math.round(it.pos.y), it.appearance, {
+        t, seed: it.seed, walking, facing: it.facing || 1,
+        pose: walking ? 'carry' : (filing ? 'hold' : 'point'), talking: handoff
+      });
+      if (it.hasCart) {
+        SP.drawPaperCart(ctx, Math.round(it.pos.x - (it.facing || 1) * 17), Math.round(it.pos.y), th, Math.max(0, remaining), { t, small: true });
+      }
+      if (it.phase !== 'leave' && item) {
+        const mx = it.pos.x + (it.facing || 1) * (handoff || filing ? 16 : 11);
         const my = it.pos.y - 24 + (walking ? Math.round(Math.sin(t / 130 + it.seed) * 1) : 0);
-        SP.drawMemo(ctx, mx, my, it.kind, t, { wave: handoff });
-        if (handoff) {
+        const stack = Math.min(3, remaining);
+        const memoKind = stop && stop.kind === 'archive' ? 'write' : item.kind;
+        for (let k = 0; k < stack; k++) {
+          SP.drawMemo(ctx, mx + k * 2, my - k * 4, memoKind, t, { wave: (handoff || filing) && k === 0 });
+        }
+        if (handoff || filing) {
           SP.drawSparkle(ctx, mx + 8, my - 12 + Math.round(Math.sin(t / 170) * 2), t, 1, ['#ffe06a', '#fff3c4']);
           SP.drawSparkle(ctx, mx - 8, my + 4 + Math.round(Math.cos(t / 190) * 2), t, 2, ['#ffe06a', '#9be7ff']);
         }
       }
       if (this.labels && it.phase !== 'leave') {
-        SP.drawNameTagClamped(ctx, Math.round(it.pos.x), Math.round(it.pos.y) + 2, PF.truncate(String(it.name || 'PASANTE').toUpperCase(), 8), { accent: it.color, bg: '#e9f2ff', maxChars: 8, minX: 14, maxX: W - 14 });
-        if (it.phase === 'to') {
-          SP.drawBadge(ctx, it.label, it.pos.x, it.pos.y - 66 - (it.labelLayer || 0) * 18, {
-            align: 'center', bg: '#1b2330', border: it.color, color: '#fff7e6', accent: it.color, scale: 2, maxChars: 16, padX: 4, padY: 2
+        this._drawNameSmart(ctx, Math.round(it.pos.x), Math.round(it.pos.y) + 2, PF.truncate(String(it.name || 'PASANTE').toUpperCase(), 8), { accent: item ? item.color : '#63b3ed', bg: '#e9f2ff', maxChars: 8, minX: 14, maxX: W - 14 });
+        if ((it.phase === 'to' || handoff || filing) && item) {
+          const atArchive = stop && stop.kind === 'archive';
+          const badge = filing || (atArchive && handoff) ? 'ARCHIVANDO' : (item.label + (remaining > 1 ? ' +' + (remaining - 1) : ''));
+          this._drawBadgeSmart(ctx, badge, it.pos.x, it.pos.y - 66 - (it.labelLayer || 0) * 18, {
+            align: 'center', bg: '#1b2330', border: item.color, color: '#fff7e6', accent: item.color, scale: 2, maxChars: 16, padX: 4, padY: 2
           });
         }
       }
-      this.hitboxes.push({ type: 'intern', id: it.key, x: it.pos.x - 16, y: it.pos.y - 92, w: 32, h: 94, label: (it.name || 'Pasante') + ' - Pasante', detail: it.label });
+      this.hitboxes.push({
+        type: 'intern', id: it.key, x: it.pos.x - 18, y: it.pos.y - 92, w: 36, h: 94,
+        label: (it.name || 'Pasante') + ' - Pasante',
+        detail: filing ? 'Archivando documento' : (stop && stop.kind === 'archive' ? 'Lleva un documento al archivo' : (item ? item.label : 'Sin tareas')),
+        sub: remaining > 1 ? `Lleva ${remaining} tareas en lote` : (it.hasCart ? 'Pasante con carrito' : 'Pasante · instrucciones del jefe')
+      });
     }
 
-    _drawTint(ctx, th, office) {
+    _drawTint(ctx, th, office, layout, model) {
       if (th.overlay) SP.rect(ctx, 0, 0, W, H, th.overlay);
+      // ambient warm lighting for dusk/night: lamps, monitors and zone lights
+      if (this.themeKey !== 'day' && layout && model) {
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        const lamp = th.lamp || '#ffe6a8';
+        const addGlow = (gx, gy, r, alpha) => {
+          const g = this._cachedGradient('glow|' + gx + '|' + gy + '|' + r + '|' + lamp, (c) => {
+            const grad = c.createRadialGradient(gx, gy, 2, gx, gy, r);
+            grad.addColorStop(0, SP.rgba(lamp, 0.16));
+            grad.addColorStop(0.45, SP.rgba(lamp, 0.16 * 0.45));
+            grad.addColorStop(1, 'rgba(0,0,0,0)');
+            return grad;
+          });
+          ctx.globalAlpha = Math.max(0, Math.min(1, alpha / 0.16));
+          ctx.fillStyle = g;
+          ctx.fillRect(gx - r, gy - r, r * 2, r * 2);
+          ctx.globalAlpha = 1;
+        };
+        const strength = this.themeKey === 'night' ? 1.15 : 0.85;
+        for (const pod of layout.pods) {
+          addGlow(pod.bossPos.x, pod.bossPos.y - 8, 92, 0.16 * strength);
+          for (const pos of pod.agents) {
+            if (pos.agent.action && pos.agent.action.status === 'running') addGlow(pos.x, pos.y - 10, 58, 0.12 * strength);
+          }
+        }
+        for (const key of Object.keys(model.zones)) {
+          const r = model.zones[key];
+          addGlow(r.x + r.w / 2, r.y + r.h * 0.42, Math.max(r.w, r.h) * 0.58, 0.10 * strength);
+        }
+        const win = model.wall;
+        addGlow(win.winL.x + win.winL.w / 2, win.winL.y + win.winL.h / 2, 110, 0.10 * strength);
+        if (win.winR) addGlow(win.winR.x + win.winR.w / 2, win.winR.y + win.winR.h / 2, 110, 0.10 * strength);
+        ctx.restore();
+      }
       ctx.save();
-      const g = ctx.createLinearGradient(0, H - 70, 0, H);
-      g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,0.25)');
+      const g = this._cachedGradient('bottom|' + this.themeKey, (c) => {
+        const grad = c.createLinearGradient(0, H - 70, 0, H);
+        grad.addColorStop(0, 'rgba(0,0,0,0)'); grad.addColorStop(1, 'rgba(0,0,0,0.25)');
+        return grad;
+      });
       ctx.fillStyle = g; ctx.fillRect(0, H - 70, W, 70);
+      if (this.themeKey === 'night') {
+        const v = this._cachedGradient('nightVignette', (c) => {
+          const grad = c.createRadialGradient(W / 2, H / 2, H * 0.35, W / 2, H / 2, W * 0.7);
+          grad.addColorStop(0, 'rgba(4,8,22,0)'); grad.addColorStop(1, 'rgba(4,8,22,0.32)');
+          return grad;
+        });
+        ctx.fillStyle = v; ctx.fillRect(0, 0, W, H);
+      }
       ctx.restore();
       if (this.paused) {
         SP.drawBadge(ctx, 'PAUSA ACTIVA', 600, 12, { align: 'center', bg: 'rgba(60,40,16,0.95)', border: '#ffe06a', color: '#ffe9b0', scale: 2, maxChars: 12, padX: 5, padY: 2, shadow: false });
       } else if (office && office.active === false && !(office.agents || []).some((a) => a.action)) {
-        SP.drawBadge(ctx, 'SIN TAREAS ACTIVAS', 600, H - 30, { align: 'center', bg: 'rgba(27,20,16,0.85)', border: '#88653a', color: '#e6d6b8', scale: 2, maxChars: 18, padX: 5, padY: 2, shadow: false });
+        SP.drawBadge(ctx, 'SIN TAREAS ACTIVAS', 164, H - 26, { align: 'center', bg: 'rgba(27,20,16,0.85)', border: '#88653a', color: '#e6d6b8', scale: 2, maxChars: 18, padX: 5, padY: 2, shadow: false });
       }
     }
   }

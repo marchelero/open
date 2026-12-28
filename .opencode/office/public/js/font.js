@@ -77,23 +77,60 @@
     '↑': ['..#..', '.###.', '#.#.#', '..#..', '..#..', '..#..', '.....'],
     '↓': ['.....', '..#..', '..#..', '..#..', '#.#.#', '.###.', '..#..'],
     '✓': ['.....', '....#', '...#.', '#.#..', '.#...', '.....', '.....'],
-    '✗': ['.....', '#...#', '.#.#.', '..#..', '.#.#.', '#...#', '.....']
+    '✗': ['.....', '#...#', '.#.#.', '..#..', '.#.#.', '#...#', '.....'],
+    '…': ['.....', '.....', '.....', '.....', '.....', '.....', '#.#.#'],
+    '¿': ['..#..', '.....', '..#..', '.#...', '#....', '#...#', '.###.'],
+    '¡': ['..#..', '.....', '..#..', '..#..', '..#..', '..#..', '.....'],
+    'ñ': ['.#.#.', '#.#.#', '.....', '#.###', '##..#', '#...#', '#...#']
   };
 
+  const normCache = new Map();
+  const measureCache = new Map();
+  const shapeCache = new Map();
+  const wrapCache = new Map();
+  function memo(map, key, build, max) {
+    if (map.has(key)) return map.get(key);
+    const value = build();
+    map.set(key, value);
+    if (map.size > (max || 600)) map.delete(map.keys().next().value);
+    return value;
+  }
+
   function normalize(text) {
-    return String(text === null || text === undefined ? '' : text)
+    const raw = String(text === null || text === undefined ? '' : text);
+    return memo(normCache, raw, () => raw
       .normalize('NFD')
       .replace(/N\u0303/g, 'Ñ')
       .replace(/n\u0303/g, 'Ñ')
       .replace(/[\u0300-\u036f]/g, '')
       .toUpperCase()
-      .replace(/[^\x20-\x7EÑ·•←→↑↓✓✗]/g, '?');
+      .replace(/[^\x20-\x7EÑ·•←→↑↓✓✗…¿¡]/g, '?'), 900);
   }
 
   function measure(text, scale) {
-    const s = scale || 1;
-    const len = normalize(text).length;
-    return len === 0 ? 0 : len * (5 * s + s) - s;
+    const s = Math.max(1, Math.floor(scale || 1));
+    const str = normalize(text);
+    return memo(measureCache, str + '|' + s, () => {
+      const len = str.length;
+      return len === 0 ? 0 : len * (5 * s + s) - s;
+    }, 900);
+  }
+
+  function glyphPixels(str, s) {
+    return memo(shapeCache, str + '|' + s, () => {
+      const pts = [];
+      const step = 6 * s;
+      for (let i = 0; i < str.length; i++) {
+        const glyph = G[str[i]] || G['?'];
+        for (let row = 0; row < 7; row++) {
+          const line = glyph[row];
+          for (let col = 0; col < 5; col++) {
+            if (line[col] === '#') pts.push([i * step + col * s, row * s]);
+          }
+        }
+      }
+      return pts;
+    }, 360);
   }
 
   function draw(ctx, text, x, y, opts) {
@@ -101,23 +138,17 @@
     const s = Math.max(1, Math.floor(o.scale || 1));
     const str = normalize(text);
     const color = o.color || '#ffffff';
-    const step = 6 * s;
     const width = measure(str, s);
     let startX = Math.round(x);
     if (o.align === 'center') startX = Math.round(x - width / 2);
     else if (o.align === 'right') startX = Math.round(x - width);
     const startY = Math.round(y);
+    const pts = glyphPixels(str, s);
     const paint = (dx, dy, fill) => {
       ctx.fillStyle = fill;
-      for (let i = 0; i < str.length; i++) {
-        const glyph = G[str[i]] || G['?'];
-        const gx = startX + dx + i * step;
-        for (let row = 0; row < 7; row++) {
-          const line = glyph[row];
-          for (let col = 0; col < 5; col++) {
-            if (line[col] === '#') ctx.fillRect(gx + col * s, startY + dy + row * s, s, s);
-          }
-        }
+      for (let k = 0; k < pts.length; k++) {
+        const p = pts[k];
+        ctx.fillRect(startX + dx + p[0], startY + dy + p[1], s, s);
       }
     };
     if (o.outline) {
@@ -138,6 +169,10 @@
   }
 
   function wrap(text, maxChars, maxLines) {
+    const key = String(text === null || text === undefined ? '' : text) + '|' + (maxChars || 20) + '|' + (maxLines || 2);
+    return memo(wrapCache, key, () => wrapImpl(text, maxChars, maxLines), 240);
+  }
+  function wrapImpl(text, maxChars, maxLines) {
     const limit = Math.max(4, maxChars || 20);
     const lines = [];
     const words = normalize(text).split(/\s+/).filter(Boolean);

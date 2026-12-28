@@ -195,3 +195,125 @@ test('bridge server subscribes to change notifications and debounces broadcasts'
     await bridge.close();
   }
 });
+
+test('v8: health/metrics do not build snapshots and CSP enables Trusted Types + COOP', async () => {
+  let snapCalls = 0;
+  const bridge = createBridgeServer({
+    publicDir: path.join(__dirname, '..', 'public'),
+    log: () => {},
+    getMode: () => 'demo',
+    getSnapshot: () => { snapCalls += 1; return { source: 'demo', connected: true, offices: [{}], stats: { agents: 1 } }; },
+    getMetrics: () => ({ sessions: 3, feed: 2, source: 'demo', connected: true, offices: 1, agents: 3 })
+  });
+  const { port } = await bridge.start(0);
+  try {
+    const health = await req(port, 'GET', '/api/health');
+    assert.equal(health.status, 200);
+    assert.equal(JSON.parse(health.body).source, 'demo');
+    const metrics = await req(port, 'GET', '/api/metrics');
+    assert.equal(metrics.status, 200);
+    const m = JSON.parse(metrics.body);
+    assert.equal(m.sessions, 3);
+    assert.equal(m.offices, 1);
+    assert.equal(snapCalls, 0, 'health/metrics must not build snapshot');
+    const state = await req(port, 'GET', '/api/state');
+    assert.equal(state.status, 200);
+    assert.ok(snapCalls >= 1);
+    assert.match(health.headers['content-security-policy'], /require-trusted-types-for 'script'/);
+    assert.match(health.headers['content-security-policy'], /trusted-types office/);
+    assert.equal(health.headers['cross-origin-opener-policy'], 'same-origin');
+  } finally {
+    await bridge.close();
+  }
+});
+
+test('v8: reset/mode CSRF, JSON content-type, rate limit and reset callback', async () => {
+  let mode = 'demo';
+  let resets = 0;
+  const bridge = createBridgeServer({
+    publicDir: path.join(__dirname, '..', 'public'),
+    log: () => {},
+    getMode: () => mode,
+    getSnapshot: () => ({ source: mode, connected: true, offices: [] }),
+    setMode: async (m) => { mode = m; },
+    onReset: async () => { resets += 1; }
+  });
+  const { port } = await bridge.start(0);
+  const origin = { Origin: `http://127.0.0.1:${port}`, 'Content-Type': 'application/json' };
+  try {
+    for (const p of ['/api/reset', '/api/mode']) {
+      const noOrigin = await req(port, 'POST', p, { headers: { 'Content-Type': 'application/json' }, body: '{}' });
+      assert.equal(noOrigin.status, 403, p + ' no origin');
+      const foreign = await req(port, 'POST', p, { headers: { Origin: 'http://evil.example', 'Content-Type': 'application/json' }, body: '{}' });
+      assert.equal(foreign.status, 403, p + ' foreign origin');
+      const plain = await req(port, 'POST', p, { headers: { Origin: origin.Origin, 'Content-Type': 'text/plain' }, body: '{}' });
+      assert.equal(plain.status, 415, p + ' content type');
+    }
+    const reset = await req(port, 'POST', '/api/reset', { headers: origin, body: '{}' });
+    assert.equal(reset.status, 200);
+    assert.equal(resets, 1);
+    const badReset = await req(port, 'POST', '/api/reset', { headers: origin, body: 'not-json' });
+    assert.equal(badReset.status, 400);
+    const first = await req(port, 'POST', '/api/mode', { headers: origin, body: JSON.stringify({ mode: 'live' }) });
+    assert.equal(first.status, 200);
+    const second = await req(port, 'POST', '/api/mode', { headers: origin, body: JSON.stringify({ mode: 'demo' }) });
+    assert.equal(second.status, 429);
+    await wait(280);
+    const third = await req(port, 'POST', '/api/mode', { headers: origin, body: JSON.stringify({ mode: 'demo' }) });
+    assert.equal(third.status, 200);
+  } finally {
+    await bridge.close();
+  }
+});
+
+test('v8: SSE cap returns 503 and multiple clients all receive state', async () => {
+  let snapshot = { source: 'demo', connected: true, n: 1, offices: [] };
+  const bridge = createBridgeServer({
+    publicDir: path.join(__dirname, '..', 'public'),
+    log: () => {},
+    getMode: () => 'demo',
+    getSnapshot: () => snapshot,
+    maxSseClients: 2
+  });
+  const { port } = await bridge.start(0);
+  const openStream = () => new Promise((resolve, reject) => {
+    const r = http.get({ host: '127.0.0.1', port, path: '/api/events', headers: { Host: `127.0.0.1:${port}`, Accept: 'text/event-stream' } }, (res) => {
+      const events = [];
+      let buf = '';
+      res.setEncoding('utf8');
+      res.on('data', (chunk) => {
+        buf += chunk;
+        let idx;
+        while ((idx = buf.indexOf('\n\n')) !== -1) {
+          const frame = buf.slice(0, idx); buf = buf.slice(idx + 2);
+          const line = frame.split('\n').find((l) => l.startsWith('data: '));
+          if (line) { try { events.push(JSON.parse(line.slice(6))); } catch { /* ignore */ } }
+        }
+      });
+      resolve({ res, events, status: res.statusCode });
+    });
+    r.on('error', reject);
+  });
+  try {
+    const a = await openStream();
+    const b = await openStream();
+    await wait(80);
+    assert.equal(a.status, 200);
+    assert.equal(b.status, 200);
+    assert.equal(bridge.clientCount, 2);
+    assert.equal(a.events.length, 1);
+    assert.equal(b.events.length, 1);
+    snapshot = { source: 'demo', connected: true, n: 2, offices: [] };
+    bridge.broadcast();
+    await wait(80);
+    assert.ok(a.events.some((e) => e.n === 2));
+    assert.ok(b.events.some((e) => e.n === 2));
+    const third = await req(port, 'GET', '/api/events');
+    assert.equal(third.status, 503);
+    a.res.destroy(); b.res.destroy();
+    await wait(60);
+    assert.equal(bridge.clientCount, 0);
+  } finally {
+    await bridge.close();
+  }
+});

@@ -28,13 +28,16 @@ const CSP = [
   "object-src 'none'",
   "base-uri 'none'",
   "form-action 'none'",
-  "frame-ancestors 'none'"
+  "frame-ancestors 'none'",
+  "require-trusted-types-for 'script'",
+  "trusted-types office"
 ].join('; ');
 
 const SECURITY_HEADERS = Object.freeze({
   'X-Content-Type-Options': 'nosniff',
   'Referrer-Policy': 'no-referrer',
   'X-Frame-Options': 'DENY',
+  'Cross-Origin-Opener-Policy': 'same-origin',
   'Cross-Origin-Resource-Policy': 'same-origin',
   'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=()',
   'Content-Security-Policy': CSP
@@ -102,6 +105,14 @@ function createBridgeServer(options = {}) {
   let unsubscribe = null;
   let broadcastTimer = null;
   let closed = false;
+  let lastPayload = '';
+  let lastSnapshotBytes = 0;
+  let lastSnapshotJson = '';
+  let broadcasts = 0;
+  let snapshotMs = 0;
+  let lastModeAt = 0;
+  const MAX_SSE_CLIENTS = Number.isInteger(options.maxSseClients) && options.maxSseClients > 0 ? options.maxSseClients : 32;
+  const startedAt = Date.now();
 
   function headers(extra) {
     return Object.assign({}, SECURITY_HEADERS, extra || {});
@@ -121,29 +132,44 @@ function createBridgeServer(options = {}) {
     sendJson(res, status, { error: message });
   }
 
-  function sendSse(res, event, payload) {
+  function sendSseJson(res, event, json) {
     if (res.writableEnded || res.destroyed) return;
+    if (res.writableLength > 2 * 1024 * 1024) { try { res.destroy(); } catch { /* ignore */ } return; }
     try {
-      res.write(`event: ${event}\ndata: ${JSON.stringify(payload)}\n\n`);
+      res.write(`event: ${event}\ndata: ${json}\n\n`);
     } catch {
       // client went away; cleanup happens on 'close'
     }
   }
+  function sendSse(res, event, payload) { sendSseJson(res, event, JSON.stringify(payload)); }
 
-  function broadcastNow() {
-    if (!clients.size) return;
+  function snapshotJson(force) {
+    const t0 = Date.now();
     let snapshot;
-    try { snapshot = getSnapshot(); } catch { return; }
-    if (!snapshot) return;
-    for (const res of clients.keys()) sendSse(res, 'state', snapshot);
+    try { snapshot = getSnapshot(); } catch { return null; }
+    if (!snapshot) return null;
+    snapshotMs = Date.now() - t0;
+    let json;
+    try { json = JSON.stringify(snapshot); } catch { return null; }
+    if (!force && json === lastSnapshotJson) return null;
+    lastSnapshotJson = json; lastPayload = json; lastSnapshotBytes = json.length;
+    return json;
+  }
+
+  function broadcastNow(force) {
+    if (!clients.size) return;
+    const json = snapshotJson(Boolean(force));
+    if (!json) return;
+    lastPayload = json; broadcasts += 1;
+    for (const res of clients.keys()) sendSseJson(res, 'state', json);
   }
 
   function scheduleBroadcast() {
     if (broadcastTimer || closed || !clients.size) return;
     broadcastTimer = setTimeout(() => {
       broadcastTimer = null;
-      broadcastNow();
-    }, 100);
+      broadcastNow(false);
+    }, 120);
     if (broadcastTimer.unref) broadcastTimer.unref();
   }
 
@@ -185,8 +211,31 @@ function createBridgeServer(options = {}) {
     if (pathname === '/api/health') {
       if (method !== 'GET' && method !== 'HEAD') { sendError(res, 405, 'method not allowed'); return; }
       let snap = {};
-      try { snap = getSnapshot() || {}; } catch { snap = {}; }
-      sendJson(res, 200, { ok: true, mode: getMode(), clients: clients.size, source: snap.source, connected: Boolean(snap.connected) });
+      let extra = {};
+      try { extra = typeof options.getMetrics === 'function' ? options.getMetrics() : {}; } catch { extra = {}; }
+      if (!extra.source) { try { snap = getSnapshot() || {}; } catch { snap = {}; } }
+      sendJson(res, 200, {
+        ok: true, mode: getMode(), clients: clients.size,
+        source: extra.source || snap.source, connected: Boolean(extra.connected !== undefined ? extra.connected : snap.connected)
+      });
+      return;
+    }
+
+    if (pathname === '/api/metrics') {
+      if (method !== 'GET' && method !== 'HEAD') { sendError(res, 405, 'method not allowed'); return; }
+      const mem = process.memoryUsage();
+      let extra = {};
+      let snap = {};
+      try { extra = typeof options.getMetrics === 'function' ? options.getMetrics() : {}; } catch { extra = {}; }
+      if (!extra.offices && !extra.agents) { try { snap = getSnapshot() || {}; } catch { snap = {}; } }
+      sendJson(res, 200, {
+        ok: true, uptimeSec: Math.round((Date.now() - startedAt) / 1000),
+        rssBytes: mem.rss, heapUsedBytes: mem.heapUsed, heapTotalBytes: mem.heapTotal, externalBytes: mem.external,
+        clients: clients.size, broadcasts, lastSnapshotBytes, lastSnapshotMs: snapshotMs,
+        offices: extra.offices !== undefined ? extra.offices : (snap.offices || []).length,
+        agents: extra.agents !== undefined ? extra.agents : ((snap.stats && snap.stats.agents) || 0),
+        sessions: extra.sessions || 0, feed: extra.feed || 0, mode: getMode()
+      });
       return;
     }
 
@@ -198,6 +247,7 @@ function createBridgeServer(options = {}) {
 
     if (pathname === '/api/events') {
       if (method !== 'GET') { sendError(res, 405, 'method not allowed'); return; }
+      if (clients.size >= MAX_SSE_CLIENTS) { sendError(res, 503, 'too many clients'); return; }
       res.writeHead(200, headers({
         'Content-Type': 'text/event-stream; charset=utf-8',
         'Cache-Control': 'no-cache, no-transform',
@@ -217,7 +267,10 @@ function createBridgeServer(options = {}) {
       clients.set(res, heartbeat);
       res.on('close', cleanup);
       res.on('error', cleanup);
-      try { sendSse(res, 'state', getSnapshot()); } catch { cleanup(); }
+      try {
+        const json = snapshotJson(false);
+        if (json) sendSseJson(res, 'state', json); else sendSseJson(res, 'state', lastPayload || '{}');
+      } catch { cleanup(); }
       onClientChange(clients.size);
       return;
     }
@@ -225,8 +278,14 @@ function createBridgeServer(options = {}) {
     if (pathname === '/api/mode') {
       if (method !== 'POST') { sendError(res, 405, 'method not allowed'); return; }
       const origin = req.headers.origin;
-      if (origin && origin !== `http://${host}`) { sendError(res, 403, 'origin not allowed'); return; }
+      const site = req.headers['sec-fetch-site'];
+      const expectedOrigin = `http://${host}`;
+      const originOk = origin ? origin === expectedOrigin : site === 'same-origin';
+      if (!originOk) { sendError(res, 403, 'origin not allowed'); return; }
+      const ctype = String(req.headers['content-type'] || '').toLowerCase();
+      if (!ctype.includes('application/json')) { sendError(res, 415, 'content-type must be application/json'); return; }
       if (typeof setMode !== 'function') { sendError(res, 501, 'mode switching unavailable'); return; }
+      if (Date.now() - lastModeAt < 250) { sendError(res, 429, 'too fast'); return; }
       let body;
       try {
         body = JSON.parse(await readBody(req, 512));
@@ -236,6 +295,7 @@ function createBridgeServer(options = {}) {
       }
       const mode = body && body.mode;
       if (mode !== 'live' && mode !== 'demo') { sendError(res, 400, 'invalid mode'); return; }
+      lastModeAt = Date.now();
       try {
         await setMode(mode);
       } catch {
@@ -247,6 +307,28 @@ function createBridgeServer(options = {}) {
       return;
     }
 
+    if (pathname === '/api/reset') {
+      if (method !== 'POST') { sendError(res, 405, 'method not allowed'); return; }
+      const origin = req.headers.origin;
+      const site = req.headers['sec-fetch-site'];
+      const originOk = origin ? origin === `http://${host}` : site === 'same-origin';
+      if (!originOk) { sendError(res, 403, 'origin not allowed'); return; }
+      const ctype = String(req.headers['content-type'] || '').toLowerCase();
+      if (!ctype.includes('application/json')) { sendError(res, 415, 'content-type must be application/json'); return; }
+      if (typeof options.onReset !== 'function') { sendError(res, 501, 'reset unavailable'); return; }
+      try {
+        const raw = await readBody(req, 512);
+        if (raw && raw.trim()) JSON.parse(raw);
+      } catch (err) {
+        sendError(res, err && err.status === 413 ? 413 : 400, err && err.status === 413 ? 'body too large' : 'invalid body');
+        return;
+      }
+      try { await options.onReset(); } catch { sendError(res, 500, 'could not reset office'); return; }
+      sendJson(res, 200, { ok: true });
+      schemeBroadcast();
+      return;
+    }
+
     if (pathname.startsWith('/api/')) { sendError(res, 404, 'not found'); return; }
 
     if (method !== 'GET' && method !== 'HEAD') { sendError(res, 405, 'method not allowed'); return; }
@@ -254,7 +336,7 @@ function createBridgeServer(options = {}) {
   }
 
   function schemeBroadcast() {
-    if (clients.size) broadcastNow();
+    if (clients.size) broadcastNow(true);
   }
 
   server = http.createServer((req, res) => {
@@ -303,7 +385,7 @@ function createBridgeServer(options = {}) {
   return {
     start,
     close,
-    broadcast: broadcastNow,
+    broadcast: () => broadcastNow(true),
     get clientCount() { return clients.size; },
     get port() { return port; },
     get server() { return server; }

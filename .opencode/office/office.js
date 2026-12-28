@@ -262,16 +262,41 @@ async function main(argv = process.argv.slice(2)) {
     log,
     getMode: () => mode,
     getSnapshot: () => (mode === 'demo' ? demoModel : liveModel).snapshot(),
+    getMetrics: () => {
+      const m = mode === 'demo' ? demoModel : liveModel;
+      const dirs = new Set();
+      for (const s of m.sessions.values()) if (!s.archived) dirs.add(s.directory || 'Sin proyecto');
+      return { sessions: m.sessions.size, feed: m.feed.size, source: m.source, connected: Boolean(m.connected), offices: dirs.size, agents: m.sessions.size };
+    },
     subscribe: (fn) => { listeners.add(fn); return () => listeners.delete(fn); },
     setMode: async (next) => {
       if (next === mode) return;
       if (next === 'demo') {
         mode = 'demo';
         liveClient.stop();
+        liveModel.setConnection({ connected: false, source: 'live' });
         demo.startAuto();
       } else {
         mode = 'live';
         demo.stopAuto();
+        liveModel.setConnection({ connected: false, source: 'live' });
+        liveClient.start();
+      }
+      notify();
+    },
+    onReset: async () => {
+      if (mode === 'demo') {
+        demo.stopAuto();
+        demoModel.reset({ source: 'demo' });
+        demoModel.bumpGeneration();
+        demo.initialized = false; demo.step = 0; demo.employees.clear(); demo.usage.clear();
+        demo.init();
+        demo.startAuto();
+      } else {
+        liveClient.stop();
+        liveModel.reset({ source: 'live' });
+        liveModel.bumpGeneration();
+        liveModel.setConnection({ connected: false, source: 'live' });
         liveClient.start();
       }
       notify();
@@ -341,9 +366,12 @@ async function main(argv = process.argv.slice(2)) {
   log('  Cerrar : Ctrl+C');
   if (args.noOpen) log('  (servidor activo hasta Ctrl+C)');
 
-  // Periodic housekeeping for transient actions that never got their end event.
+  // Periodic housekeeping for stale tools/sessions even when no client polls snapshots.
   const housekeeping = setInterval(() => {
-    if (mode === 'live' && liveModel.expire()) notify();
+    if (mode !== 'live') return;
+    const expired = liveModel.expire();
+    const pruned = liveModel.housekeep();
+    if (expired || pruned) notify();
   }, 1500);
   if (housekeeping.unref) housekeeping.unref();
 }

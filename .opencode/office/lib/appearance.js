@@ -33,7 +33,9 @@ function mulberry32(seed) {
   };
 }
 
-const SKIN = ['#f6d2ae', '#eab88f', '#d79a6c', '#b97a4f', '#96603d', '#70472c', '#4f3222'];
+const SKIN_LIGHT = ['#f6d2ae', '#f3cfae', '#f1c7a2', '#eab88f', '#e6b48a', '#f0c9a5', '#f7d7b8'];
+const SKIN_TAN = ['#d79a6c', '#b97a4f', '#96603d', '#70472c', '#4f3222'];
+const SKIN = [...SKIN_LIGHT, ...SKIN_TAN];
 const HAIR = ['#221711', '#3b2416', '#5a351c', '#8a5524', '#c18a45', '#e0c27a', '#8f8f99', '#b23a2e', '#2e3a59'];
 const SHIRTS = [
   '#3f7cac', '#c0504d', '#4f9d69', '#d08a2e', '#7a5ca8', '#2f8f8a',
@@ -69,7 +71,10 @@ function appearanceFor(seed, role = 'employee') {
   const roleKey = ROLE_DEFAULTS[role] ? role : 'employee';
   const defs = ROLE_DEFAULTS[roleKey];
 
-  const skin = pick(rng, SKIN);
+  const skinRoll = rng();
+  const skin = skinRoll < 0.84
+    ? SKIN_LIGHT[Math.floor(rng() * SKIN_LIGHT.length) % SKIN_LIGHT.length]
+    : SKIN_TAN[Math.floor(rng() * SKIN_TAN.length) % SKIN_TAN.length];
   const hairColor = pick(rng, HAIR);
   let hairStyle = pick(rng, HAIR_STYLES);
   let hat = null;
@@ -127,4 +132,4 @@ function appearanceFor(seed, role = 'employee') {
   };
 }
 
-module.exports = { hashString, mulberry32, appearanceFor, SKIN, HAIR, SHIRTS };
+module.exports = { hashString, mulberry32, appearanceFor, SKIN, SKIN_LIGHT, SKIN_TAN, HAIR, SHIRTS };

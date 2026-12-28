@@ -2,7 +2,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { hashString, mulberry32, appearanceFor, SKIN, HAIR, SHIRTS } = require('../lib/appearance');
+const { hashString, mulberry32, appearanceFor, SKIN, SKIN_LIGHT, SKIN_TAN, HAIR, SHIRTS } = require('../lib/appearance');
 
 test('hashString and PRNG are deterministic', () => {
   assert.equal(hashString('agent-1'), hashString('agent-1'));
@@ -66,4 +66,13 @@ test('palettes are valid hex colors and roles stay inside palettes', () => {
   }
   assert.ok(Number.isInteger(app.height) && app.height >= 0 && app.height <= 2);
   assert.ok(Number.isInteger(app.seed));
+});
+
+test('skin tones are mostly light with some diversity', () => {
+  const apps = Array.from({ length: 400 }, (_, i) => appearanceFor('skin:' + i, 'employee'));
+  const light = apps.filter((a) => SKIN_LIGHT.includes(a.skin)).length;
+  const tan = apps.filter((a) => SKIN_TAN.includes(a.skin)).length;
+  assert.ok(light / apps.length >= 0.72, 'light skin majority: ' + light + '/' + apps.length);
+  assert.ok(tan >= 10, 'some diverse skin tones: ' + tan);
+  assert.equal(light + tan, apps.length);
 });

@@ -2,13 +2,23 @@
 (function () {
   'use strict';
 
+  // Trusted Types policy matching the server CSP (trusted-types office).
+  let ttPolicy = null;
+  try {
+    if (typeof window !== 'undefined' && window.trustedTypes && typeof window.trustedTypes.createPolicy === 'function') {
+      ttPolicy = window.trustedTypes.createPolicy('office', { createHTML: (value) => String(value) });
+    }
+  } catch { ttPolicy = null; }
+  function trustedHtml(value) { return ttPolicy ? ttPolicy.createHTML(String(value)) : String(value); }
+
   const PF = window.PixelFont;
   const SP = window.PixelSprites;
   const CW = 1200;
   const CH = 675;
-  const THEMES = ['day', 'dusk', 'night'];
-  const THEME_LABELS = { day: 'DÍA', dusk: 'ATARDECER', night: 'NOCHE' };
+  const THEMES = ['day', 'dusk', 'night', 'auto'];
+  const THEME_LABELS = { day: 'DÍA', dusk: 'ATARDECER', night: 'NOCHE', auto: 'AUTO' };
   const MODELS = ['clasica', 'moderna', 'loft'];
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const IDLE_LABELS = {
     coffee: 'tomando café', drink: 'tomando agua', eat: 'comiendo algo', read: 'leyendo',
     nap: 'durmiendo una siesta', chat: 'conversando', phone: 'hablando por celular',
@@ -25,9 +35,12 @@
   let state = { source: 'live', connected: false, error: null, offices: [], defaultOfficeId: null, stats: {}, updatedAt: 0 };
   let selectedOfficeId = null;
   let selectedAgentId = null;
+  let selectedZone = null;
+  let themeMode = 'day';
   let themeKey = 'day';
   let labelsOn = true;
   let paused = false;
+  let pausedOffices = new Set();
   let pendingState = null;
   let modelKey = 'clasica';
   let closeup = null;
@@ -36,11 +49,49 @@
   let eventSourceOk = false;
   let started = false;
   let demoRequestedByUrl = false;
+  let feedFilter = 'all';
+  let searchQuery = '';
+  let soundOn = false;
+  let debugMetrics = false;
+  let serverMetrics = null;
+  let audioCtx = null;
+  let lastFocusBeforeModal = null;
+  let suppressClickUntil = 0;
+  let dragState = null;
+  let dragMoved = false;
+  let photoMode = false;
+  let canvasFocus = null;
+  let saveViewTimer = 0;
+  let closeupLastRender = 0;
+  const view = { zoom: 1, panX: 0, panY: 0 };
+  const pendingQuery = { office: null, agent: null };
   const sigs = {};
   const registry = new Map();
 
   const $ = (id) => document.getElementById(id);
   const els = {};
+
+  function announce(message) {
+    const el = document.getElementById('a11yStatus');
+    if (!el || !message) return;
+    el.textContent = '';
+    setTimeout(() => { el.textContent = String(message); }, 30);
+  }
+  function setTextIfChanged(el, value) {
+    if (!el) return;
+    const v = value === null || value === undefined ? '' : String(value);
+    if (el._officeText === v) return;
+    el._officeText = v;
+    el.textContent = v;
+  }
+  function focusKeyFor(node) {
+    if (!node || !node.getAttribute) return null;
+    for (const attr of ['data-agent-id', 'data-office-id', 'data-closeup-boss', 'data-closeup-agent', 'data-closeup-supreme']) {
+      if (node.hasAttribute(attr)) return '[' + attr + '="' + String(node.getAttribute(attr)).replace(/"/g, '\\"') + '"]';
+    }
+    if (node.id) return '#' + (window.CSS && CSS.escape ? CSS.escape(node.id) : node.id);
+    return null;
+  }
 
   function hashAccent(id) {
     let h = 0;
@@ -71,6 +122,144 @@
   }
 
   function shortKind(kind) { return KIND_SHORT[kind] || 'TRB'; }
+  function resolveAutoTheme() {
+    const h = new Date().getHours();
+    if (h >= 7 && h < 17) return 'day';
+    if (h >= 17 && h < 20) return 'dusk';
+    return 'night';
+  }
+  function loadStored(key, fallback) {
+    try { const v = localStorage.getItem(key); return v === null ? fallback : v; } catch { return fallback; }
+  }
+  function saveStored(key, value) { try { localStorage.setItem(key, value); } catch { /* ignore */ } }
+  function updatePauseButton() {
+    if (!els.btnPause) return;
+    els.btnPause.textContent = paused ? 'REANUDAR' : 'PAUSA';
+    els.btnPause.setAttribute('aria-pressed', paused ? 'true' : 'false');
+    if (els.closeupPause) {
+      els.closeupPause.textContent = paused ? 'REANUDAR' : 'PAUSA';
+      els.closeupPause.setAttribute('aria-pressed', paused ? 'true' : 'false');
+    }
+  }
+  function setPaused(on, skipMap) {
+    paused = Boolean(on);
+    if (!skipMap && selectedOfficeId) {
+      if (paused) pausedOffices.add(selectedOfficeId); else pausedOffices.delete(selectedOfficeId);
+    }
+    if (renderer) renderer.setPaused(paused);
+    updatePauseButton();
+    if (!paused && pendingState) {
+      const next = pendingState;
+      pendingState = null;
+      applyIncoming(next, true);
+    }
+    if (closeup) updateCloseup();
+  }
+  function syncPauseForOffice() {
+    paused = selectedOfficeId ? pausedOffices.has(selectedOfficeId) : false;
+    if (renderer) renderer.setPaused(paused);
+    updatePauseButton();
+    if (!paused && pendingState) {
+      const next = pendingState;
+      pendingState = null;
+      applyIncoming(next, true);
+    }
+  }
+  function ensureAudio() {
+    if (!audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      audioCtx = new AC();
+    }
+    if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+    return audioCtx;
+  }
+  function beep(freq, dur, delay) {
+    if (!soundOn) return;
+    const ac = ensureAudio(); if (!ac) return;
+    try {
+      const t0 = ac.currentTime + (delay || 0);
+      const o = ac.createOscillator(); const g = ac.createGain();
+      o.type = 'square'; o.frequency.value = freq;
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(0.05, t0 + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      o.connect(g); g.connect(ac.destination); o.start(t0); o.stop(t0 + dur + 0.03);
+    } catch { /* ignore */ }
+  }
+  function setSound(on) {
+    soundOn = Boolean(on);
+    if (soundOn) ensureAudio();
+    if (els.btnSound) {
+      els.btnSound.textContent = 'SON: ' + (soundOn ? 'SÍ' : 'NO');
+      els.btnSound.setAttribute('aria-pressed', soundOn ? 'true' : 'false');
+    }
+    saveStored('opencode-office-sound', soundOn ? '1' : '0');
+    if (soundOn) beep(880, 0.09, 0);
+  }
+  function clampView() {
+    const cw = (els.canvas && els.canvas.clientWidth) || CW;
+    const ch = (els.canvas && els.canvas.clientHeight) || CH;
+    view.zoom = clamp(view.zoom, 1, 3.2);
+    if (view.zoom <= 1.001) { view.zoom = 1; view.panX = 0; view.panY = 0; return; }
+    const minX = cw - cw * view.zoom; const minY = ch - ch * view.zoom;
+    view.panX = clamp(view.panX, minX, 0);
+    view.panY = clamp(view.panY, minY, 0);
+  }
+  function saveViewSoon() {
+    clearTimeout(saveViewTimer);
+    saveViewTimer = setTimeout(() => { saveStored('opencode-office-view', JSON.stringify(view)); }, 260);
+  }
+  function applyView(save) {
+    if (!els.canvas) return;
+    clampView();
+    els.canvas.style.transform = `translate(${Math.round(view.panX)}px, ${Math.round(view.panY)}px) scale(${view.zoom})`;
+    if (els.stageWrap) els.stageWrap.classList.toggle('is-zoomed', view.zoom > 1.01);
+    if (els.btnZoomReset) els.btnZoomReset.textContent = Math.round(view.zoom * 100) + '%';
+    if (save === true) saveStored('opencode-office-view', JSON.stringify(view));
+  }
+  function panViewBy(dx, dy) {
+    if (view.zoom <= 1.001) return false;
+    view.panX += dx; view.panY += dy;
+    applyView(false); saveViewSoon(); return true;
+  }
+  function zoomCanvasAt(clientX, clientY, factor) {
+    const rect = els.canvas.getBoundingClientRect();
+    const baseLeft = rect.left - view.panX; const baseTop = rect.top - view.panY;
+    const ox = clientX - baseLeft; const oy = clientY - baseTop;
+    const imgX = (ox - view.panX) / view.zoom; const imgY = (oy - view.panY) / view.zoom;
+    const nextZoom = clamp(view.zoom * factor, 1, 3.2);
+    view.zoom = nextZoom;
+    view.panX = ox - imgX * nextZoom; view.panY = oy - imgY * nextZoom;
+    applyView(false); saveViewSoon();
+  }
+  function resetView() { view.zoom = 1; view.panX = 0; view.panY = 0; applyView(false); saveViewSoon(); }
+  function focusCanvasPoint(lx, ly, zoom) {
+    const baseW = els.canvas.clientWidth || CW; const baseH = els.canvas.clientHeight || CH;
+    const wrap = els.stageWrap.getBoundingClientRect();
+    const ww = wrap.width - 12; const wh = wrap.height - 12;
+    view.zoom = clamp(zoom || 2.1, 1, 3.2);
+    view.panX = ww / 2 - (lx / CW) * baseW * view.zoom;
+    view.panY = wh / 2 - (ly / CH) * baseH * view.zoom;
+    applyView(false); saveViewSoon();
+  }
+  function focusAgentOnCanvas(agentId) {
+    if (!renderer) return;
+    const hit = renderer.hitboxes.find((h) => h.id === agentId && (h.type === 'agent' || h.type === 'boss'));
+    if (hit) focusCanvasPoint(hit.x + hit.w / 2, hit.y + hit.h / 2, 2.1);
+  }
+  function syncUrl() {
+    try {
+      const url = new URL(window.location.href);
+      url.searchParams.delete('demo');
+      if (selectedOfficeId) url.searchParams.set('office', selectedOfficeId);
+      if (selectedAgentId) url.searchParams.set('agent', selectedAgentId); else url.searchParams.delete('agent');
+      url.searchParams.set('model', modelKey);
+      url.searchParams.set('theme', themeMode);
+      window.history.replaceState(null, '', url.toString());
+    } catch { /* ignore */ }
+  }
+  function refreshCloseup() { if (closeup) updateCloseup(); }
 
   function currentOffice() {
     if (!state.offices || !state.offices.length) return null;
@@ -97,11 +286,16 @@
       if (cv.getAttribute('data-portrait') === 'supreme') continue;
       const app = registry.get(cv.getAttribute('data-portrait'));
       if (!app) continue;
+      const ckey = [themeKey, app.role, app.seed, app.skin, app.shirt, app.accent, app.hairColor, app.hairStyle, app.hat, app.glasses, app.suit, app.capColor, app.eyeColor].join('|');
+      if (cv._paintedKey === ckey) continue;
       cv.width = 48; cv.height = 52;
       if (SP && SP.drawPortrait) SP.drawPortrait(cv, app, themeKey);
+      cv._paintedKey = ckey;
     }
     const phones = (root || document).querySelectorAll('canvas[data-phone]');
     for (const cv of phones) {
+      if (cv._paintedPhone) continue;
+      cv._paintedPhone = true;
       cv.width = 48; cv.height = 52;
       const ctx = cv.getContext('2d');
       ctx.imageSmoothingEnabled = false;
@@ -118,7 +312,12 @@
     if (!el) return false;
     if (sigKey && sigs[sigKey] === sigValue) return false;
     if (sigKey) sigs[sigKey] = sigValue;
-    el.innerHTML = html;
+    const active = document.activeElement;
+    const focusSel = active && active !== document.body && el.contains(active) ? focusKeyFor(active) : null;
+    el.innerHTML = trustedHtml(html);
+    if (focusSel) {
+      try { const next = el.querySelector(focusSel); if (next && next.focus) next.focus({ preventScroll: true }); } catch { /* ignore */ }
+    }
     return true;
   }
 
@@ -160,9 +359,9 @@
 
   function renderTabs() {
     const offices = state.offices || [];
-    const html = offices.map((o) => {
+    const html = offices.map((o, idx) => {
       const active = o.id === selectedOfficeId;
-      return `<button class="office-tab ${active ? 'active' : ''}" role="tab" aria-selected="${active ? 'true' : 'false'}" data-office-id="${esc(o.id)}" title="${esc(o.directory)}">
+      return `<button class="office-tab ${active ? 'active' : ''}" id="officeTab-${idx}" role="tab" aria-selected="${active ? 'true' : 'false'}" aria-controls="stagePanel" tabindex="${active ? '0' : '-1'}" data-office-id="${esc(o.id)}" title="${esc(o.directory)}">
         <span class="office-dot ${o.active ? 'on' : ''}"></span>
         <span class="office-tab-name">${esc(o.name)}</span>
         <span class="office-tab-meta">${o.active ? esc(o.activeCount) + ' activos' : 'en pausa'}</span>
@@ -210,6 +409,7 @@
   function renderSidePanels(office) {
     if (!office) {
       els.teamCount.textContent = '';
+      if (els.searchStatus) els.searchStatus.textContent = '';
       setHtml(els.supremeCard, '<div class="side-placeholder"><div class="eyebrow">JEFE</div><p>Sin sesiones todavía.</p></div>', 'supreme', 'empty');
       setHtml(els.bossList, '<div class="side-placeholder"><p>Cuando OpenCode empiece a trabajar, aquí verás a cada modelo con su equipo de agentes.</p></div>', 'boss', 'empty');
       setHtml(els.detail, '<div class="detail-empty"><div class="eyebrow">DETALLE</div><p>Sin personajes que mostrar. Prueba el modo demo o abre OpenCode.</p></div>', 'detail', 'empty');
@@ -221,10 +421,16 @@
     const supHtml = renderSupreme(office);
     setHtml(els.supremeCard, supHtml, 'supreme', supHtml);
 
-    const bossHtml = (office.bosses || []).map((boss) => {
+    const allBosses = office.bosses || [];
+    const shownBosses = allBosses.slice(0, 4);
+    let searchMatches = 0;
+    const bossHtml = shownBosses.map((boss) => {
       const accent = hashAccent(boss.id);
-      const agents = bossAgents(office, boss);
-      const hidden = Math.max(0, (boss.totalAgents || 0) - agents.length);
+      const q = searchQuery.trim().toLowerCase();
+      const agentsAll = bossAgents(office, boss);
+      const agents = q ? agentsAll.filter((a) => [a.firstName, a.name, a.cargo, a.action && a.action.line].filter(Boolean).join(' ').toLowerCase().includes(q)) : agentsAll;
+      if (q) searchMatches += agents.length;
+      const hidden = Math.max(0, (boss.totalAgents || 0) - agentsAll.length);
       const pct = boss.totalAgents ? Math.round((boss.activeAgents / boss.totalAgents) * 100) : 0;
       const statusText = boss.activeAgents > 0 ? `${boss.activeAgents} activo${boss.activeAgents === 1 ? '' : 's'} · ${boss.totalAgents} agente${boss.totalAgents === 1 ? '' : 's'}` : `Disponible · ${boss.totalAgents} agente${boss.totalAgents === 1 ? '' : 's'}`;
       const bossPerson = boss.firstName || boss.name;
@@ -242,23 +448,39 @@
         </div>
         <div class="agent-list">
           ${agents.map((a) => agentRowHtml(a, accent, selectedAgentId)).join('')}
-          ${hidden > 0 ? `<div class="more-note">+${esc(hidden)} agente${hidden === 1 ? '' : 's'} en otra sala</div>` : ''}
-          ${agents.length === 0 && hidden === 0 ? '<div class="more-note">Sin agentes visibles</div>' : ''}
+          ${hidden > 0 && !q ? `<div class="more-note">+${esc(hidden)} agente${hidden === 1 ? '' : 's'} en otra sala</div>` : ''}
+          ${q && agents.length === 0 ? '<div class="more-note">Sin coincidencias</div>' : ''}
+          ${agents.length === 0 && hidden === 0 && !q ? '<div class="more-note">Sin agentes visibles</div>' : ''}
         </div>
       </div>`;
     }).join('') || '<div class="more-note">Sin jefes en esta oficina</div>';
+    const extraBossesNote = allBosses.length > shownBosses.length ? `<div class="more-note">+${allBosses.length - shownBosses.length} jefe${allBosses.length - shownBosses.length === 1 ? '' : 's'} más en el panel de la oficina</div>` : '';
+    const bossHtmlFull = bossHtml + extraBossesNote;
     if (els.bossList.scrollTop) {
       const top = els.bossList.scrollTop;
-      const changed = setHtml(els.bossList, bossHtml, 'boss', bossHtml);
+      const changed = setHtml(els.bossList, bossHtmlFull, 'boss', bossHtmlFull);
       if (changed) els.bossList.scrollTop = top;
     } else {
-      setHtml(els.bossList, bossHtml, 'boss', bossHtml);
+      setHtml(els.bossList, bossHtmlFull, 'boss', bossHtmlFull);
     }
-    els.teamCount.textContent = `${office.bosses.length} jefes · ${office.agentCount} agentes`;
+    els.teamCount.textContent = `${allBosses.length} jefes · ${office.agentCount} agentes`;
+    if (els.searchStatus) els.searchStatus.textContent = searchQuery.trim() ? `${searchMatches} agente${searchMatches === 1 ? '' : 's'} coincide${searchMatches === 1 ? '' : 'n'}` : '';
 
     // detail card
     const agent = currentAgent(office);
     let detailHtml;
+    if (selectedZone && renderer) {
+      const z = renderer.zoneSummary(selectedZone);
+      detailHtml = `<div class="zone-detail">
+        <div class="eyebrow">ZONA</div>
+        <strong>${esc(z.label)}</strong>
+        <div>${esc(z.line)}</div>
+        ${z.names && z.names.length ? `<ul class="recent-list">${z.names.map((n) => `<li><span class="status-dot on"></span><span>${esc(n)}</span></li>`).join('')}</ul>` : ''}
+        <div class="muted small">Clic de nuevo en la zona para quitar el foco.</div>
+      </div>`;
+      setHtml(els.detail, detailHtml, 'detail', detailHtml);
+      return;
+    }
     if (!agent) {
       detailHtml = `<div class="detail-empty">
         <div class="eyebrow">DETALLE</div>
@@ -309,7 +531,15 @@
 
   function renderFeed(office) {
     if (!office) { setHtml(els.feed, '', 'feed', ''); return; }
-    const items = office.feed || [];
+    const allItems = office.feed || [];
+    const match = (f) => {
+      if (feedFilter === 'all') return true;
+      if (feedFilter === 'running') return f.status === 'running';
+      if (feedFilter === 'failed') return f.status === 'failed';
+      if (feedFilter === 'done') return f.status !== 'running' && f.status !== 'failed';
+      return true;
+    };
+    const items = allItems.filter(match);
     const agentById = new Map((office.agents || []).map((a) => [a.sessionID, a]));
     const html = items.map((f) => {
       const accent = hashAccent(f.bossID || f.model);
@@ -325,8 +555,43 @@
         <span class="pill kind-${esc(f.kind)} status-${esc(f.status)}">${esc(f.status === 'running' ? '...' : f.status === 'failed' ? '!' : 'OK')}</span>
       </button></li>`;
     }).join('');
-    setHtml(els.feed, html || '<li class="feed-empty">Sin acciones todavía. Cuando el equipo trabaje, aparecerán aquí.</li>', 'feed', html);
-    els.feedCount.textContent = items.length ? `${items.length} recientes` : '';
+    setHtml(els.feed, html || `<li class="feed-empty">${allItems.length ? 'Sin acciones para este filtro.' : 'Sin acciones todavía. Cuando el equipo trabaje, aparecerán aquí.'}</li>`, 'feed', html);
+    if (els.feedCount) els.feedCount.textContent = allItems.length ? `${items.length}/${allItems.length} recientes` : '';
+  }
+
+  function renderMetrics(office) {
+    if (!els.metricsCard) return;
+    const bosses = (office && office.bosses) || [];
+    const agents = (office && office.agents) || [];
+    const tokens = bosses.reduce((n, b) => n + Number(b.tokens || 0), 0);
+    const cost = bosses.reduce((n, b) => n + Number(b.cost || 0), 0);
+    const running = agents.filter((a) => a.status === 'running' && a.action);
+    const stuck = running.filter((a) => a.action && a.action.startedAt && Date.now() - a.action.startedAt > 30000);
+    const modelsHtml = bosses.map((b) => `<span><b>${esc(b.name)}</b><span>${esc(fmtCompact(b.tokens))} tok · $${Number(b.cost || 0).toFixed(4)}</span></span>`).join('');
+    let debugHtml = '';
+    if (debugMetrics) {
+      const sm = serverMetrics;
+      const mem = (window.performance && performance.memory) ? performance.memory : null;
+      debugHtml = `<div class="metric wide"><span>servidor</span><b>${sm ? esc((sm.rssBytes / 1048576).toFixed(1) + ' MB rss · ' + sm.sessions + ' ses · ' + sm.lastSnapshotBytes + ' B snap') : '…'}</b></div>`
+        + (mem ? `<div class="metric wide"><span>navegador</span><b>${esc((mem.usedJSHeapSize / 1048576).toFixed(1) + ' MB heap')}</b></div>` : '');
+    }
+    const html = `<div class="metric"><span>Activos</span><b>${running.length}/${agents.length}</b></div>
+      <div class="metric"><span>Tokens</span><b>${esc(fmtCompact(tokens))}</b></div>
+      <div class="metric"><span>Costo</span><b>$${cost.toFixed(4)}</b></div>
+      <div class="metric ${stuck.length ? 'warn' : ''}"><span>Largas +30s</span><b>${stuck.length}</b></div>
+      ${modelsHtml ? `<div class="metric-models">${modelsHtml}</div>` : ''}
+      ${stuck.length ? `<div class="metric wide warn"><span>Alerta</span><b>${esc((stuck[0].firstName || stuck[0].name) + ': ' + ((stuck[0].action && stuck[0].action.line) || 'acción larga'))}</b></div>` : ''}
+      ${debugHtml}`;
+    setHtml(els.metricsCard, html, 'metrics', html);
+  }
+
+  async function fetchServerMetrics() {
+    try {
+      const res = await fetch('/api/metrics', { cache: 'no-store' });
+      if (!res.ok) return;
+      serverMetrics = await res.json();
+      if (debugMetrics) renderMetrics(currentOffice());
+    } catch { /* ignore */ }
   }
 
   function renderEmpty(office) {
@@ -359,6 +624,7 @@
     renderTabs();
     renderSidePanels(office);
     renderFeed(office);
+    renderMetrics(office);
     renderEmpty(office);
     renderStatus();
     paintPortraits(document);
@@ -378,8 +644,10 @@
     renderer.setLabels(labelsOn);
     renderer.setPaused(paused);
     renderer.setSelected(selectedAgentId);
+    renderer.setSelectedZone(selectedZone);
     renderer.setOffice(office);
     updateChrome(office);
+    if (closeup) updateCloseup();
   }
 
   // ----------------------------------------------------------------- actions
@@ -388,14 +656,33 @@
     if (!state.offices.some((o) => o.id === id)) return;
     selectedOfficeId = id;
     selectedAgentId = null;
+    selectedZone = null;
+    if (renderer) { renderer.setSelected(null); renderer.setSelectedZone(null); }
+    if (selectedZone) selectedZone = null;
+    syncPauseForOffice();
     updateAll();
+    syncUrl();
+    refreshCloseup();
   }
 
   function selectAgent(id) {
     selectedAgentId = id || null;
+    if (selectedAgentId) selectedZone = null;
     const office = currentOffice();
     renderer.setSelected(selectedAgentId);
+    renderer.setSelectedZone(selectedZone);
     if (office) { renderSidePanels(office); updateChrome(office); }
+    syncUrl();
+    refreshCloseup();
+  }
+
+  function selectZone(zone) {
+    selectedZone = zone || null;
+    if (selectedZone) { selectedAgentId = null; renderer.setSelected(null); }
+    renderer.setSelectedZone(selectedZone);
+    const office = currentOffice();
+    if (office) { renderSidePanels(office); updateChrome(office); }
+    refreshCloseup();
   }
 
   function cycleOffice(delta) {
@@ -406,18 +693,22 @@
     selectOffice(offices[next].id);
   }
 
-  function setTheme(key) {
-    if (!THEMES.includes(key)) return;
-    themeKey = key;
-    renderer.setTheme(themeKey);
-    if (els.btnTheme) els.btnTheme.textContent = 'TEMA: ' + THEME_LABELS[themeKey];
-    try { localStorage.setItem('opencode-office-theme', themeKey); } catch { /* ignore */ }
+  function applyTheme(mode, persist) {
+    if (!THEMES.includes(mode)) return;
+    themeMode = mode;
+    themeKey = mode === 'auto' ? resolveAutoTheme() : mode;
+    if (renderer) renderer.setTheme(themeKey);
+    if (els.btnTheme) els.btnTheme.textContent = 'TEMA: ' + THEME_LABELS[mode] + (mode === 'auto' ? ' (' + THEME_LABELS[themeKey] + ')' : '');
+    if (persist !== false) saveStored('opencode-office-theme', mode);
     paintPortraits(document);
+    refreshCloseup();
+    syncUrl();
   }
+  function setTheme(key) { applyTheme(key, true); }
 
   function cycleTheme() {
-    const idx = THEMES.indexOf(themeKey);
-    setTheme(THEMES[(idx + 1) % THEMES.length]);
+    const idx = THEMES.indexOf(themeMode);
+    applyTheme(THEMES[(idx + 1) % THEMES.length], true);
   }
 
   function setLabels(on) {
@@ -427,20 +718,7 @@
       els.btnLabels.textContent = 'ETIQUETAS: ' + (labelsOn ? 'SÍ' : 'NO');
       els.btnLabels.setAttribute('aria-pressed', labelsOn ? 'true' : 'false');
     }
-  }
-
-  function setPaused(on) {
-    paused = Boolean(on);
-    renderer.setPaused(paused);
-    if (els.btnPause) {
-      els.btnPause.textContent = paused ? 'REANUDAR' : 'PAUSA';
-      els.btnPause.setAttribute('aria-pressed', paused ? 'true' : 'false');
-    }
-    if (!paused && pendingState) {
-      const next = pendingState;
-      pendingState = null;
-      applyIncoming(next, true);
-    }
+    saveStored('opencode-office-labels', labelsOn ? '1' : '0');
   }
 
   async function switchMode(mode) {
@@ -470,12 +748,24 @@
     if (!incoming || typeof incoming !== 'object' || !Array.isArray(incoming.offices)) return;
     if (!force && paused) { pendingState = incoming; return; }
     if (!force && incoming.source === state.source && incoming.updatedAt < state.updatedAt) return;
+    const prevOffice = currentOffice();
+    const prevPrompt = prevOffice && prevOffice.supreme ? prevOffice.supreme.prompt : '';
+    const prevFailed = new Set();
+    for (const o of state.offices || []) for (const f of o.feed || []) if (f.status === 'failed') prevFailed.add(o.id + ':' + f.key);
     state = incoming;
+    if (pendingQuery.office && state.offices.some((o) => o.id === pendingQuery.office)) {
+      selectedOfficeId = pendingQuery.office; pendingQuery.office = null; selectedAgentId = null;
+    }
     if (!selectedOfficeId || !state.offices.some((o) => o.id === selectedOfficeId)) {
       selectedOfficeId = state.offices.some((o) => o.id === state.defaultOfficeId)
         ? state.defaultOfficeId
         : (state.offices[0] ? state.offices[0].id : null);
       selectedAgentId = null;
+    }
+    if (pendingQuery.agent) {
+      const off = state.offices.find((o) => o.id === selectedOfficeId);
+      if (off && (off.agents || []).some((a) => a.id === pendingQuery.agent)) selectedAgentId = pendingQuery.agent;
+      pendingQuery.agent = null;
     }
     if (selectedAgentId) {
       const office = currentOffice();
@@ -491,6 +781,22 @@
         return;
       }
     }
+    const nextOffice = currentOffice();
+    const nextPrompt = nextOffice && nextOffice.supreme ? nextOffice.supreme.prompt : '';
+    let newFailed = false;
+    if (!prevFailed.size) {
+      for (const o of state.offices || []) {
+        if (o.id !== selectedOfficeId) continue;
+        if ((o.feed || []).some((f) => f.status === 'failed')) newFailed = true;
+      }
+    } else {
+      for (const o of state.offices || []) {
+        if (o.id !== selectedOfficeId) continue;
+        for (const f of o.feed || []) if (f.status === 'failed' && !prevFailed.has(o.id + ':' + f.key)) newFailed = true;
+      }
+    }
+    if (prevPrompt && nextPrompt && prevPrompt !== nextPrompt) { beep(660, 0.12, 0); beep(880, 0.14, 0.14); }
+    if (newFailed) beep(220, 0.22, 0);
     updateAll();
   }
 
@@ -524,6 +830,11 @@
     const detail = document.createElement('span');
     detail.textContent = hit.detail || '';
     tip.append(title, detail);
+    if (hit.sub) {
+      const sub = document.createElement('small');
+      sub.textContent = hit.sub;
+      tip.append(sub);
+    }
     tip.hidden = false;
     const wrapRect = els.stageWrap.getBoundingClientRect();
     let left = ev.clientX - wrapRect.left + 14;
@@ -537,8 +848,14 @@
   }
 
   function onCanvasMove(ev) {
+    if (dragState) return;
     const p = canvasPoint(ev);
-    const hit = renderer.hitTest(p.x, p.y);
+    let hit = renderer.hitTest(p.x, p.y);
+    if (hit) renderer.setHover(hit.id || null);
+    else {
+      renderer.setHover(null);
+      hit = renderer.hitZone(p.x, p.y);
+    }
     renderer.canvas.classList.toggle('is-pointing', Boolean(hit));
     showTooltip(hit, ev);
   }
@@ -546,16 +863,104 @@
   function onCanvasLeave() {
     els.tooltip.hidden = true;
     renderer.canvas.classList.remove('is-pointing');
+    renderer.setHover(null);
   }
 
   function onCanvasClick(ev) {
+    if (Date.now() < suppressClickUntil) return;
     const p = canvasPoint(ev);
     const hit = renderer.hitTest(p.x, p.y);
-    if (!hit) { if (selectedAgentId) selectAgent(null); return; }
+    if (!hit) {
+      const zone = renderer.hitZone(p.x, p.y);
+      if (zone) { selectZone(selectedZone === zone.id ? null : zone.id); return; }
+      if (selectedAgentId) selectAgent(null);
+      if (selectedZone) selectZone(null);
+      return;
+    }
     if (hit.type === 'agent') { selectAgent(hit.id); openCloseup('agent', hit.id); return; }
     if (hit.type === 'boss') { openCloseup('boss', hit.id); return; }
     if (hit.type === 'supreme') { openCloseup('supreme', 'supreme'); return; }
     if (hit.type === 'librarian' || hit.type === 'operator') { openCloseup('staff', hit.type); }
+  }
+
+  function onCanvasWheel(ev) {
+    ev.preventDefault();
+    const factor = ev.deltaY < 0 ? 1.18 : 1 / 1.18;
+    zoomCanvasAt(ev.clientX, ev.clientY, factor);
+    els.tooltip.hidden = true;
+  }
+
+  function onCanvasPointerDown(ev) {
+    const panning = ev.button === 1 || (view.zoom > 1.01 && ev.button === 0);
+    if (!panning) return;
+    dragState = { id: ev.pointerId, sx: ev.clientX, sy: ev.clientY, panX: view.panX, panY: view.panY };
+    dragMoved = false;
+    try { els.canvas.setPointerCapture(ev.pointerId); } catch { /* ignore */ }
+    els.stageWrap.classList.add('is-dragging');
+    els.tooltip.hidden = true;
+  }
+  function onCanvasPointerMove(ev) {
+    if (!dragState) return;
+    const dx = ev.clientX - dragState.sx; const dy = ev.clientY - dragState.sy;
+    if (Math.abs(dx) + Math.abs(dy) > 4) dragMoved = true;
+    if (!dragMoved) return;
+    view.panX = dragState.panX + dx; view.panY = dragState.panY + dy;
+    applyView(false);
+  }
+  function onCanvasPointerUp(ev) {
+    if (!dragState) return;
+    try { els.canvas.releasePointerCapture(ev.pointerId); } catch { /* ignore */ }
+    if (dragMoved) suppressClickUntil = Date.now() + 90;
+    dragState = null; dragMoved = false;
+    els.stageWrap.classList.remove('is-dragging');
+    saveViewSoon();
+  }
+
+  function onCanvasDblClick(ev) {
+    const p = canvasPoint(ev);
+    const hit = renderer.hitTest(p.x, p.y);
+    if (hit && (hit.type === 'agent' || hit.type === 'boss')) {
+      focusCanvasPoint(hit.x + hit.w / 2, hit.y + hit.h / 2, 2.1);
+      return;
+    }
+    const zone = renderer.hitZone(p.x, p.y);
+    if (zone) {
+      const r = renderer.layout.model.zones[zone.id];
+      if (r) focusCanvasPoint(r.x + r.w / 2, r.y + r.h / 2, 1.8);
+    } else resetView();
+  }
+
+  let focusBeforePhoto = null;
+  function togglePhotoMode(on) {
+    const next = on === undefined ? !photoMode : Boolean(on);
+    if (next === photoMode) return;
+    photoMode = next;
+    document.body.classList.toggle('photo-mode', photoMode);
+    if (els.btnPhotoExit) els.btnPhotoExit.hidden = !photoMode;
+    if (els.btnPhoto) els.btnPhoto.setAttribute('aria-pressed', photoMode ? 'true' : 'false');
+    if (photoMode) {
+      focusBeforePhoto = document.activeElement;
+      try { if (els.btnPhotoExit) els.btnPhotoExit.focus({ preventScroll: true }); } catch { /* ignore */ }
+    } else {
+      try {
+        if (focusBeforePhoto && focusBeforePhoto.focus && !focusBeforePhoto.closest('[hidden]')) focusBeforePhoto.focus({ preventScroll: true });
+        else if (els.btnPhoto) els.btnPhoto.focus({ preventScroll: true });
+      } catch { /* ignore */ }
+      focusBeforePhoto = null;
+    }
+    announce(photoMode ? 'Modo foto activado. Pulsa P o Escape para salir.' : 'Modo foto desactivado.');
+    requestAnimationFrame(() => { applyView(false); if (renderer) renderer.dirty = true; });
+  }
+
+  function exportPng() {
+    try {
+      const url = els.canvas.toDataURL('image/png');
+      const a = document.createElement('a');
+      const office = currentOffice();
+      const name = ((office && office.name) || 'opencode').replace(/[^a-z0-9_-]+/gi, '-');
+      a.href = url; a.download = 'oficina-' + name + '.png';
+      document.body.appendChild(a); a.click(); a.remove();
+    } catch { /* ignore */ }
   }
 
   // ---------------------------------------------------------------- close-up
@@ -565,8 +970,10 @@
     modelKey = key;
     renderer.setModel(modelKey);
     if (els.modelSelect) els.modelSelect.value = modelKey;
-    try { localStorage.setItem('opencode-office-model', modelKey); } catch { /* ignore */ }
+    saveStored('opencode-office-model', modelKey);
     renderer.dirty = true;
+    syncUrl();
+    refreshCloseup();
   }
 
   function closeupInfo() {
@@ -635,24 +1042,33 @@
     return null;
   }
 
-  function updateCloseup() {
+  function updateCloseup(force, nowMs) {
     if (!closeup) return;
     const info = closeupInfo();
     if (!info) { closeCloseup(); return; }
-    const badge = window.OfficeCloseup;
-    if (badge) badge.render(els.closeupCanvas, info, themeKey, modelKey, renderer.t);
-    els.closeupTitle.textContent = info.kind === 'supreme' ? 'JEFE' : String(`${info.name} - ${info.cargo}`).toUpperCase();
-    els.closeupKicker.textContent = `CLOSE-UP · ${info.roleLabel || 'EMPLEADO'}`;
-    els.closeupSub.textContent = info.sub || '';
-    els.closeupAction.textContent = info.actionLine || '';
-    els.closeupMeta.textContent = info.meta || '';
+    const now = nowMs || (typeof performance !== 'undefined' ? performance.now() : Date.now());
+    if (force || now - closeupLastRender >= 32) {
+      closeupLastRender = now;
+      const badge = window.OfficeCloseup;
+      if (badge) badge.render(els.closeupCanvas, info, themeKey, modelKey, renderer.t);
+    }
+    setTextIfChanged(els.closeupTitle, info.kind === 'supreme' ? 'JEFE' : String(`${info.name} - ${info.cargo}`).toUpperCase());
+    setTextIfChanged(els.closeupKicker, `CLOSE-UP · ${info.roleLabel || 'EMPLEADO'}`);
+    setTextIfChanged(els.closeupSub, info.sub || '');
+    setTextIfChanged(els.closeupAction, info.actionLine || '');
+    setTextIfChanged(els.closeupMeta, info.meta || '');
   }
 
   function openCloseup(kind, id) {
+    lastFocusBeforeModal = document.activeElement;
     closeup = { kind, id };
     els.closeupModal.hidden = false;
+    els.closeupModal.setAttribute('aria-hidden', 'false');
+    const app = document.querySelector('.app');
+    if (app) app.inert = true;
+    if (els.btnPhotoExit) els.btnPhotoExit.inert = true;
     document.body.classList.add('closeup-open');
-    updateCloseup();
+    updateCloseup(true, typeof performance !== 'undefined' ? performance.now() : Date.now());
     try { els.closeupClose.focus(); } catch { /* ignore */ }
   }
 
@@ -660,13 +1076,119 @@
     if (!closeup) return;
     closeup = null;
     els.closeupModal.hidden = true;
+    els.closeupModal.setAttribute('aria-hidden', 'true');
+    const app = document.querySelector('.app');
+    if (app) app.inert = false;
+    if (els.btnPhotoExit) els.btnPhotoExit.inert = false;
     document.body.classList.remove('closeup-open');
+    try { if (lastFocusBeforeModal && lastFocusBeforeModal.focus) lastFocusBeforeModal.focus(); } catch { /* ignore */ }
+    lastFocusBeforeModal = null;
+  }
+
+  async function resetOffice() {
+    try {
+      const res = await fetch('/api/reset', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}'
+      });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      selectedAgentId = null; selectedZone = null; canvasFocus = null;
+      pausedOffices.clear();
+      setPaused(false, true);
+      if (closeup) closeCloseup();
+      if (renderer) {
+        renderer.setSelected(null); renderer.setSelectedZone(null);
+        renderer.resetOfficeRuntime();
+      }
+      view.zoom = 1; view.panX = 0; view.panY = 0; applyView(false); saveViewSoon();
+      syncUrl();
+      await loadState();
+      announce('Oficina reiniciada con nuevos empleados, nombres y aspecto.');
+      return true;
+    } catch (err) {
+      if (els.connectionText) els.connectionText.textContent = 'No se pudo reiniciar: ' + (err && err.message ? err.message : 'error');
+      announce('No se pudo reiniciar la oficina.');
+      return false;
+    }
+  }
+
+  function canvasActorList(office) {
+    if (!office) return [];
+    const list = [];
+    for (const b of (office.bosses || []).slice(0, 4)) list.push({ type: 'boss', id: b.id, name: (b.firstName || b.name) + ' - ' + (b.cargo || 'Jefe') });
+    for (const a of office.agents || []) {
+      const running = a.status === 'running' && a.action;
+      list.push({ type: 'agent', id: a.id, name: (a.firstName || a.name) + ' - ' + (a.cargo || a.name), detail: running ? a.action.line : 'Descansando' });
+    }
+    const staffNames = office.staffNames || {};
+    if (office.staff && office.staff.librarian) list.push({ type: 'staff', id: 'librarian', name: (staffNames.librarian || 'Bibliotecaria') + ' - Bibliotecaria' });
+    if (office.staff && office.staff.operator) list.push({ type: 'staff', id: 'operator', name: (staffNames.operator || 'Operador') + ' - Operador' });
+    return list;
+  }
+  function cycleCanvasFocus(dir) {
+    const office = currentOffice();
+    const list = canvasActorList(office);
+    if (!list.length) { announce('Sin personajes en la oficina.'); return; }
+    let idx = canvasFocus ? list.findIndex((x) => x.type === canvasFocus.type && x.id === canvasFocus.id) : -1;
+    if (idx < 0) {
+      if (canvasFocus && selectedAgentId) idx = list.findIndex((x) => x.type === 'agent' && x.id === selectedAgentId);
+      if (idx < 0) idx = dir > 0 ? -1 : 0;
+    }
+    const next = (idx + dir + list.length) % list.length;
+    const item = list[next];
+    canvasFocus = { type: item.type, id: item.id };
+    if (item.type === 'agent') selectAgent(item.id);
+    announce(item.name + (item.detail ? ': ' + item.detail : ''));
+  }
+  function openCanvasFocus() {
+    const office = currentOffice();
+    const list = canvasActorList(office);
+    const item = canvasFocus && list.find((x) => x.type === canvasFocus.type && x.id === canvasFocus.id);
+    if (!item) { cycleCanvasFocus(1); return; }
+    if (item.type === 'agent') selectAgent(item.id);
+    openCloseup(item.type, item.id);
+  }
+  function onCanvasKeydown(ev) {
+    if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
+    if (ev.key === 'Tab') {
+      ev.preventDefault(); ev.stopPropagation();
+      cycleCanvasFocus(ev.shiftKey ? -1 : 1);
+    } else if (ev.key === 'Enter' || ev.key === ' ') {
+      ev.preventDefault(); ev.stopPropagation();
+      openCanvasFocus();
+    } else if (ev.key === 'ArrowLeft' || ev.key === 'ArrowRight' || ev.key === 'ArrowUp' || ev.key === 'ArrowDown') {
+      if (view.zoom > 1.01) {
+        ev.preventDefault(); ev.stopPropagation();
+        const step = 48;
+        const dx = ev.key === 'ArrowLeft' ? step : ev.key === 'ArrowRight' ? -step : 0;
+        const dy = ev.key === 'ArrowUp' ? step : ev.key === 'ArrowDown' ? -step : 0;
+        panViewBy(dx, dy);
+      } else if (ev.key === 'ArrowLeft' || ev.key === 'ArrowRight') {
+        ev.preventDefault(); ev.stopPropagation();
+        cycleOffice(ev.key === 'ArrowLeft' ? -1 : 1);
+      }
+    }
   }
 
   function bindUi() {
     els.tabs.addEventListener('click', (ev) => {
       const btn = ev.target.closest('[data-office-id]');
       if (btn) selectOffice(btn.getAttribute('data-office-id'));
+    });
+    els.tabs.addEventListener('keydown', (ev) => {
+      const tabs = [...els.tabs.querySelectorAll('[role="tab"]')];
+      if (!tabs.length) return;
+      const idx = tabs.indexOf(document.activeElement);
+      let next = -1;
+      if (ev.key === 'ArrowLeft') next = (idx - 1 + tabs.length) % tabs.length;
+      else if (ev.key === 'ArrowRight') next = (idx + 1) % tabs.length;
+      else if (ev.key === 'Home') next = 0;
+      else if (ev.key === 'End') next = tabs.length - 1;
+      if (next < 0) return;
+      ev.preventDefault(); ev.stopPropagation();
+      const ed = tabs[next].getAttribute('data-office-id');
+      selectOffice(ed);
+      const focusTab = els.tabs.querySelector('[data-office-id="' + String(ed).replace(/"/g, '\\"') + '"]');
+      if (focusTab) focusTab.focus({ preventScroll: true });
     });
     els.bossList.addEventListener('click', (ev) => {
       const bossBtn = ev.target.closest('[data-closeup-boss]');
@@ -687,8 +1209,29 @@
       if (btn) openCloseup('agent', btn.getAttribute('data-closeup-agent'));
     });
     els.closeupClose.addEventListener('click', closeCloseup);
+    if (els.closeupPause) els.closeupPause.addEventListener('click', () => setPaused(!paused));
+    if (els.btnReset) els.btnReset.addEventListener('click', () => { resetOffice(); });
     els.closeupModal.addEventListener('click', (ev) => { if (ev.target === els.closeupModal) closeCloseup(); });
     if (els.modelSelect) els.modelSelect.addEventListener('change', () => setModel(els.modelSelect.value));
+    if (els.feedFilter) els.feedFilter.addEventListener('change', () => { feedFilter = els.feedFilter.value; saveStored('opencode-office-feed-filter', feedFilter); renderFeed(currentOffice()); });
+    if (els.agentSearch) {
+      els.agentSearch.addEventListener('input', () => {
+        searchQuery = els.agentSearch.value || '';
+        renderSidePanels(currentOffice());
+      });
+      els.agentSearch.addEventListener('keydown', (ev) => {
+        if (ev.key === 'Enter') {
+          const office = currentOffice(); if (!office) return;
+          const q = searchQuery.trim().toLowerCase();
+          const pool = (office.agents || []).filter((a) => !q || [a.firstName, a.name, a.cargo, a.action && a.action.line].filter(Boolean).join(' ').toLowerCase().includes(q));
+          if (pool[0]) { selectAgent(pool[0].id); focusAgentOnCanvas(pool[0].id); openCloseup('agent', pool[0].id); }
+        } else if (ev.key === 'Escape') {
+          ev.preventDefault(); ev.stopPropagation();
+          if (searchQuery) { searchQuery = ''; els.agentSearch.value = ''; renderSidePanels(currentOffice()); announce('Búsqueda borrada.'); }
+          else els.agentSearch.blur();
+        }
+      });
+    }
     els.feed.addEventListener('click', (ev) => {
       const item = ev.target.closest('[data-agent-id]');
       if (!item) return;
@@ -696,18 +1239,40 @@
       const agentId = item.getAttribute('data-agent-id');
       const target = state.offices.find((o) => o.id === officeId);
       if (!target) return;
-      selectedOfficeId = target.id;
+      if (target.id !== selectedOfficeId) selectOffice(target.id);
       // Hidden agents (beyond the visible cap) are not selectable: keep the
       // current selection instead of selecting an id that will be cleared.
-      if (agentId && (target.agents || []).some((a) => a.id === agentId)) selectedAgentId = agentId;
-      updateAll();
+      if (agentId && (target.agents || []).some((a) => a.id === agentId)) {
+        selectAgent(agentId);
+        focusAgentOnCanvas(agentId);
+      }
     });
     els.canvas.addEventListener('mousemove', onCanvasMove);
     els.canvas.addEventListener('mouseleave', onCanvasLeave);
     els.canvas.addEventListener('click', onCanvasClick);
+    els.canvas.addEventListener('wheel', onCanvasWheel, { passive: false });
+    els.canvas.addEventListener('pointerdown', onCanvasPointerDown);
+    els.canvas.addEventListener('pointermove', onCanvasPointerMove);
+    els.canvas.addEventListener('pointerup', onCanvasPointerUp);
+    els.canvas.addEventListener('pointercancel', onCanvasPointerUp);
+    els.canvas.addEventListener('dblclick', onCanvasDblClick);
+    els.canvas.addEventListener('keydown', onCanvasKeydown);
     els.btnTheme.addEventListener('click', cycleTheme);
     els.btnLabels.addEventListener('click', () => setLabels(!labelsOn));
     els.btnPause.addEventListener('click', () => setPaused(!paused));
+    if (els.btnZoomIn) els.btnZoomIn.addEventListener('click', () => { const r = els.stageWrap.getBoundingClientRect(); zoomCanvasAt(r.left + r.width / 2, r.top + r.height / 2, 1.25); });
+    if (els.btnZoomOut) els.btnZoomOut.addEventListener('click', () => { const r = els.stageWrap.getBoundingClientRect(); zoomCanvasAt(r.left + r.width / 2, r.top + r.height / 2, 1 / 1.25); });
+    if (els.btnZoomReset) els.btnZoomReset.addEventListener('click', resetView);
+    if (els.btnExport) els.btnExport.addEventListener('click', exportPng);
+    if (els.btnPhoto) els.btnPhoto.addEventListener('click', () => togglePhotoMode());
+    if (els.btnPhotoExit) els.btnPhotoExit.addEventListener('click', () => togglePhotoMode(false));
+    if (els.btnSound) els.btnSound.addEventListener('click', () => setSound(!soundOn));
+    if (els.btnDebug) els.btnDebug.addEventListener('click', () => {
+      debugMetrics = !debugMetrics;
+      els.btnDebug.setAttribute('aria-pressed', debugMetrics ? 'true' : 'false');
+      if (debugMetrics) fetchServerMetrics();
+      renderMetrics(currentOffice());
+    });
     els.btnFullscreen.addEventListener('click', () => {
       const target = els.stagePanel;
       if (document.fullscreenElement) { document.exitFullscreen().catch(() => {}); return; }
@@ -715,6 +1280,7 @@
     });
     document.addEventListener('fullscreenchange', () => {
       els.btnFullscreen.textContent = document.fullscreenElement ? 'SALIR' : 'PANTALLA COMPLETA';
+      applyView(false);
     });
     els.btnLive.addEventListener('click', () => switchMode('live'));
     els.btnDemo.addEventListener('click', () => switchMode('demo'));
@@ -724,37 +1290,81 @@
       const target = ev.target;
       if (closeup) {
         if (ev.key === 'Escape') { ev.preventDefault(); closeCloseup(); }
+        else if (ev.key === 'Tab') {
+          ev.preventDefault();
+          const focusables = [els.closeupClose, els.closeupPause].filter(Boolean);
+          if (focusables.length) {
+            const idx = focusables.indexOf(document.activeElement);
+            const next = ev.shiftKey ? (idx <= 0 ? focusables.length - 1 : idx - 1) : (idx + 1) % focusables.length;
+            try { focusables[next].focus(); } catch { /* ignore */ }
+          }
+        }
         return;
       }
-      if (target && target.closest && target.closest('button, input, textarea, select, a')) {
-        if (ev.key !== 'ArrowLeft' && ev.key !== 'ArrowRight' && ev.key !== 'Escape') return;
+      if (target && target.closest && target.closest('input, textarea, select, [contenteditable="true"]')) {
+        if (ev.key === 'Escape') target.blur();
+        return;
       }
+      if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
+      if (ev.key === 'Escape') {
+        if (photoMode) { togglePhotoMode(false); return; }
+        if (searchQuery && els.agentSearch) { searchQuery = ''; els.agentSearch.value = ''; renderSidePanels(currentOffice()); announce('Búsqueda borrada.'); }
+        if (selectedZone) selectZone(null);
+        else if (selectedAgentId) selectAgent(null);
+        if (canvasFocus) canvasFocus = null;
+        return;
+      }
+      if (target && target.closest && target.closest('button, a, summary, [role="tab"], [role="button"]')) return;
       if (ev.key === 'ArrowLeft') { ev.preventDefault(); cycleOffice(-1); }
       else if (ev.key === 'ArrowRight') { ev.preventDefault(); cycleOffice(1); }
-      else if (ev.key === 'Escape') { if (selectedAgentId) selectAgent(null); }
+      else if (ev.key === 'p' || ev.key === 'P') { togglePhotoMode(); }
+      else if (ev.key === '1' || ev.key === '2' || ev.key === '3') { setModel(MODELS[Number(ev.key) - 1]); }
+      else if (ev.key === 't' || ev.key === 'T') { cycleTheme(); }
+      else if (ev.key === 'l' || ev.key === 'L') { setLabels(!labelsOn); }
+      else if (ev.key === 'f' || ev.key === 'F') { els.btnFullscreen.click(); }
+      else if (ev.key === '+' || ev.key === '=') { const r = els.stageWrap.getBoundingClientRect(); zoomCanvasAt(r.left + r.width / 2, r.top + r.height / 2, 1.25); }
+      else if (ev.key === '-' || ev.key === '_') { const r = els.stageWrap.getBoundingClientRect(); zoomCanvasAt(r.left + r.width / 2, r.top + r.height / 2, 1 / 1.25); }
+      else if (ev.key === '0') { resetView(); }
+      else if (ev.key === '/') { if (els.agentSearch) { ev.preventDefault(); els.agentSearch.focus(); } }
       // NOTE: Space no longer toggles pause (it caused accidental "everything stopped" reports).
     });
-    window.addEventListener('resize', () => { renderer.dirty = true; });
+    window.addEventListener('resize', () => { if (renderer) renderer.dirty = true; applyView(false); });
   }
+
+  let autoThemeTimer = null;
+  let metricsTimer = null;
 
   function init() {
     const params = new URLSearchParams(window.location.search);
     const paramTheme = params.get('theme');
     const paramModel = params.get('model');
     demoRequestedByUrl = params.get('demo') === '1';
-    let stored = null; let storedModel = null;
-    try {
-      stored = localStorage.getItem('opencode-office-theme');
-      storedModel = localStorage.getItem('opencode-office-model');
-    } catch { /* ignore */ }
-    themeKey = THEMES.includes(paramTheme) ? paramTheme : (THEMES.includes(stored) ? stored : 'day');
+    pendingQuery.office = params.get('office');
+    pendingQuery.agent = params.get('agent');
+    const storedTheme = loadStored('opencode-office-theme', 'day');
+    const storedModel = loadStored('opencode-office-model', 'clasica');
+    themeMode = THEMES.includes(paramTheme) ? paramTheme : (THEMES.includes(storedTheme) ? storedTheme : 'day');
+    themeKey = themeMode === 'auto' ? resolveAutoTheme() : themeMode;
     modelKey = MODELS.includes(paramModel) ? paramModel : (MODELS.includes(storedModel) ? storedModel : 'clasica');
+    feedFilter = loadStored('opencode-office-feed-filter', 'all');
+    if (!['all', 'running', 'done', 'failed'].includes(feedFilter)) feedFilter = 'all';
+    soundOn = loadStored('opencode-office-sound', '0') === '1';
+    labelsOn = loadStored('opencode-office-labels', '1') !== '0';
+    try {
+      const savedView = JSON.parse(loadStored('opencode-office-view', 'null'));
+      if (savedView && Number.isFinite(savedView.zoom)) {
+        view.zoom = clamp(Number(savedView.zoom) || 1, 1, 3.2);
+        view.panX = Number(savedView.panX) || 0; view.panY = Number(savedView.panY) || 0;
+      }
+    } catch { /* ignore */ }
 
     for (const id of ['stats', 'officeTabs', 'liveBadge', 'connectionText', 'btnTheme', 'btnLabels', 'btnPause',
       'btnFullscreen', 'btnLive', 'btnDemo', 'stagePanel', 'stageWrap', 'officeCanvas', 'stageEmpty',
       'btnEmptyDemo', 'btnEmptyRetry', 'emptyTitle', 'emptyText', 'tooltip', 'supremeCard', 'bossList',
       'teamCount', 'detailCard', 'feedList', 'feedCount', 'modelSelect', 'closeupModal', 'closeupCanvas',
-      'closeupTitle', 'closeupSub', 'closeupKicker', 'closeupAction', 'closeupMeta', 'closeupClose']) {
+      'closeupTitle', 'closeupSub', 'closeupKicker', 'closeupAction', 'closeupMeta', 'closeupClose',
+      'btnZoomOut', 'btnZoomReset', 'btnZoomIn', 'btnExport', 'btnPhoto', 'btnPhotoExit', 'btnSound', 'btnDebug', 'agentSearch',
+      'feedFilter', 'metricsCard', 'hintRow', 'btnReset', 'closeupPause', 'searchStatus', 'a11yStatus']) {
       els[id] = $(id);
     }
     els.canvas = els.officeCanvas;
@@ -767,33 +1377,56 @@
     if (els.modelSelect) els.modelSelect.value = modelKey;
     renderer.setTheme(themeKey);
     renderer.setLabels(labelsOn);
-    els.btnTheme.textContent = 'TEMA: ' + THEME_LABELS[themeKey];
-    els.btnLabels.textContent = 'ETIQUETAS: SÍ';
-    els.btnLabels.setAttribute('aria-pressed', 'true');
-    els.btnPause.setAttribute('aria-pressed', 'false');
+    renderer.setCloseupUpdater((nowMs) => {
+      if (!closeup) return;
+      if (nowMs && nowMs - closeupLastRender < 32) return;
+      updateCloseup(false, nowMs);
+    });
+    if (els.btnTheme) els.btnTheme.textContent = 'TEMA: ' + THEME_LABELS[themeMode] + (themeMode === 'auto' ? ' (' + THEME_LABELS[themeKey] + ')' : '');
+    if (els.btnLabels) { els.btnLabels.textContent = 'ETIQUETAS: ' + (labelsOn ? 'SÍ' : 'NO'); els.btnLabels.setAttribute('aria-pressed', labelsOn ? 'true' : 'false'); }
+    updatePauseButton();
+    if (els.btnSound) { els.btnSound.textContent = 'SON: ' + (soundOn ? 'SÍ' : 'NO'); els.btnSound.setAttribute('aria-pressed', soundOn ? 'true' : 'false'); }
+    if (els.feedFilter) els.feedFilter.value = feedFilter;
+    if (els.agentSearch) els.agentSearch.value = searchQuery;
+    els.closeupModal.setAttribute('aria-hidden', 'true');
     bindUi();
     renderer.start();
-    (function closeupLoop() {
-      if (closeup) updateCloseup();
-      requestAnimationFrame(closeupLoop);
-    })();
+    applyView(false);
+    autoThemeTimer = setInterval(() => {
+      if (themeMode !== 'auto' || document.hidden) return;
+      const next = resolveAutoTheme();
+      if (next !== themeKey) applyTheme('auto', false);
+    }, 60000);
+    metricsTimer = setInterval(() => {
+      if (document.hidden) return;
+      if (debugMetrics) fetchServerMetrics();
+      renderMetrics(currentOffice());
+    }, 5000);
 
     window.__office = {
       get state() { return state; },
       get selectedOfficeId() { return selectedOfficeId; },
       get selectedAgentId() { return selectedAgentId; },
+      get selectedZone() { return selectedZone; },
       get theme() { return themeKey; },
+      get themeMode() { return themeMode; },
       get model() { return modelKey; },
       get paused() { return paused; },
       get closeup() { return closeup; },
+      get view() { return Object.assign({}, view); },
+      get feedFilter() { return feedFilter; },
+      get debug() { return { debugMetrics, serverMetrics, soundOn }; },
+      get photoMode() { return photoMode; },
       renderer,
-      selectOffice, selectAgent, setTheme, setPaused, switchMode, loadState, setModel, openCloseup, closeCloseup,
+      selectOffice, selectAgent, selectZone, setTheme, applyTheme, setPaused, switchMode, loadState, setModel,
+      openCloseup, closeCloseup, setSound, exportPng, focusAgentOnCanvas, resetView, togglePhotoMode, resetOffice,
       snapshot() {
         const office = currentOffice();
         return {
           source: state.source, connected: state.connected, error: state.error || null,
-          updatedAt: state.updatedAt, selectedOfficeId, selectedAgentId, theme: themeKey, model: modelKey, paused,
+          updatedAt: state.updatedAt, selectedOfficeId, selectedAgentId, selectedZone, theme: themeKey, themeMode, model: modelKey, paused,
           closeup: closeup ? Object.assign({}, closeup) : null,
+          view: Object.assign({}, view), feedFilter, soundOn, photoMode,
           offices: (state.offices || []).map((o) => ({
             id: o.id, name: o.name, active: o.active, activeCount: o.activeCount, agentCount: o.agentCount,
             supreme: o.supreme && o.supreme.prompt,

@@ -50,13 +50,20 @@
             </label>
             <button id="btnTheme" class="btn" type="button">TEMA: DÍA</button>
             <button id="btnLabels" class="btn" type="button" aria-pressed="true">ETIQUETAS: SÍ</button>
-            <button id="btnPause" class="btn" type="button" aria-pressed="false">PAUSA</button>
-            <button id="btnFullscreen" class="btn" type="button">PANTALLA COMPLETA</button>
+            <button id="btnPause" class="btn" type="button" aria-pressed="false" aria-label="Pausar o reanudar la simulación">PAUSA</button>
+            <button id="btnReset" class="btn" type="button" title="Reiniciar la oficina con nuevos empleados, nombres y aspecto" aria-label="Reiniciar oficina con nuevos empleados, nombres y aspecto">REINICIAR</button>
+            <button id="btnZoomOut" class="btn mini" type="button" title="Alejar (tecla -)" aria-label="Alejar vista">−</button>
+            <button id="btnZoomReset" class="btn mini" type="button" title="Zoom 100% (tecla 0)" aria-label="Restablecer zoom al 100%">100%</button>
+            <button id="btnZoomIn" class="btn mini" type="button" title="Acercar (tecla +)" aria-label="Acercar vista">+</button>
+            <button id="btnExport" class="btn mini" type="button" title="Descargar captura PNG" aria-label="Descargar captura PNG">PNG</button>
+            <button id="btnPhoto" class="btn mini" type="button" aria-pressed="false" title="Modo foto: solo la oficina (tecla P)" aria-label="Activar o salir del modo foto">FOTO</button>
+            <button id="btnSound" class="btn mini" type="button" aria-pressed="false" title="Avisos sonoros opcionales" aria-label="Activar o desactivar avisos sonoros">SON: NO</button>
+            <button id="btnFullscreen" class="btn" type="button" aria-label="Alternar pantalla completa">PANTALLA COMPLETA</button>
           </div>
         </div>
 
         <div id="stageWrap" class="stage-wrap">
-          <canvas id="officeCanvas" width="1200" height="675" aria-label="Oficina pixel art de OpenCode con el Jefe, jefes por modelo, agentes, pasantes, zonas de reunión, descanso, comedor, juegos, biblioteca, archivo y baño"></canvas>
+          <canvas id="officeCanvas" width="1200" height="675" tabindex="0" role="application" aria-label="Oficina pixel art de OpenCode con el Jefe, jefes por modelo, agentes, pasantes, zonas de reunión, descanso, comedor, juegos, biblioteca, archivo y baño" aria-describedby="canvasHelp">Oficina pixel art de OpenCode: el Jefe coordina por teléfono, los jefes de modelo dirigen a sus agentes, los pasantes llevan tareas y archivan documentos, y el robot atiende el terminal. Usa Tab para recorrer personajes y Enter para abrir el close-up.</canvas>
           <div id="tooltip" class="tooltip" role="tooltip" hidden></div>
           <div id="stageEmpty" class="empty-overlay" hidden>
             <div class="empty-card">
@@ -81,7 +88,8 @@
             <span><i class="pill kind-shell">SH</i> terminal + pasante</span>
             <span><i class="pill kind-think">THK</i> piensa</span>
           </div>
-          <div class="hint-row">Clic en personaje = close-up · ← → oficina · botón PAUSA</div>
+          <div class="hint-row" id="hintRow">Clic personaje = close-up · doble clic = foco · rueda = zoom · arrastrar con zoom · ← → oficina · 1/2/3 modelo · T tema · L etiquetas · Esc cerrar</div>
+          <span id="canvasHelp" class="sr-only">Con el lienzo enfocado: Tab recorre personajes, Enter abre el close-up, las flechas desplazan la vista si hay zoom, y Escape cierra o quita la selección.</span>
         </div>
       </section>
 
@@ -92,10 +100,19 @@
             <span id="teamCount" class="muted small"></span>
           </header>
           <div id="supremeCard" class="supreme-card"></div>
+          <input id="agentSearch" class="search-input" type="search" placeholder="Buscar agente o cargo… (/)" aria-label="Buscar agente o cargo" aria-describedby="searchStatus">
+          <span id="searchStatus" class="muted small search-status" aria-live="polite"></span>
           <div id="bossList" class="boss-list"></div>
         </section>
         <section class="panel detail-panel">
           <div id="detailCard" class="detail-card"></div>
+        </section>
+        <section class="panel metrics-panel" aria-label="Métricas de la oficina">
+          <header class="panel-head">
+            <h2>MÉTRICAS</h2>
+            <button id="btnDebug" class="btn mini" type="button" aria-pressed="false" title="Mostrar memoria/rendimiento">MEM</button>
+          </header>
+          <div id="metricsCard" class="metrics-card"></div>
         </section>
       </aside>
     </main>
@@ -103,13 +120,27 @@
     <footer class="feed-bar" aria-label="Últimas acciones">
       <div class="feed-head">
         <span class="eyebrow">ÚLTIMAS ACCIONES</span>
-        <span id="feedCount" class="muted small"></span>
+        <div class="feed-tools">
+          <label class="feed-filter-label">FILTRO
+            <select id="feedFilter" class="feed-filter" aria-label="Filtrar acciones">
+              <option value="all">TODAS</option>
+              <option value="running">ACTIVAS</option>
+              <option value="done">OK</option>
+              <option value="failed">FALLO</option>
+            </select>
+          </label>
+          <span id="feedCount" class="muted small"></span>
+        </div>
       </div>
       <ol id="feedList" class="feed-list"></ol>
     </footer>
   </div>
 
-  <div id="closeupModal" class="closeup-modal" role="dialog" aria-modal="true" aria-labelledby="closeupTitle" hidden>
+  <button id="btnPhotoExit" class="photo-exit" type="button" hidden aria-label="Salir del modo foto">SALIR (P)</button>
+
+  <div id="a11yStatus" class="sr-only" role="status" aria-live="polite"></div>
+
+  <div id="closeupModal" class="closeup-modal" role="dialog" aria-modal="true" aria-labelledby="closeupTitle" aria-describedby="closeupSub closeupAction" hidden>
     <div class="closeup-card">
       <header class="closeup-head">
         <div>
@@ -119,10 +150,13 @@
         </div>
         <button id="closeupClose" class="btn" type="button">CERRAR (ESC)</button>
       </header>
-      <canvas id="closeupCanvas" width="640" height="360" aria-label="Vista close-up pixel art del personaje seleccionado"></canvas>
+      <canvas id="closeupCanvas" width="640" height="360" aria-label="Vista close-up pixel art del personaje seleccionado">Vista ampliada del personaje seleccionado.</canvas>
       <footer class="closeup-foot">
-        <span id="closeupAction">—</span>
-        <span id="closeupMeta" class="muted small"></span>
+        <span id="closeupAction" aria-live="polite">—</span>
+        <span class="closeup-foot-right">
+          <span id="closeupMeta" class="muted small"></span>
+          <button id="closeupPause" class="btn mini" type="button" aria-pressed="false" title="Pausar o reanudar la animación">PAUSA</button>
+        </span>
       </footer>
     </div>
   </div>

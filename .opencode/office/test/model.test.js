@@ -2,7 +2,8 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { OfficeModel, extractUserText, normalizeTokens } = require('../lib/model');
+const { OfficeModel, extractUserText, normalizeTokens, isFemaleName } = require('../lib/model');
+const { DemoSource } = require('../lib/demo');
 
 function makeModel(opts = {}) {
   let now = 1000000;
@@ -364,4 +365,76 @@ test('planner partner and review action', () => {
   assert.equal(agent.action.kind, 'plan');
   assert.equal(agent.action.partner, 'assistant');
   assert.equal(agent.action.target, 'Planificar');
+});
+
+test('v8: generations rotate names/appearance and female names are never bearded', () => {
+  const model = new OfficeModel({ source: 'demo' });
+  const demo = new DemoSource(model, { now: () => 1700000000000 });
+  demo.init();
+  const first = model.snapshot();
+  const firstNames = first.offices.flatMap((o) => [...o.bosses.map((b) => b.firstName), ...o.agents.map((a) => a.firstName)]).join(',');
+  for (const office of first.offices) {
+    for (const b of office.bosses) assert.equal(b.appearance.female, isFemaleName(b.firstName));
+    for (const a of office.agents) assert.equal(a.appearance.female, isFemaleName(a.firstName));
+    assert.equal(office.staff.librarian.female, isFemaleName(office.staffNames.librarian));
+  }
+  model.bumpGeneration();
+  const second = model.snapshot();
+  const secondNames = second.offices.flatMap((o) => [...o.bosses.map((b) => b.firstName), ...o.agents.map((a) => a.firstName)]).join(',');
+  assert.notEqual(secondNames, firstNames);
+  assert.equal(second.offices.length, first.offices.length);
+});
+
+test('v8: session.moved sanitizes directory and invisible characters', () => {
+  const { model, evt } = makeModel();
+  baseSession(model);
+  evt('session.moved', { directory: '/nuevo/\u0000\u202Eproj\u200B' });
+  let office = model.snapshot().offices[0];
+  assert.ok(office.directory.includes('nuevo'));
+  assert.equal(/[\u0000\u202E\u200B]/.test(office.directory), false);
+  evt('session.moved', { directory: { evil: true } });
+  office = model.snapshot().offices[0];
+  assert.ok(office.directory.includes('nuevo'));
+});
+
+test('v8: hard tool TTL, pendingTools pruning, skillKeys cap and snapshot updatedAt', () => {
+  const { model, evt, advance, getNow } = makeModel();
+  baseSession(model);
+  evt('session.tool.input.started', { id: 'call_long', name: 'write', assistantMessageID: 'm1' });
+  evt('session.tool.called', { id: 'call_long', input: { filePath: '/x/a.js' } });
+  const s = model.sessions.get('ses_1');
+  const start = getNow();
+  s.updatedAt = start + 9 * 60 * 1000;
+  assert.equal(model.expire(start + 9 * 60 * 1000), false);
+  s.updatedAt = start + 11 * 60 * 1000;
+  assert.equal(model.expire(start + 11 * 60 * 1000), true);
+  assert.equal(s.currentKey, null);
+  evt('session.tool.input.started', { id: 'call_pending', name: 'read', assistantMessageID: 'm1' });
+  assert.ok(model.pendingTools.size >= 1);
+  advance(6 * 60 * 1000);
+  model.expire(getNow());
+  assert.equal(model.pendingTools.size, 0);
+  for (let i = 0; i < 120; i++) model._addSkill(s, 'skill' + i, { key: 'k' + i, at: getNow() + i });
+  assert.ok(s.skillKeys.size <= 80 && s.skillKeys.size > 0);
+  const snap = model.snapshot();
+  assert.equal(snap.updatedAt, model.lastUpdated);
+});
+
+test('v8: housekeep reports pruning and redacts secrets in supreme prompt/title', () => {
+  let now = 5000000;
+  const model = new OfficeModel({ now: () => now, sessionTtlMs: 1000, maxSessions: 1 });
+  model.upsertSession({ id: 'ses_a', agent: 'build', model: { id: 'deepseek-v4.1-flash', providerID: 'p' }, location: { directory: '/p/a' }, time: { created: now, updated: now } });
+  model.ingestMessages('ses_a', [{ type: 'user', time: { created: now }, text: 'curl -H "Authorization: Bearer topsecret123" https://x.test/?token=abc999' }]);
+  model.applyEvent({ type: 'session.renamed', created: now, location: { directory: '/p/a' }, data: { sessionID: 'ses_a', title: 'API_KEY=sk-verysecret999' } });
+  now += 5000;
+  assert.equal(model.housekeep(now), true);
+  assert.equal(model.housekeep(now), false);
+  assert.equal(model.sessions.size, 0);
+
+  const model2 = new OfficeModel({ now: () => now });
+  model2.upsertSession({ id: 'ses_b', agent: 'build', model: { id: 'deepseek-v4.1-flash', providerID: 'p' }, location: { directory: '/p/b' }, time: { created: now, updated: now } });
+  model2.ingestMessages('ses_b', [{ type: 'user', time: { created: now }, text: 'curl -H "Authorization: Bearer topsecret123" https://x.test/?token=abc999' }]);
+  const office = model2.snapshot().offices[0];
+  assert.ok(!office.supreme.prompt.includes('topsecret123'));
+  assert.ok(!office.supreme.prompt.includes('abc999'));
 });

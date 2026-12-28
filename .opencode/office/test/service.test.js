@@ -241,3 +241,38 @@ test('OpenCodeClient reports offline when service disappears and reconnects', as
     client.stop();
   }
 });
+
+test('v8: env URL hardening rejects plaintext localhost and non-loopback http', () => {
+  const envUrl = (url) => discoverService({ env: { OPENCODE_SERVER_URL: url, OPENCODE_SERVER_PASSWORD: 'pw' }, serviceFiles: [] });
+  assert.equal(envUrl('http://localhost:4096'), null);
+  assert.equal(envUrl('http://192.168.1.50:4096'), null);
+  assert.equal(envUrl('ftp://127.0.0.1:4096'), null);
+  assert.deepEqual(envUrl('http://[::1]:4096'), { url: 'http://[::1]:4096', password: 'pw', source: 'env' });
+  assert.deepEqual(envUrl('https://localhost:4096'), { url: 'https://localhost:4096', password: 'pw', source: 'env' });
+});
+
+test('v8: history polling rotates beyond 14 sessions instead of starving them', async () => {
+  const client = new OpenCodeClient({ env: {}, serviceFiles: [], pollMs: 100000 });
+  client.service = { url: 'http://127.0.0.1:9', password: 'pw' };
+  client.generation = 0;
+  client.stopped = false;
+  const fetched = [];
+  client._getJson = async (pathname) => {
+    if (pathname.includes('/message?')) {
+      const id = decodeURIComponent(pathname.split('/session/')[1].split('/message')[0]);
+      fetched.push(id);
+      return { data: [] };
+    }
+    return { data: [] };
+  };
+  client._fetchUserPrompt = async () => {};
+  const now = Date.now();
+  const sessions = Array.from({ length: 20 }, (_, i) => ({ id: 's' + i, time: { updated: now - 1000 } }));
+  for (const s of sessions) client.messageCache.set(s.id, { updatedAt: now - 2000, fetchedAt: now - 500 });
+  await client._fetchMessages({}, sessions, 0);
+  const firstWave = fetched.length;
+  assert.ok(firstWave > 0 && firstWave <= 14, 'first wave capped: ' + firstWave);
+  await client._fetchMessages({}, sessions, 0);
+  await client._fetchMessages({}, sessions, 0);
+  assert.equal(new Set(fetched).size, 20, 'all historical sessions eventually polled: ' + new Set(fetched).size);
+});

@@ -39,7 +39,8 @@
       work: { x0: 276, x1: 924, y0: 126, y1: 628 },
       corridorL: 268, corridorR: 932, bottomLane: 640,
       exit: { x: 1222, y: 592 },
-      operator: { x: 966, y: 512, cartX: 994, cartY: 512 },
+      operator: { x: 600, y: 626 },
+      cart: { x: 780, y: 604 },
       wall: {
         winL: { x: 28, y: 30, w: 104, h: 60 }, mission: { x: 148, y: 22, w: 188, h: 72 },
         order: { x: 420, y: 16, w: 360, h: 74 }, shelf: { x: 800, y: 38, w: 84, h: 58 },
@@ -61,7 +62,8 @@
       work: { x0: 480, x1: 1184, y0: 126, y1: 628 },
       corridorL: 474, corridorR: 1160, bottomLane: 640,
       exit: { x: 1222, y: 592 },
-      operator: { x: 274, y: 608, cartX: 302, cartY: 608 },
+      operator: { x: 832, y: 626 },
+      cart: { x: 1030, y: 604 },
       wall: {
         winL: { x: 28, y: 30, w: 104, h: 60 }, mission: { x: 144, y: 22, w: 188, h: 72 },
         shelf: { x: 348, y: 38, w: 84, h: 58 }, clock: { x: 470, y: 58 },
@@ -82,7 +84,8 @@
       work: { x0: 20, x1: 680, y0: 126, y1: 628 },
       corridorL: null, corridorR: 688, bottomLane: 640,
       exit: { x: 1222, y: 592 },
-      operator: { x: 958, y: 384, cartX: 984, cartY: 384 },
+      operator: { x: 350, y: 626 },
+      cart: { x: 560, y: 604 },
       wall: {
         winL: { x: 28, y: 30, w: 104, h: 60 }, order: { x: 196, y: 16, w: 352, h: 74 },
         mission: { x: 566, y: 22, w: 180, h: 72 }, shelf: { x: 762, y: 38, w: 84, h: 58 },
@@ -113,8 +116,8 @@
     const out = Object.assign({}, base);
     for (const k of Object.keys(pal)) {
       let val = pal[k];
-      if (themeKey === 'night') val = SP.shade(val, (k === 'gold' || k === 'goldDark') ? -0.18 : -0.42);
-      else if (themeKey === 'dusk') val = SP.shade(val, (k === 'gold' || k === 'goldDark') ? -0.06 : -0.14);
+      if (themeKey === 'night') val = SP.shade(val, (k === 'gold' || k === 'goldDark') ? -0.12 : -0.30);
+      else if (themeKey === 'dusk') val = SP.shade(val, (k === 'gold' || k === 'goldDark') ? -0.04 : -0.09);
       out[k] = val;
     }
     return out;
@@ -123,36 +126,39 @@
   function buildZoneData(model) {
     const spots = [];
     let lib = null; let archive = null; let bathroom = null;
+    let currentZone = '';
     const add = (id, x, y, pose, activities, duration, face, tagDy, seat) => {
-      spots.push({ id, x: Math.round(x), y: Math.round(y), pose, activities, duration: duration || [3.2, 5.6], face: face || 0, tagDy: tagDy || 0, seat: seat || '' });
+      spots.push({ id, x: Math.round(x), y: Math.round(y), pose, activities, duration: duration || [8, 15], face: face || 0, tagDy: tagDy || 0, seat: seat || '', zone: currentZone });
     };
     for (const [key, r] of Object.entries(model.zones)) {
+      currentZone = key;
       if (key === 'lounge') {
         const sy = r.y + 30;
-        add('sofa1', r.x + r.w * 0.34, sy + 46, 'sit', ['nap', 'read', 'chat'], [4.5, 7.5], 0, 0, 'builtin');
-        add('sofa2', r.x + r.w * 0.64, sy + 46, 'sit', ['read', 'chat', 'nap'], [4.5, 7.5], 0, 22, 'builtin');
-        add('armchair', r.x + 42, r.y + r.h - 16, 'sit', ['read', 'chat', 'nap'], [4.2, 7], 0, 0, 'armchair');
+        add('sofa1', r.x + r.w * 0.34, sy + 46, 'sit', ['nap', 'read', 'chat'], [11, 19], 0, 0, 'builtin');
+        add('sofa2', r.x + r.w * 0.64, sy + 46, 'sit', ['read', 'chat', 'nap'], [11, 19], 0, 22, 'builtin');
+        add('armchair', r.x + 42, r.y + r.h - 16, 'sit', ['read', 'chat', 'nap'], [10, 18], 0, 0, 'armchair');
       } else if (key === 'kitchen') {
         const baseY = r.y + r.h - 18;
-        add('coffee', r.x + r.w * 0.23, baseY, 'stand', ['coffee'], [3.5, 5.5], -1, 0, 'mat');
-        add('dining1', r.x + r.w * 0.62 - 18, baseY - 2, 'sit', ['eat', 'chat'], [3.2, 5.2], 0, 0, 'stool');
-        add('dining2', r.x + r.w * 0.62 + 18, baseY - 2, 'sit', ['eat', 'chat'], [3.2, 5.2], 0, 22, 'stool');
+        add('coffee', r.x + r.w * 0.23, baseY, 'stand', ['coffee'], [8, 13], -1, 0, 'mat');
+        add('coffee2', r.x + r.w * 0.38, baseY, 'stand', ['coffee', 'chat'], [8, 14], -1, 22, 'mat');
+        add('dining1', r.x + r.w * 0.62 - 18, baseY - 2, 'sit', ['eat', 'chat'], [9, 16], 0, 0, 'stool');
+        add('dining2', r.x + r.w * 0.62 + 18, baseY - 2, 'sit', ['eat', 'chat'], [9, 16], 0, 22, 'stool');
       } else if (key === 'games') {
         const baseY = r.y + r.h - 18;
-        add('game1', r.x + r.w * 0.25, baseY, 'stand', ['game'], [3.6, 6], 1, 0, 'stool');
-        add('game2', r.x + r.w * 0.69, baseY, 'stand', ['game'], [3.6, 6], -1, 0, 'mat');
-        add('game3', r.x + r.w - 35, r.y + r.h - 24, 'sit', ['game'], [3.8, 6.2], -1, 0, 'beanbag');
+        add('game1', r.x + r.w * 0.25, baseY, 'stand', ['game'], [9, 16], 1, 0, 'stool');
+        add('game2', r.x + r.w * 0.69, baseY, 'stand', ['game'], [9, 16], -1, 0, 'mat');
+        add('game3', r.x + r.w - 35, r.y + r.h - 24, 'sit', ['game'], [10, 17], -1, 0, 'beanbag');
       } else if (key === 'meeting') {
         const ty = r.y + Math.round(r.h * 0.62) + 4;
-        add('meet1', r.x + r.w * 0.37, ty, 'sit', ['meet'], [4, 7], 1, 0, 'builtin');
-        add('meet2', r.x + r.w * 0.63, ty, 'sit', ['meet', 'chat'], [4, 7], -1, 22, 'builtin');
+        add('meet1', r.x + r.w * 0.37, ty, 'sit', ['meet'], [12, 20], 1, 0, 'builtin');
+        add('meet2', r.x + r.w * 0.63, ty, 'sit', ['meet', 'chat'], [12, 20], -1, 22, 'builtin');
       } else if (key === 'bathroom') {
         bathroom = { x: Math.round(r.x + r.w * 0.5), y: r.y + r.h - 18 };
-        add('bath', bathroom.x, bathroom.y, 'stand', ['wash'], [2.8, 4.2], 1, 0, 'mat');
+        add('bath', bathroom.x, bathroom.y, 'stand', ['wash'], [5, 8], 1, 0, 'mat');
       } else if (key === 'reception') {
         const baseY = r.y + r.h - 18;
-        add('recept1', r.x + 31, r.y + 61, 'sit', ['chat', 'phone'], [3, 5], 1, 0, 'builtin');
-        add('recept2', r.x + Math.round(r.w * 0.72), baseY, 'sit', ['phone', 'chat'], [3, 5], -1, 22, 'chair');
+        add('recept1', r.x + 31, r.y + 61, 'sit', ['chat', 'phone'], [9, 14], 1, 0, 'builtin');
+        add('recept2', r.x + Math.round(r.w * 0.72), baseY, 'sit', ['phone', 'chat'], [9, 14], -1, 22, 'chair');
       } else if (key === 'library') {
         const shelf = { x: r.x + 10, y: r.y + 28, w: r.w - 20, h: Math.min(96, r.h - 92) };
         const baseY = r.y + r.h - 24;
@@ -199,6 +205,12 @@
     SP.drawOpenBook(ctx, tx + Math.round(r.w * 0.3), ty - 2, t, '#c0504d');
     SP.drawPlant(ctx, r.x + r.w - 24, r.y + r.h - 12, th, { size: 0.62, flowers: true, seed: 4, t });
     SP.drawFloorLamp(ctx, r.x + r.w - 14, r.y + r.h - 10, th, t, false);
+    // cushions, magazine rack and string lights
+    SP.rect(ctx, r.x + 30, r.y + 38, 14, 11, SP.OUTLINE); SP.rect(ctx, r.x + 31, r.y + 39, 12, 9, th.gold);
+    SP.rect(ctx, r.x + 42, r.y + 39, 10, 8, SP.OUTLINE); SP.rect(ctx, r.x + 43, r.y + 40, 8, 6, th.sofaLight);
+    SP.rect(ctx, r.x + 8, r.y + 62, 12, 24, SP.OUTLINE); SP.rect(ctx, r.x + 9, r.y + 63, 10, 22, th.frameWood);
+    SP.rect(ctx, r.x + 10, r.y + 66, 8, 4, '#fff7df'); SP.rect(ctx, r.x + 10, r.y + 72, 8, 5, '#e07a5f'); SP.rect(ctx, r.x + 10, r.y + 78, 8, 4, '#63b3ed');
+    for (let i = 0; i < 6; i++) SP.rect(ctx, r.x + 34 + i * 32, r.y + 24 + (i % 2 ? 0 : 2), 3, 3, SP.rgba(th.gold, 0.8));
     sign(ctx, r, th, ZONE_LABELS.lounge, 8);
   }
 
@@ -231,6 +243,12 @@
     SP.rect(ctx, tx + 6, ty + 16, 5, 13, th.deskDark); SP.rect(ctx, tx + 65, ty + 16, 5, 13, th.deskDark);
     SP.drawMug(ctx, tx + 20, ty - 2, '#e0645a', t); SP.drawMug(ctx, tx + 56, ty - 2, '#3f7cac', t);
     SP.rect(ctx, tx + 34, ty + 2, 9, 2, '#f2e6d0'); SP.rect(ctx, tx + 36, ty, 5, 2, '#7fbf6a');
+    // shelf with jars, fruit bowl and wall menu
+    SP.rect(ctx, r.x + 70, r.y + 30, 46, 4, th.frameWood);
+    for (let i = 0; i < 4; i++) { SP.rect(ctx, r.x + 73 + i * 11, r.y + 23, 8, 8, ['#e0645a', '#f2c14e', '#67d17a', '#63b3ed'][i]); SP.rect(ctx, r.x + 74 + i * 11, r.y + 22, 6, 2, th.metalDark || '#5f6c7d'); }
+    SP.rect(ctx, tx + 26, ty - 8, 18, 7, SP.OUTLINE); SP.rect(ctx, tx + 27, ty - 7, 16, 5, '#d9b17a'); SP.rect(ctx, tx + 30, ty - 9, 4, 3, '#e0645a'); SP.rect(ctx, tx + 36, ty - 9, 4, 3, '#67d17a');
+    SP.rect(ctx, r.x + r.w - 44, r.y + 42, 34, 22, th.frameWood); SP.rect(ctx, r.x + r.w - 42, r.y + 44, 30, 18, '#2f3a2b');
+    for (let i = 0; i < 3; i++) SP.rect(ctx, r.x + r.w - 38, r.y + 47 + i * 5, 18 - i * 3, 2, '#d8e8c0');
     sign(ctx, r, th, ZONE_LABELS.kitchen, 7);
   }
 
@@ -262,6 +280,10 @@
     SP.rect(ctx, r.x + r.w - 50, r.y + 40, 26, 16, '#10162a'); SP.rect(ctx, r.x + r.w - 47, r.y + 43, 20, 10, '#25304a');
     SP.rect(ctx, r.x + r.w - 43, r.y + 46, 12, 2, '#5fe3ff'); SP.rect(ctx, r.x + r.w - 43, r.y + 50, 7, 2, '#f2c14e');
     SP.rect(ctx, r.x + r.w - 38, r.y + 56, 4, 5, '#3a4250');
+    // neon poster + trophy shelf
+    SP.rect(ctx, r.x + r.w - 34, r.y + 28, 22, 22, SP.OUTLINE); SP.rect(ctx, r.x + r.w - 31, r.y + 31, 16, 16, '#2b1f4a');
+    SP.rect(ctx, r.x + r.w - 27, r.y + 35, 8, 2, '#ff6ec7'); SP.rect(ctx, r.x + r.w - 29, r.y + 40, 4, 2, '#5fe3ff'); SP.rect(ctx, r.x + r.w - 23, r.y + 40, 4, 2, '#f2c14e');
+    SP.rect(ctx, r.x + 8, r.y + r.h - 24, 26, 4, th.frameWood); SP.rect(ctx, r.x + 15, r.y + r.h - 32, 10, 8, th.gold); SP.rect(ctx, r.x + 13, r.y + r.h - 34, 14, 3, th.goldDark);
     sign(ctx, r, th, ZONE_LABELS.games, 6);
   }
 
@@ -283,6 +305,11 @@
     SP.rect(ctx, tx + 1, ty + 1, tw - 2, 9, th.deskTop); SP.rect(ctx, tx + 1, ty + 10, tw - 2, 10, th.deskFront);
     SP.rect(ctx, tx + 8, ty + 21, 6, 17, th.deskDark); SP.rect(ctx, tx + tw - 14, ty + 21, 6, 17, th.deskDark);
     SP.rect(ctx, tx + 10, ty + 3, 12, 5, '#fffaf0'); SP.rect(ctx, tx + tw - 24, ty + 3, 12, 5, '#fffaf0');
+    // laptop + glasses on the table, sticky notes on the whiteboard, plant
+    SP.rect(ctx, tx + tw / 2 - 10, ty - 5, 20, 8, SP.OUTLINE); SP.rect(ctx, tx + tw / 2 - 8, ty - 4, 16, 4, '#3b4a60'); SP.rect(ctx, tx + tw / 2 - 8, ty - 10, 16, 6, SP.OUTLINE); SP.rect(ctx, tx + tw / 2 - 6, ty - 9, 12, 4, '#5fe3ff');
+    SP.rect(ctx, bx + bw - 34, r.y + 27, 8, 7, '#ffe06a'); SP.rect(ctx, bx + bw - 22, r.y + 31, 8, 7, '#ff9e7a'); SP.rect(ctx, bx + 8, r.y + 30, 7, 7, '#8fe3f2');
+    SP.rect(ctx, tx + 6, ty + 7, 6, 4, '#c9d2dc'); SP.rect(ctx, tx + 8, ty + 7, 2, 4, '#5b6b80');
+    SP.drawPlant(ctx, r.x + r.w - 14, r.y + r.h - 10, th, { size: 0.52, flowers: false, seed: 6, t });
     SP.drawMug(ctx, tx + tw / 2 - 12, ty - 1, '#e8e1d1', t); SP.drawMug(ctx, tx + tw / 2 + 8, ty - 1, '#3f7cac', t);
     // chair backs top side
     for (const cx of [r.x + r.w * 0.37, r.x + r.w * 0.63]) {
@@ -299,6 +326,11 @@
     SP.drawBookshelf(ctx, lib.shelf.x, lib.shelf.y, lib.shelf.w, lib.shelf.h, th, { rows: lib.shelf.h >= 90 ? 4 : 3, seed: 31, lamp: false });
     SP.rect(ctx, r.x + 12, r.y + r.h - 12, r.w - 24, 8, SP.rgba(th.rugDark, 0.65));
     SP.drawPlant(ctx, r.x + 22, r.y + r.h - 12, th, { size: 0.55, flowers: false, seed: 9, t });
+    // planet poster, globe and rolling ladder
+    SP.rect(ctx, r.x + r.w - 52, r.y + 24, 38, 26, SP.OUTLINE); SP.rect(ctx, r.x + r.w - 50, r.y + 26, 34, 22, '#1f2a44');
+    SP.rect(ctx, r.x + r.w - 36, r.y + 32, 10, 10, '#e07a5f'); SP.rect(ctx, r.x + r.w - 32, r.y + 30, 20, 3, '#f2c14e'); SP.rect(ctx, r.x + r.w - 21, r.y + 40, 4, 3, '#63b3ed');
+    SP.drawGlobe(ctx, r.x + r.w - 18, r.y + r.h - 24, th, t);
+    SP.rect(ctx, r.x + r.w - 16, r.y + 56, 3, 80, th.frameWood); SP.rect(ctx, r.x + r.w - 21, r.y + 62, 10, 3, th.frameWoodLight || th.frameWood); SP.rect(ctx, r.x + r.w - 21, r.y + 78, 10, 3, th.frameWoodLight || th.frameWood); SP.rect(ctx, r.x + r.w - 21, r.y + 94, 10, 3, th.frameWoodLight || th.frameWood);
     for (const s of lib.read) {
       SP.drawFloorMat(ctx, s.x, s.y, SP.mix(th.rugLight, '#f2c14e', 0.25), 42);
       SP.drawChair(ctx, s.x, s.y, th, { color: '#7c4b5f' });
@@ -330,6 +362,9 @@
     }
     // boxes + small desk
     SP.rect(ctx, r.x + 8, r.y + r.h - 22, 22, 16, SP.OUTLINE); SP.rect(ctx, r.x + 9, r.y + r.h - 21, 20, 14, th.deskTop); SP.rect(ctx, r.x + 9, r.y + r.h - 15, 20, 2, th.deskDark);
+    SP.rect(ctx, r.x + 10, r.y + r.h - 19, 8, 4, '#fff7df'); SP.rect(ctx, r.x + 11, r.y + r.h - 18, 5, 1, '#7d5fd6');
+    SP.drawPlant(ctx, r.x + r.w - 14, r.y + r.h - 10, th, { size: 0.5, flowers: false, seed: 12, t });
+    for (let i = 0; i < 3; i++) { SP.rect(ctx, r.x + 12 + i * 14, r.y + 8, 9, 5, ['#e0645a', '#f2c14e', '#63b3ed'][i]); SP.rect(ctx, r.x + 13 + i * 14, r.y + 9, 7, 1, '#fff7df'); }
     sign(ctx, r, th, ZONE_LABELS.archive, 7);
   }
 
@@ -354,6 +389,11 @@
     SP.rect(ctx, r.x + 8, r.y + 40, 24, r.h - 50, th.frameWood);
     SP.rect(ctx, r.x + 10, r.y + 42, 20, r.h - 54, th.frameWoodLight);
     SP.rect(ctx, r.x + 26, r.y + 42 + Math.floor((r.h - 50) / 2), 3, 3, th.gold);
+    // towel, soap shelf and floor mat
+    SP.rect(ctx, r.x + 10, r.y + 30, 20, 4, th.metalDark || '#5f6c7d');
+    SP.rect(ctx, r.x + 12, r.y + 33, 16, 12, '#fff7e6'); SP.rect(ctx, r.x + 12, r.y + 39, 16, 2, '#e07a5f');
+    SP.rect(ctx, r.x + r.w - 46, r.y + 30, 16, 4, th.frameWood); SP.rect(ctx, r.x + r.w - 42, r.y + 25, 8, 6, '#bfe7fb'); SP.rect(ctx, r.x + r.w - 44, r.y + 34, 4, 4, '#f2c14e');
+    SP.drawFloorMat(ctx, r.x + r.w - 36, r.y + r.h - 18, SP.mix(th.sofa, th.wall, 0.25), 26);
     sign(ctx, r, th, ZONE_LABELS.bathroom, 5);
   }
 
@@ -376,6 +416,12 @@
     SP.rect(ctx, px + 6, py + 6, 8, 3, '#ffffff');
     SP.drawPhone(ctx, px + 17, py + 36, t, { ringing: false });
     SP.drawPlant(ctx, r.x + r.w - 24, r.y + r.h - 12, th, { size: 0.52, flowers: true, seed: 3, t });
+    // reception bell, framed picture and visitor log
+    SP.rect(ctx, bx + 28, by - 2, 8, 4, th.gold); SP.rect(ctx, bx + 30, by - 5, 4, 3, '#fff3c4');
+    SP.rect(ctx, r.x + 14, r.y + 24, 26, 20, th.frameWood); SP.rect(ctx, r.x + 16, r.y + 26, 22, 16, '#e9f2ff');
+    SP.rect(ctx, r.x + 20, r.y + 31, 12, 3, '#63b3ed'); SP.rect(ctx, r.x + 20, r.y + 36, 7, 2, '#e07a5f');
+    SP.rect(ctx, r.x + r.w - 88, r.y + 62, 22, 16, SP.OUTLINE); SP.rect(ctx, r.x + r.w - 86, r.y + 64, 18, 12, '#fffaf0');
+    for (let i = 0; i < 3; i++) SP.rect(ctx, r.x + r.w - 83, r.y + 67 + i * 3, 11 - i * 2, 1, '#6b5b4a');
     sign(ctx, r, th, ZONE_LABELS.reception, 9);
   }
 

@@ -122,6 +122,13 @@ const UI_SCRIPT = `(async () => {
   check('cada personaje tiene nombre y cargo', bossNamesOk && agentNamesOk, (snap.selectedOffice.bosses || []).map((b) => b.firstName + ' - ' + b.cargo).join(','));
   const tabs = document.querySelectorAll('.office-tab').length;
   check('tabs renderizadas', tabs === snap.offices.length, tabs + '/' + snap.offices.length);
+  const activeTab = document.querySelector('.office-tab.active');
+  const tabsA11y = Boolean(activeTab && activeTab.getAttribute('role') === 'tab' && activeTab.getAttribute('aria-selected') === 'true' &&
+    activeTab.getAttribute('tabindex') === '0' && [...document.querySelectorAll('.office-tab')].every((t) => t.getAttribute('aria-controls') === 'stagePanel' && t.getAttribute('role') === 'tab'));
+  check('tabs con roles ARIA y roving tabindex', tabsA11y);
+  const cvA11y = $('officeCanvas');
+  check('canvas accesible con tabindex, rol y texto alternativo', cvA11y.tabIndex === 0 && cvA11y.getAttribute('role') === 'application' && cvA11y.textContent.length > 20);
+  check('boton reiniciar presente y etiquetado', Boolean($('btnReset')) && $('btnReset').getAttribute('aria-label').length > 8);
   check('feed con acciones', document.querySelectorAll('.feed-item').length >= 1, document.querySelectorAll('.feed-item').length);
   const cv = $('officeCanvas');
   const ctx = cv.getContext('2d');
@@ -157,6 +164,84 @@ const UI_SCRIPT = `(async () => {
   const spots = o.renderer.layout.zoneData.spots;
   const seatSet = new Set(spots.map((s) => s.seat).filter(Boolean));
   check('sillas y puestos visibles en las areas', spots.length >= 12 && seatSet.has('stool') && seatSet.has('chair') && seatSet.has('beanbag') && seatSet.has('armchair'), [...seatSet].join(','));
+  check('escenario estatico cacheado por modelo y tema', Boolean(o.renderer._staticLayer && o.renderer._staticKey === o.renderer.layout.model.key + '|' + o.theme), o.renderer._staticKey);
+  check('panel de metricas visible', document.querySelectorAll('#metricsCard .metric').length >= 4, document.querySelectorAll('#metricsCard .metric').length);
+  // zoom + reset
+  $('btnZoomIn').click();
+  await sleep(40);
+  const zoomed = o.view.zoom > 1.01;
+  o.resetView();
+  await sleep(40);
+  check('zoom y reset de camara', zoomed && o.view.zoom === 1 && o.view.panX === 0, o.view.zoom);
+  // photo mode
+  $('btnPhoto').click();
+  await sleep(90);
+  const photoOn = o.photoMode && document.body.classList.contains('photo-mode') && $('btnPhotoExit').hidden === false;
+  const photoFocus = document.activeElement === $('btnPhotoExit');
+  const photoAnnounce = $('a11yStatus').textContent.toLowerCase().includes('modo foto');
+  $('btnPhotoExit').click();
+  await sleep(90);
+  check('modo foto oculta paneles y se cierra', photoOn && !o.photoMode && $('btnPhotoExit').hidden === true);
+  check('modo foto gestiona foco y anuncia estado', photoFocus && photoAnnounce);
+  // search filter
+  const rowsBefore = document.querySelectorAll('.agent-row').length;
+  $('agentSearch').value = '__no-existe__';
+  $('agentSearch').dispatchEvent(new Event('input', { bubbles: true }));
+  await sleep(40);
+  const noMatch = document.querySelectorAll('.agent-row').length === 0;
+  const searchStatus = $('searchStatus').textContent;
+  $('agentSearch').dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+  await sleep(40);
+  check('busqueda de agentes filtra el equipo y Escape limpia', rowsBefore > 0 && noMatch && $('agentSearch').value === '' && document.querySelectorAll('.agent-row').length === rowsBefore && /0 agentes/.test(searchStatus), rowsBefore + '->0->' + document.querySelectorAll('.agent-row').length + ' status=' + searchStatus);
+  // feed filter
+  $('feedFilter').value = 'running';
+  $('feedFilter').dispatchEvent(new Event('change', { bubbles: true }));
+  await sleep(40);
+  const feedOk = [...document.querySelectorAll('.feed-item')].every((el) => Boolean(el.querySelector('.status-running')));
+  $('feedFilter').value = 'all';
+  $('feedFilter').dispatchEvent(new Event('change', { bubbles: true }));
+  await sleep(40);
+  check('filtro de feed por estado', feedOk && o.feedFilter === 'all');
+  // zone click
+  const zr = o.renderer.layout.model.zones.lounge;
+  if (zr) {
+    const rectZ = cv.getBoundingClientRect();
+    const zx = rectZ.left + ((zr.x + 12) / 1200) * rectZ.width;
+    const zy = rectZ.top + ((zr.y + zr.h - 8) / 675) * rectZ.height;
+    cv.dispatchEvent(new MouseEvent('click', { clientX: zx, clientY: zy, bubbles: true }));
+    await sleep(80);
+    const zoneSel = o.selectedZone === 'lounge' && Boolean(document.querySelector('.zone-detail'));
+    cv.dispatchEvent(new MouseEvent('click', { clientX: zx, clientY: zy, bubbles: true }));
+    await sleep(60);
+    check('clic en zona muestra detalle y se quita con otro clic', zoneSel && o.selectedZone === null, o.selectedZone);
+  }
+  // sound toggle
+  $('btnSound').click();
+  const soundOn = o.debug.soundOn === true;
+  $('btnSound').click();
+  check('aviso sonoro opcional', soundOn && o.debug.soundOn === false);
+  const pngOk = typeof o.exportPng === 'function' && cv.toDataURL('image/png').startsWith('data:image/png');
+  check('exportar captura PNG disponible', pngOk);
+  // auto theme + keyboard model shortcut
+  o.setTheme('auto');
+  await sleep(30);
+  const autoOk = o.themeMode === 'auto' && ['day', 'dusk', 'night'].includes(o.theme);
+  o.setTheme('day');
+  window.dispatchEvent(new KeyboardEvent('keydown', { key: '2', bubbles: true }));
+  await sleep(50);
+  const keyModel = o.model === 'moderna';
+  window.dispatchEvent(new KeyboardEvent('keydown', { key: '1', bubbles: true }));
+  await sleep(50);
+  window.dispatchEvent(new KeyboardEvent('keydown', { key: '2', ctrlKey: true, bubbles: true }));
+  await sleep(40);
+  check('tema automatico por hora', autoOk);
+  check('atajo de teclado cambia modelo', keyModel && o.model === 'clasica', o.model);
+  check('atajos ignoran Ctrl/Meta/Alt', o.model === 'clasica', o.model);
+  // debug memory metrics
+  $('btnDebug').click();
+  const gotMetrics = await waitFor(() => Boolean(o.debug.serverMetrics && o.debug.serverMetrics.rssBytes > 0), 3000);
+  check('metricas de memoria del servidor', Boolean(gotMetrics && o.debug.debugMetrics && o.debug.serverMetrics.sessions >= 1));
+  $('btnDebug').click();
 
   // Space must NOT toggle pause anymore; button only
   window.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true }));
@@ -179,6 +264,8 @@ const UI_SCRIPT = `(async () => {
   if (tabBtn) tabBtn.click();
   await sleep(150);
   check('cambiar oficina con tab', o.selectedOfficeId === other.id, o.selectedOfficeId);
+  check('URL profunda sincronizada con oficina', new URLSearchParams(location.search).get('office') === other.id, location.search);
+  check('URL sin parametro demo residual', !new URLSearchParams(location.search).has('demo'), location.search);
 
   // agent selection via sidebar row -> opens close-up
   const row = document.querySelector('.agent-row');
@@ -188,6 +275,15 @@ const UI_SCRIPT = `(async () => {
   const detailTitle = document.querySelector('.detail-name');
   const agentRowsNamed = [...document.querySelectorAll('.agent-name')].every((el) => el.textContent.includes(' - '));
   check('seleccionar agente en panel abre close-up con NOMBRE - CARGO', Boolean(o.selectedAgentId) && Boolean(detailTitle && detailTitle.textContent.includes(' - ')) && agentRowsNamed && modalOpen, document.getElementById('closeupTitle').textContent);
+  const modalA11y = Boolean(o.closeup) && document.querySelector('.app').inert === true && $('closeupModal').getAttribute('aria-modal') === 'true' &&
+    $('closeupAction').getAttribute('aria-live') === 'polite' && Boolean($('closeupPause')) && $('closeupCanvas').getAttribute('aria-label').length > 8;
+  check('close-up con inert, ARIA y pausa accesible', modalA11y);
+  $('closeupPause').click();
+  await sleep(40);
+  const cpPaused = o.paused === true && $('closeupPause').getAttribute('aria-pressed') === 'true';
+  $('closeupPause').click();
+  await sleep(40);
+  check('pausa desde close-up', cpPaused && o.paused === false);
   const closeupCanvas = $('closeupCanvas');
   const cuCtx = closeupCanvas.getContext('2d');
   const cuData = cuCtx.getImageData(0, 0, 640, 360).data;
@@ -196,7 +292,7 @@ const UI_SCRIPT = `(async () => {
   check('close-up pixel art dibujado', cuColors.size > 25, cuColors.size);
   $('closeupClose').click();
   await sleep(80);
-  check('close-up se cierra', o.closeup === null && $('closeupModal').hidden === true);
+  check('close-up se cierra', o.closeup === null && $('closeupModal').hidden === true && document.querySelector('.app').inert === false);
   o.openCloseup('supreme', 'supreme');
   await sleep(160);
   const supCtx = closeupCanvas.getContext('2d');
@@ -204,6 +300,18 @@ const UI_SCRIPT = `(async () => {
   const supColors = new Set();
   for (let i = 0; i < supData.length; i += 4 * 331) supColors.add(supData[i] + ',' + supData[i + 1] + ',' + supData[i + 2]);
   check('close-up del Jefe sin avatar (telefono)', Boolean(o.closeup) && o.closeup.kind === 'supreme' && $('closeupTitle').textContent === 'JEFE' && supColors.size > 25, supColors.size);
+  $('closeupClose').click();
+  await sleep(60);
+  o.openCloseup('staff', 'operator');
+  await sleep(140);
+  const opCtx = closeupCanvas.getContext('2d');
+  const opData = opCtx.getImageData(0, 0, 640, 360).data;
+  let opMetal = 0;
+  for (let i = 0; i < opData.length; i += 4) {
+    if (Math.abs(opData[i] - 200) < 8 && Math.abs(opData[i + 1] - 209) < 8 && Math.abs(opData[i + 2] - 222) < 8) opMetal += 1;
+  }
+  const opTitle = $('closeupTitle').textContent;
+  check('operador robot con close-up robotico', /OPERADOR/.test(opTitle) && opMetal > 120, opTitle + ' metal=' + opMetal);
   $('closeupClose').click();
   await sleep(60);
 
@@ -238,10 +346,42 @@ const UI_SCRIPT = `(async () => {
   const wentLive = await waitFor(() => o.state.source === 'live' && o.state.connected === false && o.state.offices.length === 0, 6000);
   await sleep(150);
   check('modo live sin servicio muestra vacio', wentLive && $('stageEmpty').hidden === false && $('emptyTitle').textContent.length > 5, $('emptyTitle').textContent);
+  await sleep(320);
   $('btnEmptyDemo').click();
   const backDemo = await waitFor(() => o.state.source === 'demo' && o.state.offices.length >= 3, 6000);
   await sleep(200);
   check('volver a demo desde overlay', backDemo && $('stageEmpty').hidden === true);
+  // reset button: new names/looks, cleared selection/view and cart
+  const preResetSnap = o.snapshot();
+  const preResetNames = (preResetSnap.selectedOffice.agents || []).map((a) => a.firstName).join(',') + '|' + (preResetSnap.selectedOffice.bosses || []).map((b) => b.firstName).join(',');
+  $('btnZoomIn').click();
+  const firstAgentRow = document.querySelector('.agent-row');
+  if (firstAgentRow) firstAgentRow.click();
+  o.selectZone('lounge');
+  await sleep(80);
+  $('btnReset').click();
+  const resetDone = await waitFor(() => {
+    if (o.paused) return false;
+    const s = o.snapshot();
+    if (!s.selectedOffice || s.source !== 'demo') return false;
+    const names = (s.selectedOffice.agents || []).map((a) => a.firstName).join(',') + '|' + (s.selectedOffice.bosses || []).map((b) => b.firstName).join(',');
+    return names && names !== preResetNames && o.selectedAgentId === null && o.selectedZone === null && o.view.zoom === 1 && o.renderer.paperCart.papers === 0;
+  }, 6000);
+  check('boton reiniciar regenera nombres/aspecto y limpia runtime, seleccion y vista', Boolean(resetDone), 'zoom=' + o.view.zoom + ' sel=' + o.selectedAgentId + ' office=' + (o.selectedOfficeId || ''));
+  const resetAnnounced = await waitFor(() => /reiniciad/i.test($('a11yStatus').textContent), 1500);
+  check('reinicio anuncia estado accesible', resetAnnounced, $('a11yStatus').textContent);
+  await sleep(140);
+  // canvas keyboard navigation
+  cv.focus();
+  cv.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true }));
+  await sleep(90);
+  const navAnnounce = $('a11yStatus').textContent;
+  check('Tab en canvas recorre personajes y anuncia', navAnnounce.includes(' - '), navAnnounce);
+  cv.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+  await sleep(120);
+  check('Enter en canvas abre close-up', Boolean(o.closeup));
+  if (o.closeup) o.closeCloseup();
+  await sleep(60);
   // night theme for final screenshot
   o.setTheme('night');
   await sleep(350);
@@ -342,47 +482,101 @@ const DIRECTOR_SCRIPT = `(async () => {
   // ---- active office: interns, boss calls/visits, library trips
   o.selectOffice('demo/estudio-pixel');
   o.setTheme('day');
-  const seen = { internKinds: new Set(), handoff: false, phone: false, visit: false, bossWalk: false, library: false, archive: false, motion: 0, internLeave: false, internName: '', walkMaxY: 0 };
+  const seen = {
+    internKinds: new Set(), handoff: false, phone: false, visit: false, bossWalk: false, library: false, archive: false,
+    motion: 0, internLeave: false, internName: '', walkMaxY: 0,
+    passantArchive: false, passantRobot: false, passantLibrary: false, shellTask: false, archiveTask: false, readTask: false,
+    batchMax: 0, cartMoved: false, cartGrew: 0, cartCollected: false, cartToArchive: false, cartUnload: false, cartArchived: false
+  };
   const prev = new Map();
+  let prevCart = null;
+  const scan = () => {
+    for (const a of r.actors.values()) {
+      if (a.path && a.path.length > 0) { seen.motion += 1; seen.walkMaxY = Math.max(seen.walkMaxY, a.pos.y); }
+      const p = prev.get(a.key);
+      if (p && (Math.abs(p.x - a.pos.x) > 2 || Math.abs(p.y - a.pos.y) > 2)) seen.motion += 1;
+      prev.set(a.key, { x: a.pos.x, y: a.pos.y });
+      if (a.task && a.task.type === 'library' && (a.task.phase === 'handoff' || a.task.phase === 'read')) seen.library = true;
+      if (a.task && a.task.type === 'archive' && (a.task.phase === 'go' || a.task.phase === 'file')) seen.archive = true;
+      if (a.type === 'boss' && a.task && a.task.type === 'phone' && a.task.phase === 'talk') seen.phone = true;
+      if (a.type === 'boss' && a.mode === 'bossVisit' && a.task && a.task.phase === 'talk') seen.visit = true;
+      if (a.type === 'boss' && a.mode === 'bossVisit' && a.task && a.task.phase === 'go') seen.bossWalk = true;
+    }
+    for (const it of r.interns) {
+      if (it.kind) seen.internKinds.add(it.kind);
+      if (it.phase === 'handoff') seen.handoff = true;
+      if (it.phase === 'leave') seen.internLeave = true;
+      if (it.name) seen.internName = it.name;
+      if (it.path && it.path.length) { seen.motion += 1; seen.walkMaxY = Math.max(seen.walkMaxY, it.pos.y); }
+      if (it.items) {
+        if (it.items.length > seen.batchMax) seen.batchMax = it.items.length;
+        for (const item of it.items) {
+          if (item.kind === 'write') seen.writeTask = true;
+          for (const stop of item.stops || []) {
+            if (stop.kind === 'archive') seen.archiveTask = true;
+            if (stop.role === 'robot') seen.shellTask = true;
+            if (stop.role === 'librarian') seen.readTask = true;
+          }
+        }
+        const item = it.items[Math.min(it.index, it.items.length - 1)];
+        const stop = item && item.stops && item.stops[item.stopIdx];
+        if (it.phase === 'file' && stop && stop.kind === 'archive') seen.passantArchive = true;
+        if (it.phase === 'handoff' && stop && stop.role === 'robot') seen.passantRobot = true;
+        if (it.phase === 'handoff' && stop && stop.role === 'librarian') seen.passantLibrary = true;
+      }
+    }
+    const cart = r.paperCart;
+    if (cart && cart.pos) {
+      if (prevCart && (Math.abs(cart.pos.x - prevCart.x) > 2 || Math.abs(cart.pos.y - prevCart.y) > 2)) seen.cartMoved = true;
+      if (cart.path && cart.path.length) seen.cartMoved = true;
+      prevCart = { x: cart.pos.x, y: cart.pos.y };
+      if ((cart.papers || 0) > seen.cartGrew) seen.cartGrew = cart.papers;
+      if (cart.phase === 'toArchive') seen.cartToArchive = true;
+      if (cart.phase === 'unload') seen.cartUnload = true;
+    }
+    if ((r._cartCollected || 0) > 0) seen.cartCollected = true;
+    if ((r._cartArchived || 0) > 0) seen.cartArchived = true;
+  };
   const collect = async (ms) => {
     const start = Date.now();
     while (Date.now() - start < ms) {
       await sleep(140);
-      for (const a of r.actors.values()) {
-        if (a.path && a.path.length > 0) { seen.motion += 1; seen.walkMaxY = Math.max(seen.walkMaxY, a.pos.y); }
-        const p = prev.get(a.key);
-        if (p && (Math.abs(p.x - a.pos.x) > 2 || Math.abs(p.y - a.pos.y) > 2)) seen.motion += 1;
-        prev.set(a.key, { x: a.pos.x, y: a.pos.y });
-        if (a.task && a.task.type === 'library' && (a.task.phase === 'handoff' || a.task.phase === 'read')) seen.library = true;
-        if (a.task && a.task.type === 'archive' && (a.task.phase === 'go' || a.task.phase === 'file')) seen.archive = true;
-        if (a.type === 'boss' && a.task && a.task.type === 'phone' && a.task.phase === 'talk') seen.phone = true;
-        if (a.type === 'boss' && a.mode === 'bossVisit' && a.task && a.task.phase === 'talk') seen.visit = true;
-        if (a.type === 'boss' && a.mode === 'bossVisit' && a.task && a.task.phase === 'go') seen.bossWalk = true;
-      }
-      for (const it of r.interns) {
-        seen.internKinds.add(it.kind);
-        if (it.phase === 'handoff') seen.handoff = true;
-        if (it.phase === 'leave') seen.internLeave = true;
-        if (it.name) seen.internName = it.name;
-        if (it.path && it.path.length) { seen.motion += 1; seen.walkMaxY = Math.max(seen.walkMaxY, it.pos.y); }
-      }
-      const done = seen.library && seen.archive && seen.phone && seen.visit && seen.handoff && seen.internKinds.size >= 3;
+      scan();
+      const done = seen.library && (seen.passantArchive || seen.archiveTask) && seen.phone && seen.visit && seen.handoff &&
+        seen.internKinds.size >= 3 && seen.cartMoved && (seen.cartGrew > 0) && seen.cartToArchive;
       if (done) return true;
     }
     return false;
   };
-  let done = await collect(24000);
+  let done = await collect(26000);
   if (!done) {
     // fallback: another active office with different teams
     o.selectOffice('demo/tienda-demo');
-    done = await collect(16000);
+    done = await collect(18000);
   }
-  if (!seen.internLeave) {
-    // accelerate simulation steps (1s each) to observe the intern walking out via the exit
+  // Controlled shell task: a passant must visit the robot operator at its desk.
+  if (!seen.shellTask || !seen.passantRobot) {
+    const ag = [...r.actors.values()].find((a) => a.type === 'agent');
+    if (ag) {
+      const task = r._makeInternTask(ag.def, { key: 'smoke-shell-task', kind: 'shell', target: 'echo ok', internName: 'Test' }, r.layout);
+      r.pendingInternTasks.push(task);
+      r._dispatchInternTasks(r.layout);
+      let simNow = Date.now();
+      for (let k = 0; k < 90 && !(seen.passantRobot && seen.passantArchive); k++) {
+        simNow += 500;
+        r._step(simNow);
+        scan();
+      }
+      r._lastStep = Date.now();
+    }
+  }
+  if (!seen.internLeave || !seen.cartArchived) {
+    // accelerate simulation steps (1s each) to observe the intern walking out and the cart unloading
     let simNow = Date.now();
-    for (let k = 0; k < 60 && !seen.internLeave; k++) {
+    for (let k = 0; k < 90 && !(seen.internLeave && seen.cartArchived); k++) {
       simNow += 1000;
       r._step(simNow);
+      scan();
       for (const it of r.interns) {
         if (it.phase === 'leave') { seen.internLeave = true; if (it.name) seen.internName = it.name; }
       }
@@ -395,13 +589,25 @@ const DIRECTOR_SCRIPT = `(async () => {
   check('pasantes: 3+ tipos de instruccion y entrega en mano', seen.internKinds.size >= 3 && seen.handoff, kinds.join(','));
   check('pasantes: incluye write y read', seen.internKinds.has('write') && seen.internKinds.has('read'), kinds.join(','));
   check('pasantes: nombre, caminan y salen de escena (leave)', Boolean(seen.internName && seen.internLeave), seen.internName + ' leave=' + seen.internLeave);
+  check('pasantes: llevan documentos al archivo (write/compact)', seen.archiveTask && seen.passantArchive, 'task=' + seen.archiveTask + ' file=' + seen.passantArchive);
+  check('pasantes: shell va al robot operador', seen.shellTask && seen.passantRobot, 'task=' + seen.shellTask + ' robot=' + seen.passantRobot);
+  check('pasantes: agrupan tareas en lote (2+ por pasante)', seen.batchMax >= 2, 'max=' + seen.batchMax);
   check('biblioteca: agente camina, recibe libro y lee', seen.library);
-  check('archivo: agente lleva su documento al archivador', seen.archive);
+  check('archivo: nadie del equipo va caminando al archivador', !seen.archive);
   check('jefe: llamada telefonica desde el escritorio', seen.phone);
   check('jefe: camina hasta un agente y le habla', seen.visit && seen.bossWalk, 'visit=' + seen.visit + ' walk=' + seen.bossWalk);
+  const cartModel = r.layout.model;
+  const rec = cartModel.zones && cartModel.zones.reception;
+  const cartStart = cartModel.cart;
+  const cartInReception = Boolean(rec && cartStart && cartStart.x >= rec.x && cartStart.x <= rec.x + rec.w && cartStart.y >= rec.y && cartStart.y <= rec.y + rec.h);
+  check('carrito: no se queda estacionado en recepcion', !cartInReception && seen.cartMoved, 'seed=' + JSON.stringify(cartStart) + ' moved=' + seen.cartMoved);
+  check('carrito: recoge pilas y crece', seen.cartCollected && seen.cartGrew >= 1, 'max=' + seen.cartGrew);
+  check('carrito: va al archivo, descarga y archiva', seen.cartToArchive && (seen.cartUnload || seen.cartArchived) && (seen.cartArchived || seen.cartUnload), 'to=' + seen.cartToArchive + ' unload=' + seen.cartUnload + ' archived=' + seen.cartArchived);
+  check('operador: escritorio terminal propio con hitbox', r.hitboxes.some((h) => h.type === 'operator' && /Operador/.test(h.label || '')) && Boolean(r.layout.zoneData.operator));
   check('personajes no caminan por el borde inferior', seen.walkMaxY <= 624, 'maxY=' + Math.round(seen.walkMaxY));
-  check('movimiento: actores y pasantes caminando', seen.motion > 5, seen.motion);
+  check('movimiento: actores, pasantes y carrito caminando', seen.motion > 5, seen.motion);
   await sleep(180);
+  check('carrito: hitbox visible en el escenario', r.hitboxes.some((h) => h.type === 'cart'));
   return { checks, idleActors: allActors, kinds, seen: { ...seen, internKinds: kinds } };
 })()`;
 

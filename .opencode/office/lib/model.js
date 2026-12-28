@@ -4,7 +4,7 @@ const {
   describeTool, actionLine, kindInfo, modelKey, modelIdOf, providerOf,
   modelFamily, prettyModelId, modelColorSeed
 } = require('./actions');
-const { cleanText, baseName, isSafeId } = require('./sanitize');
+const { cleanText, baseName, isSafeId, redactSecrets } = require('./sanitize');
 const { appearanceFor, hashString } = require('./appearance');
 
 const PERSON_NAMES = ['Joe', 'Ana', 'Mia', 'Leo', 'Sam', 'Zoe', 'Max', 'Eva', 'Tom', 'Lia', 'Ben', 'Noa', 'Ivy', 'Kai', 'Luz', 'Ari', 'Dani', 'Rex', 'Uma', 'Ian', 'Sol', 'Teo', 'Vera', 'Nico', 'Alba', 'Hugo', 'Emma', 'Lola', 'Paco', 'Sara', 'Bruno', 'Nora', 'Omar', 'Julia', 'Iker', 'Clara', 'Dylan', 'Val', 'Rita', 'Gael', 'Maya', 'Aitor', 'Celia', 'Rafa', 'Ines'];
@@ -29,6 +29,8 @@ function cargoFor(agent) {
   return CARGO_MAP[key] || String(agent || 'Agente').replace(/[-_]+/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
 }
 function internNameFor(key) { return PERSON_NAMES[hashString('intern:' + String(key)) % PERSON_NAMES.length]; }
+const FEMALE_NAMES = new Set(['Ana', 'Mia', 'Zoe', 'Eva', 'Lia', 'Noa', 'Ivy', 'Luz', 'Uma', 'Sol', 'Vera', 'Alba', 'Emma', 'Lola', 'Sara', 'Nora', 'Julia', 'Clara', 'Val', 'Rita', 'Maya', 'Celia', 'Ines', 'Ari', 'Dani', 'Kai', 'Sam']);
+function isFemaleName(name) { return FEMALE_NAMES.has(String(name || '')); }
 
 const ACTIVE_TTL_MS = 4000;
 const TRANSIENT_TTL_MS = 4500;
@@ -124,7 +126,15 @@ class OfficeModel {
     this.maxOffices = options.maxOffices || 8;
     this.maxAgents = options.maxAgents || 18;
     this.feedLimit = options.feedLimit || 14;
+    this.sessionTtlMs = options.sessionTtlMs || 24 * 60 * 60 * 1000;
+    this.maxSessions = options.maxSessions || 300;
+    this.generation = 0;
     this.reset({ source: options.source || 'live' });
+  }
+
+  bumpGeneration() {
+    this.generation = (this.generation || 0) + 1;
+    this.lastUpdated = this.now();
   }
 
   reset({ source = 'live' } = {}) {
@@ -474,7 +484,10 @@ class OfficeModel {
     if (dedupeKey && s.skillKeys.has(dedupeKey)) return;
     const existing = s.skills.get(name);
     const recentDuplicate = existing && Math.abs(at - existing.lastAt) < 1500;
-    if (dedupeKey) s.skillKeys.add(dedupeKey);
+    if (dedupeKey) {
+      s.skillKeys.add(dedupeKey);
+      if (s.skillKeys.size > 80) s.skillKeys = new Set([...s.skillKeys].slice(-40));
+    }
     s.skills.set(name, {
       name,
       count: existing ? existing.count + (recentDuplicate ? 0 : 1) : 1,
@@ -496,9 +509,10 @@ class OfficeModel {
     for (const s of this.sessions.values()) {
       for (const action of s.actions.values()) {
         if (action.status !== 'running') continue;
-        const ttl = action.transient ? TRANSIENT_TTL_MS : (action.kind === 'think' || action.kind === 'speak') ? ACTIVE_TTL_MS * 4 : 0;
-        if (ttl && now - action.startedAt > ttl) {
-          action.status = action.kind === 'think' ? 'done' : 'done';
+        const transientTtl = action.transient ? TRANSIENT_TTL_MS : (action.kind === 'think' || action.kind === 'speak') ? ACTIVE_TTL_MS * 4 : 0;
+        const hardTtl = 10 * 60 * 1000;
+        if ((transientTtl && now - action.startedAt > transientTtl) || (action.startedAt && now - action.startedAt > hardTtl)) {
+          action.status = 'done';
           action.endedAt = now;
           if (s.currentKey === action.key) s.currentKey = null;
           this._feedUpsert(s, action);
@@ -623,12 +637,15 @@ class OfficeModel {
         this._touch(s, at);
         break;
       case 'session.moved':
-      case 'session.forked':
-        if (data.directory || (data.location && data.location.directory)) {
-          s.directory = data.directory || data.location.directory;
+      case 'session.forked': {
+        const rawDir = data.directory || (data.location && data.location.directory);
+        if (typeof rawDir === 'string' && rawDir) {
+          const clean = cleanText(rawDir, 240);
+          if (clean) s.directory = clean;
         }
         this._touch(s, at);
         break;
+      }
       case 'session.agent.selected':
         if (data.agent) s.agent = cleanText(data.agent, 40) || s.agent;
         this._touch(s, at);
@@ -843,6 +860,7 @@ class OfficeModel {
 
   _officeSnapshot(directory, sessions, now) {
     const usedNames = new Set();
+    const gen = this.generation ? ':' + this.generation : '';
     const bossNames = this._bossNames(sessions);
     const bossName = (model) => {
       const entry = bossNames.get(modelKey(model));
@@ -906,14 +924,17 @@ class OfficeModel {
       let boss = bossMap.get(key);
       if (!boss) {
         const names = bossNames.get(key) || { name: entry.bossName, modelId: entry.modelID };
+        const bossFirstName = pickPersonName('boss:' + key + ':' + directory + gen, usedNames);
+        const bossAppearance = appearanceFor('boss:' + key + gen, 'boss');
+        bossAppearance.female = isFemaleName(bossFirstName);
         boss = {
           id: key,
           name: names.name,
           model: names.modelId || entry.modelID,
           provider: providerOf(s.model),
           colorSeed: modelColorSeed(names.modelId || entry.modelID),
-          appearance: appearanceFor('boss:' + key, 'boss'),
-          firstName: pickPersonName('boss:' + key + ':' + directory, usedNames),
+          appearance: bossAppearance,
+          firstName: bossFirstName,
           cargo: 'Jefe',
           status: 'idle',
           activeAgents: 0,
@@ -945,11 +966,20 @@ class OfficeModel {
     const visible = sessionEntries.slice(0, this.maxAgents);
     const agents = visible.map((entry) => {
       const s = entry.session;
+      const firstName = pickPersonName('agent:' + s.id + ':' + directory + gen, usedNames);
+      const appearance = appearanceFor('agent:' + s.id + gen, 'employee');
+      appearance.female = isFemaleName(firstName);
+      const action = entry.current ? (() => {
+        const internName = internNameFor(entry.current.key + gen);
+        const internAppearance = appearanceFor('intern:' + entry.current.key + gen, 'intern');
+        internAppearance.female = isFemaleName(internName);
+        return Object.assign(cleanAction(entry.current), { internAppearance, internName });
+      })() : null;
       return {
         id: s.id,
         sessionID: s.id,
         name: cleanText(s.agent, 36) || 'agente',
-        firstName: pickPersonName('agent:' + s.id + ':' + directory, usedNames),
+        firstName,
         cargo: cargoFor(s.agent),
         role: s.parentID ? 'subagent' : 'primary',
         parentID: s.parentID || null,
@@ -957,12 +987,9 @@ class OfficeModel {
         bossName: entry.bossName,
         model: entry.modelID,
         provider: providerOf(s.model),
-        appearance: appearanceFor('agent:' + s.id, 'employee'),
+        appearance,
         status: entry.status,
-        action: entry.current ? Object.assign(cleanAction(entry.current), {
-          internAppearance: appearanceFor('intern:' + entry.current.key, 'intern'),
-          internName: internNameFor(entry.current.key)
-        }) : null,
+        action,
         recentActions: entry.recent,
         skills: [...s.skills.keys()].slice(0, 8),
         title: s.title,
@@ -974,8 +1001,8 @@ class OfficeModel {
 
     const agentNames = new Map(agents.map((a) => [a.sessionID, a]));
     const staffNames = {
-      librarian: pickPersonName('librarian:' + directory, usedNames),
-      operator: pickPersonName('operator:' + directory, usedNames)
+      librarian: pickPersonName('librarian:' + directory + gen, usedNames),
+      operator: pickPersonName('operator:' + directory + gen, usedNames)
     };
 
     const skillsMap = new Map();
@@ -1051,17 +1078,21 @@ class OfficeModel {
       lastActivity,
       supreme: {
         label: 'Jefe',
-        prompt: supremeSession ? supremeSession.userPrompt.text : 'Escribe en OpenCode para dar la primera orden…',
-        title: supremeSession ? supremeSession.title : '',
+        prompt: supremeSession ? redactSecrets(supremeSession.userPrompt.text, 200) : 'Escribe en OpenCode para dar la primera orden…',
+        title: supremeSession ? redactSecrets(supremeSession.title || '', 100) : '',
         at: supremeSession ? supremeSession.userPrompt.at : 0
       },
       staffNames,
-      staff: {
-        librarian: appearanceFor('Librarian:' + directory, 'librarian'),
-        operator: appearanceFor('Operator:' + directory, 'operator'),
-        scout: appearanceFor('Scout:' + directory, 'scout'),
-        assistant: appearanceFor('Assistant:' + directory, 'assistant')
-      },
+      staff: (() => {
+        const librarian = appearanceFor('Librarian:' + directory + gen, 'librarian');
+        librarian.female = isFemaleName(staffNames.librarian);
+        return {
+          librarian,
+          operator: appearanceFor('Operator:' + directory + gen, 'operator'),
+          scout: appearanceFor('Scout:' + directory + gen, 'scout'),
+          assistant: appearanceFor('Assistant:' + directory + gen, 'assistant')
+        };
+      })(),
       bosses,
       agents,
       skills,
@@ -1069,8 +1100,40 @@ class OfficeModel {
     };
   }
 
+  /** Drop old idle sessions and cap retained sessions so long-running bridges stay bounded. */
+  _prune(now) {
+    const removed = [];
+    const lastOf = (s) => Math.max(s.updatedAt || 0, (s.userPrompt && s.userPrompt.at) || 0);
+    if (this.source !== 'demo') {
+      for (const [id, s] of this.sessions) {
+        if (now - lastOf(s) > this.sessionTtlMs) { this.sessions.delete(id); removed.push(id); }
+      }
+    }
+    if (this.sessions.size > this.maxSessions) {
+      const freshMs = 60 * 1000;
+      const sorted = [...this.sessions.values()].sort((a, b) => lastOf(a) - lastOf(b));
+      for (const s of sorted) {
+        if (this.sessions.size <= this.maxSessions) break;
+        if (now - lastOf(s) < freshMs && s.status === 'running') continue;
+        this.sessions.delete(s.id); removed.push(s.id);
+      }
+    }
+    if (removed.length) {
+      const gone = new Set(removed);
+      for (const [key, item] of this.feed) if (gone.has(item.sessionID)) this.feed.delete(key);
+    }
+  }
+
+  /** Periodic housekeeping even when no SSE clients/snapshots are active. */
+  housekeep(now = this.now()) {
+    const before = this.sessions.size;
+    this._prune(now);
+    return this.sessions.size !== before;
+  }
+
   snapshot() {
     const now = this.now();
+    this._prune(now);
     const byDirectory = new Map();
     for (const s of this.sessions.values()) {
       if (s.archived) continue;
@@ -1103,7 +1166,7 @@ class OfficeModel {
       source: this.source,
       connected: this.connected,
       error: this.connectionError,
-      updatedAt: Math.max(now, this.lastUpdated),
+      updatedAt: this.lastUpdated || now,
       defaultOfficeId,
       stats: {
         offices: offices.length,
@@ -1117,4 +1180,4 @@ class OfficeModel {
   }
 }
 
-module.exports = { OfficeModel, normalizeTokens, normalizeModel, extractUserText, inferToolFromInput };
+module.exports = { OfficeModel, normalizeTokens, normalizeModel, extractUserText, inferToolFromInput, isFemaleName };
