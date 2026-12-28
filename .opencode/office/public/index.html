@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Oficina OpenCode · pixel art</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/js/font.js" defer></script>
+  <script src="/js/sprites.js" defer></script>
+  <script src="/js/models.js" defer></script>
+  <script src="/js/office.js" defer></script>
+  <script src="/js/closeup.js" defer></script>
+  <script src="/js/app.js" defer></script>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true"><span></span></div>
+        <div class="brand-text">
+          <div class="eyebrow">OPENCODE · SOLO LECTURA</div>
+          <h1>OFICINA PIXEL</h1>
+        </div>
+      </div>
+      <div id="stats" class="stats" aria-label="Resumen de la oficina"></div>
+      <div class="mode-switch" role="group" aria-label="Fuente de datos">
+        <button id="btnLive" class="mode-btn" data-mode="live" aria-pressed="false" title="Datos reales del servicio local de OpenCode">EN VIVO</button>
+        <button id="btnDemo" class="mode-btn" data-mode="demo" aria-pressed="false" title="Simulación local sin conexión">DEMO</button>
+      </div>
+    </header>
+
+    <nav id="officeTabs" class="office-tabs" role="tablist" aria-label="Oficinas por proyecto"></nav>
+
+    <main class="workspace">
+      <section id="stagePanel" class="stage-panel" aria-label="Oficina">
+        <div class="stage-head">
+          <div class="stage-status">
+            <span id="liveBadge" class="live-badge is-offline">SIN CONEXIÓN</span>
+            <span id="connectionText" class="connection-text"></span>
+          </div>
+          <div class="controls">
+            <label class="model-pick" for="modelSelect">OFICINA
+              <select id="modelSelect" title="Modelo de oficina">
+                <option value="clasica">CLÁSICA</option>
+                <option value="moderna">MODERNA</option>
+                <option value="loft">LOFT</option>
+              </select>
+            </label>
+            <button id="btnTheme" class="btn" type="button">TEMA: DÍA</button>
+            <button id="btnLabels" class="btn" type="button" aria-pressed="true">ETIQUETAS: SÍ</button>
+            <button id="btnPause" class="btn" type="button" aria-pressed="false">PAUSA</button>
+            <button id="btnFullscreen" class="btn" type="button">PANTALLA COMPLETA</button>
+          </div>
+        </div>
+
+        <div id="stageWrap" class="stage-wrap">
+          <canvas id="officeCanvas" width="1200" height="675" aria-label="Oficina pixel art de OpenCode con el Jefe, jefes por modelo, agentes, pasantes, zonas de reunión, descanso, comedor, juegos, biblioteca, archivo y baño"></canvas>
+          <div id="tooltip" class="tooltip" role="tooltip" hidden></div>
+          <div id="stageEmpty" class="empty-overlay" hidden>
+            <div class="empty-card">
+              <div class="eyebrow">OFICINA OPENCODE</div>
+              <h2 id="emptyTitle">Esperando servicios…</h2>
+              <p id="emptyText"></p>
+              <div class="empty-actions">
+                <button id="btnEmptyDemo" class="btn btn-primary" type="button">VER DEMO</button>
+                <button id="btnEmptyRetry" class="btn" type="button">REINTENTAR</button>
+              </div>
+              <p class="empty-hint">También puedes lanzar <code>node .opencode/office/office.js --demo</code>.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="stage-foot">
+          <div class="legend-row" aria-label="Leyenda de acciones">
+            <span><i class="pill kind-write">ESC</i> escribe</span>
+            <span><i class="pill kind-read">LEE</i> lee</span>
+            <span><i class="pill kind-skill">SKL</i> consulta skill</span>
+            <span><i class="pill kind-delegate">DEL</i> delega</span>
+            <span><i class="pill kind-shell">SH</i> terminal + pasante</span>
+            <span><i class="pill kind-think">THK</i> piensa</span>
+          </div>
+          <div class="hint-row">Clic en personaje = close-up · ← → oficina · botón PAUSA</div>
+        </div>
+      </section>
+
+      <aside class="side-panel" aria-label="Equipo y detalle">
+        <section class="panel team-panel">
+          <header class="panel-head">
+            <h2>EQUIPO</h2>
+            <span id="teamCount" class="muted small"></span>
+          </header>
+          <div id="supremeCard" class="supreme-card"></div>
+          <div id="bossList" class="boss-list"></div>
+        </section>
+        <section class="panel detail-panel">
+          <div id="detailCard" class="detail-card"></div>
+        </section>
+      </aside>
+    </main>
+
+    <footer class="feed-bar" aria-label="Últimas acciones">
+      <div class="feed-head">
+        <span class="eyebrow">ÚLTIMAS ACCIONES</span>
+        <span id="feedCount" class="muted small"></span>
+      </div>
+      <ol id="feedList" class="feed-list"></ol>
+    </footer>
+  </div>
+
+  <div id="closeupModal" class="closeup-modal" role="dialog" aria-modal="true" aria-labelledby="closeupTitle" hidden>
+    <div class="closeup-card">
+      <header class="closeup-head">
+        <div>
+          <div class="eyebrow" id="closeupKicker">CLOSE-UP</div>
+          <h2 id="closeupTitle">—</h2>
+          <p id="closeupSub" class="muted small"></p>
+        </div>
+        <button id="closeupClose" class="btn" type="button">CERRAR (ESC)</button>
+      </header>
+      <canvas id="closeupCanvas" width="640" height="360" aria-label="Vista close-up pixel art del personaje seleccionado"></canvas>
+      <footer class="closeup-foot">
+        <span id="closeupAction">—</span>
+        <span id="closeupMeta" class="muted small"></span>
+      </footer>
+    </div>
+  </div>
+</body>
+</html>

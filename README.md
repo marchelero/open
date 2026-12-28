@@ -38,6 +38,18 @@ Especificar antes de construir, y demostrar con evidencia que lo construido cump
 | **Skills** | *Conocimiento que se carga solo cuando hace falta*: patrones, checklists, marcos. No ocupan contexto permanente |
 | **CLIs** | *La máquina que valida*: frontmatter, prosa, wiring, smoke, conteos, integridad, instalación, tokens y routing |
 | **MCPs / plugins** | Conexiones externas: **Context7 activo por defecto**; 12 en opt-in (`playwright`, `anydoc`, `supabase`, `stripe`...) con `/mcp-on <name>` |
+| **Oficina pixel art** | *Cómo se ve el trabajo*: app de escritorio opcional, read-only y cero tokens, que dibuja la actividad real de OpenCode como una oficina pixel art animada (Jefe sin avatar con órdenes por teléfono, jefes y agentes con nombre/cargo, pasantes que salen caminando, áreas con sillas, 3 modelos y close-up con manos en primera persona) |
+
+## Oficina pixel art (opcional, cero tokens)
+
+El pack incluye un visualizador de escritorio que **no se carga en el contexto del modelo**: vive en `.opencode/office/`, no toca agents/commands/skills/plugins ni `opencode.json`, y no suma tokens de arranque. Se conecta en solo lectura al servicio local de OpenCode (o corre en modo demo offline) y abre una ventana pixel art animada en Debian/Windows: 3 modelos de oficina seleccionables (Clásica, Moderna, Loft) con áreas de reunión, descanso, comedor, juegos, baño, biblioteca, archivo y recepción; sprites grandes, jefes IA con escritorio ejecutivo ampliado, laptops y teléfonos en todos los escritorios, agentes que descansan o juegan, idas a la biblioteca y al archivo, pasantes con instrucciones que caminan hasta la salida lateral, personajes con nombre aleatorio y cargo, Jefe sin avatar ni escritorio en escena, sillas en los puestos, diálogos aleatorios y vista close-up con manos proporcionadas, acompañante al hablar y pasillo al caminar.
+
+```bash
+node .opencode/office/office.js          # oficina en vivo
+node .opencode/office/office.js --demo   # demo offline
+```
+
+Ver [`.opencode/office/README.md`](.opencode/office/README.md) para flags, acciones, privacidad y arquitectura.
 
 ## Cómo empezar
 
@@ -163,6 +175,7 @@ Funciona sin red ni secretos; con `/route` como punto de entrada.
     ├── commands/              Slash commands
     ├── bin/                   CLIs de validación y utilidades
     ├── manual/                Documentación de referencia
+    ├── office/                Oficina pixel art (launcher + bridge + frontend, cero tokens)
     ├── plugins/               Hooks V2 (stack-env, cost-ledger, memory, deps-guard)
     └── templates/             Plantillas
 ```
