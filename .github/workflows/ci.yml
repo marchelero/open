@@ -100,6 +100,9 @@ jobs:
       - name: "eval-static"
         run: node .opencode/bin/eval-static.js
 
+      - name: "office unit tests"
+        run: node --test .opencode/office/test/actions.test.js .opencode/office/test/appearance.test.js .opencode/office/test/model.test.js .opencode/office/test/demo.test.js .opencode/office/test/server.test.js .opencode/office/test/service.test.js .opencode/office/test/launcher.test.js
+
       - name: "measure-tokens (budget gate: boot + catalog + router)"
         run: node .opencode/bin/measure-tokens.js --max=5200
 
@@ -153,6 +156,9 @@ jobs:
 
       - name: "eval-static"
         run: node .opencode/bin/eval-static.js
+
+      - name: "office unit tests"
+        run: node --test .opencode/office/test/actions.test.js .opencode/office/test/appearance.test.js .opencode/office/test/model.test.js .opencode/office/test/demo.test.js .opencode/office/test/server.test.js .opencode/office/test/service.test.js .opencode/office/test/launcher.test.js
 
       - name: "measure-tokens (budget gate: boot + catalog + router)"
         run: node .opencode/bin/measure-tokens.js --max=5200

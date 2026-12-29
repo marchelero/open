@@ -46,6 +46,10 @@ Si venís de una versión anterior con DCP: borrá `.opencode/node_modules`, eli
 4. Context7 está activo por defecto. Un MCP opt-in (anydoc, playwright...) suma 10-30s en el primer boot del proyecto (npx descarga). Después es instant (versiones pineadas).
 5. Si el proyecto destino tiene su propio `node_modules/` con +10K archivos, el file watcher se satura. Mover a `.gitignore` + `npm prune` ayuda.
 
+## Oficina pixel art
+
+Visualizador de escritorio opcional, read-only y cero tokens: `node .opencode/office/office.js` (o `--demo`, `--model moderna|loft`). Se conecta al servicio local de OpenCode, no toca agents, commands, skills, plugins ni `opencode.json`, y no suma tokens de arranque. Incluye 3 modelos con layout adaptativo y zonas detalladas/iluminadas, hasta 18 escritorios con laptop y telefono, jefes IA con despacho ejecutivo, rutinas idle calmas por hora, pasantes por lote que archivan documentos y visitan biblioteca/robot para write/read/shell, carrito archivador recorriendo la oficina, operador robot en escritorio-terminal con close-up robotico, personajes con nombre y cargo y apariencia coherente, Jefe sin avatar ni escritorio, boton reiniciar con nuevos nombres/aspecto, asientos, dialogos, close-up con PC/calculos al pensar, manos sobre objetos, acompanante/llamada al charlar, pasillo al caminar y fondos por zona, close-up a 30fps, mas modo foto accesible, zoom/pan, buscador, filtros, zonas, atajos con guarda, teclado en canvas, tema automatico, PNG, metricas/MEM, Trusted Types/CSRF/redaccion de secretos, SSE deduplicado con tope, poda de sesiones y soak test. Detalle en [`office/README.md`](./office/README.md).
+
 ## Documentación
 
 Toda la documentación del pack vive dentro de `.opencode/manual/`, así se copia junto con el resto al instalar:
