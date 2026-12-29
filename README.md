@@ -21,7 +21,7 @@ Aplicado a tu día a día, el pack cubre **cuatro prácticas** a la vez:
 
 - **68** agents (.opencode/agents)
 - **73** commands (.opencode/commands)
-- **103** skills (.opencode/skills)
+- **106** skills (.opencode/skills)
 - **27** native CLIs (.opencode/bin)
 - **0** npm plugins + **4** local plugin(s)
 - **1** active MCPs + **12** optional MCP(s)

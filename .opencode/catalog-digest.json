@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "count": 171,
-  "descriptionBytes": 18009,
+  "count": 174,
+  "descriptionBytes": 18744,
   "entries": [
     {
       "name": "accessibility",
@@ -1439,6 +1439,46 @@
       "hash": "f0e0dcf9f9ad71166ea830090a39835e2377b58e8ba35a6a0425465066d135a6"
     },
     {
+      "name": "pixel-art",
+      "type": "skill",
+      "path": ".opencode/skills/pixel-art/SKILL.md",
+      "summary": "Use when creating, layering, animating, auditing, cleaning or exporting 2D pixel art: multi-direction sprites and paper-doll rigs, palettes, tilesets/autotiles, isometric, VFX, UI, sprite stacking",
+      "triggers": [
+        "pixel art",
+        "pixelart",
+        "sprites",
+        "sprite sheet",
+        "pixel animation",
+        "tileset",
+        "autotile",
+        "game assets",
+        "palette",
+        "pixel art audit"
+      ],
+      "bytes": 266,
+      "hash": "a7c4c79343ede388b730a2dc8cbc77477bcfdd9493a480b9a19df0f3d8d4804b"
+    },
+    {
+      "name": "pixel-art-studio",
+      "type": "skill",
+      "path": ".opencode/skills/pixel-art-studio/SKILL.md",
+      "summary": "Use when drawing or studying pixel art: sprites, characters, items, tilesets, palettes, dithering, shading, outlines, pixel animation, PNG/GIF/spritesheet export, or learning a style from a reference",
+      "triggers": [
+        "pixel art",
+        "pixelart",
+        "sprite",
+        "sprites",
+        "tileset",
+        "pixel animation",
+        "game art",
+        "character sprite",
+        "dithering",
+        "pixel art studio"
+      ],
+      "bytes": 256,
+      "hash": "2fee5e0c25c7a40b5de47361e20e0a8dbe002eef708d8e5c39cdd3421e66bae4"
+    },
+    {
       "name": "postgresql-optimization",
       "type": "skill",
       "path": ".opencode/skills/postgresql-optimization/SKILL.md",
@@ -1478,6 +1518,25 @@
       ],
       "bytes": 84,
       "hash": "b91b08967c8bbb98f5fcd9bfb473c9edf77835261ca42e2cbdda321168ff1e12"
+    },
+    {
+      "name": "pxl-pixel-art",
+      "type": "skill",
+      "path": ".opencode/skills/pxl-pixel-art/SKILL.md",
+      "summary": "Use when drawing, designing or iterating on pixel art and game assets (sprites, characters, tiles, scenes, sheets, animations) with pxl, a compact JavaScript DSL that renders PNGs and previews live in",
+      "triggers": [
+        "pixel art",
+        "pxl",
+        "sprite",
+        "sprites",
+        "pixel scene",
+        "tileset",
+        "pixel animation",
+        "game assets",
+        "draw pixel art"
+      ],
+      "bytes": 213,
+      "hash": "86ae54fd0d141acdaa81d4e205efdc1e7865f5a73845a7477b89caf74b6908bf"
     },
     {
       "name": "python-async-patterns",

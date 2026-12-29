@@ -36,6 +36,15 @@ test('discoverService reads env override, service files and ignores invalid data
   assert.deepEqual(fromFile, { url: 'http://127.0.0.1:43210', password: 'secret-value', source: good });
   assert.equal(discoverService({ env: {}, serviceFiles: [bad, invalid, path.join(dir, 'missing.json')] }), null);
 
+  // V2 service registration uses { url, password } in the state directory.
+  const v2 = path.join(dir, 'state-service.json');
+  fs.writeFileSync(v2, JSON.stringify({ id: 'x', version: '2.6.7', url: 'http://127.0.0.1:28894', pid: 1, password: 'v2pw' }));
+  assert.deepEqual(discoverService({ env: {}, serviceFiles: [bad, invalid, good, v2] }), { url: 'http://127.0.0.1:43210', password: 'secret-value', source: good });
+  assert.deepEqual(discoverService({ env: {}, serviceFiles: [bad, v2] }), { url: 'http://127.0.0.1:28894', password: 'v2pw', source: v2 });
+  const v2Remote = path.join(dir, 'state-remote.json');
+  fs.writeFileSync(v2Remote, JSON.stringify({ url: 'http://10.0.0.5:28894', password: 'pw' }));
+  assert.equal(discoverService({ env: {}, serviceFiles: [v2Remote] }), null);
+
   // Credentials never go in clear text to non-loopback hosts.
   assert.equal(discoverService({ env: { OPENCODE_SERVER_URL: 'http://192.168.1.50:4096', OPENCODE_SERVER_PASSWORD: 'pw' }, serviceFiles: [] }), null);
   assert.deepEqual(
@@ -49,11 +58,17 @@ test('discoverService reads env override, service files and ignores invalid data
   assert.deepEqual(discoverService({ env: {}, serviceFiles: [remoteFile, ipv6File] }), { url: 'http://[::1]:4097', password: 'pw', source: ipv6File });
   assert.equal(discoverService({ env: {}, serviceFiles: [remoteFile] }), null);
 
-  const candidates = candidateServiceFiles({ env: { HOME: '/home/x', XDG_CONFIG_HOME: '/cfg' }, platform: 'linux', home: '/home/x' });
+  const posix = (p) => p.replace(/\\/g, '/');
+  const candidates = candidateServiceFiles({ env: { HOME: '/home/x', XDG_CONFIG_HOME: '/cfg' }, platform: 'linux', home: '/home/x' }).map(posix);
   assert.ok(candidates.includes('/cfg/opencode/service.json'));
   assert.ok(candidates.includes('/home/x/.config/opencode/service.json'));
-  const win = candidateServiceFiles({ env: { HOME: 'C:\\Users\\x', APPDATA: 'C:\\Users\\x\\AppData\\Roaming', LOCALAPPDATA: 'C:\\Users\\x\\AppData\\Local' }, platform: 'win32', home: 'C:\\Users\\x' });
+  assert.ok(candidates.includes('/home/x/.local/state/opencode/service.json'));
+  assert.equal(candidates[0], '/home/x/.local/state/opencode/service.json');
+  const xdgState = candidateServiceFiles({ env: { HOME: '/home/x', XDG_STATE_HOME: '/state' }, platform: 'linux', home: '/home/x' }).map(posix);
+  assert.equal(xdgState[0], '/state/opencode/service.json');
+  const win = candidateServiceFiles({ env: { HOME: 'C:\\Users\\x', APPDATA: 'C:\\Users\\x\\AppData\\Roaming', LOCALAPPDATA: 'C:\\Users\\x\\AppData\\Local' }, platform: 'win32', home: 'C:\\Users\\x' }).map(posix);
   assert.ok(win.some((p) => p.includes('Roaming') && p.includes('service.json')));
+  assert.ok(win.some((p) => p.includes('.local/state') && p.includes('service.json')));
 });
 
 test('SseParser handles chunk boundaries, CRLF, comments and bad frames', () => {

@@ -40,25 +40,60 @@
             <span id="liveBadge" class="live-badge is-offline">SIN CONEXIÓN</span>
             <span id="connectionText" class="connection-text"></span>
           </div>
-          <div class="controls">
-            <label class="model-pick" for="modelSelect">OFICINA
-              <select id="modelSelect" title="Modelo de oficina">
-                <option value="clasica">CLÁSICA</option>
-                <option value="moderna">MODERNA</option>
-                <option value="loft">LOFT</option>
-              </select>
-            </label>
-            <button id="btnTheme" class="btn" type="button">TEMA: DÍA</button>
-            <button id="btnLabels" class="btn" type="button" aria-pressed="true">ETIQUETAS: SÍ</button>
-            <button id="btnPause" class="btn" type="button" aria-pressed="false" aria-label="Pausar o reanudar la simulación">PAUSA</button>
-            <button id="btnReset" class="btn" type="button" title="Reiniciar la oficina con nuevos empleados, nombres y aspecto" aria-label="Reiniciar oficina con nuevos empleados, nombres y aspecto">REINICIAR</button>
-            <button id="btnZoomOut" class="btn mini" type="button" title="Alejar (tecla -)" aria-label="Alejar vista">−</button>
-            <button id="btnZoomReset" class="btn mini" type="button" title="Zoom 100% (tecla 0)" aria-label="Restablecer zoom al 100%">100%</button>
-            <button id="btnZoomIn" class="btn mini" type="button" title="Acercar (tecla +)" aria-label="Acercar vista">+</button>
-            <button id="btnExport" class="btn mini" type="button" title="Descargar captura PNG" aria-label="Descargar captura PNG">PNG</button>
-            <button id="btnPhoto" class="btn mini" type="button" aria-pressed="false" title="Modo foto: solo la oficina (tecla P)" aria-label="Activar o salir del modo foto">FOTO</button>
-            <button id="btnSound" class="btn mini" type="button" aria-pressed="false" title="Avisos sonoros opcionales" aria-label="Activar o desactivar avisos sonoros">SON: NO</button>
-            <button id="btnFullscreen" class="btn" type="button" aria-label="Alternar pantalla completa">PANTALLA COMPLETA</button>
+          <div class="controls" role="toolbar" aria-label="Controles de la oficina">
+            <details class="menu" id="menuScene">
+              <summary class="menu-btn" id="menuSceneBtn" aria-haspopup="true" aria-expanded="false" aria-controls="menuScenePop">
+                <span class="menu-title">ESCENA</span>
+                <span class="menu-badges">
+                  <span class="menu-chip" id="badgeTheme">DÍA</span>
+                  <span class="menu-led" id="ledLabels" title="Etiquetas">ETQ</span>
+                  <span class="menu-led" id="ledSound" title="Sonido">SON</span>
+                </span>
+              </summary>
+              <div class="menu-pop" id="menuScenePop" role="group" aria-label="Escena y apariencia">
+                <label class="menu-field" for="modelSelect">
+                  <span class="menu-field-label">OFICINA</span>
+                  <select id="modelSelect" title="Modelo de oficina">
+                    <option value="clasica">CLÁSICA</option>
+                    <option value="moderna">MODERNA</option>
+                    <option value="loft">LOFT</option>
+                  </select>
+                </label>
+                <button id="btnTheme" class="btn" type="button">TEMA: DÍA</button>
+                <button id="btnLabels" class="btn" type="button" aria-pressed="true">ETIQUETAS: SÍ</button>
+                <button id="btnSound" class="btn" type="button" aria-pressed="false" title="Avisos sonoros opcionales" aria-label="Activar o desactivar avisos sonoros">SON: NO</button>
+              </div>
+            </details>
+            <details class="menu" id="menuView">
+              <summary class="menu-btn" id="menuViewBtn" aria-haspopup="true" aria-expanded="false" aria-controls="menuViewPop">
+                <span class="menu-title">VISTA</span>
+                <span class="menu-badges">
+                  <span class="menu-chip menu-chip-accent" id="badgePhoto" hidden>FOTO</span>
+                </span>
+              </summary>
+              <div class="menu-pop" id="menuViewPop" role="group" aria-label="Vista y cámara">
+                <div class="menu-row" role="group" aria-label="Zoom">
+                  <button id="btnZoomOut" class="btn mini" type="button" title="Alejar (tecla -)" aria-label="Alejar vista">−</button>
+                  <button id="btnZoomReset" class="btn mini" type="button" title="Zoom 100% (tecla 0)" aria-label="Restablecer zoom al 100%">100%</button>
+                  <button id="btnZoomIn" class="btn mini" type="button" title="Acercar (tecla +)" aria-label="Acercar vista">+</button>
+                </div>
+                <button id="btnPhoto" class="btn" type="button" aria-pressed="false" title="Modo foto: solo la oficina (tecla P)" aria-label="Activar o salir del modo foto">FOTO</button>
+                <button id="btnExport" class="btn" type="button" title="Descargar captura PNG" aria-label="Descargar captura PNG">PNG</button>
+                <button id="btnFullscreen" class="btn" type="button" aria-label="Alternar pantalla completa">PANTALLA COMPLETA</button>
+              </div>
+            </details>
+            <details class="menu" id="menuControl">
+              <summary class="menu-btn" id="menuControlBtn" aria-haspopup="true" aria-expanded="false" aria-controls="menuControlPop">
+                <span class="menu-title">CONTROL</span>
+                <span class="menu-badges">
+                  <span class="menu-chip menu-chip-alert" id="badgePause" hidden>PAUSA</span>
+                </span>
+              </summary>
+              <div class="menu-pop" id="menuControlPop" role="group" aria-label="Control de la simulación">
+                <button id="btnPause" class="btn" type="button" aria-pressed="false" aria-label="Pausar o reanudar la simulación">PAUSA</button>
+                <button id="btnReset" class="btn" type="button" title="Reiniciar la oficina con nuevos empleados, nombres y aspecto" aria-label="Reiniciar oficina con nuevos empleados, nombres y aspecto">REINICIAR</button>
+              </div>
+            </details>
           </div>
         </div>
 
@@ -88,36 +123,49 @@
             <span><i class="pill kind-shell">SH</i> terminal + pasante</span>
             <span><i class="pill kind-think">THK</i> piensa</span>
           </div>
-          <div class="hint-row" id="hintRow">Clic personaje = close-up · doble clic = foco · rueda = zoom · arrastrar con zoom · ← → oficina · 1/2/3 modelo · T tema · L etiquetas · Esc cerrar</div>
+          <details class="shortcut-help">
+            <summary>ATAJOS</summary>
+            <div class="hint-row" id="hintRow">Clic personaje = close-up · clic zona = ver quiénes están en DETALLE · doble clic = foco · rueda = zoom · arrastrar con zoom · ← → oficina · 1/2/3 modelo · T tema · L etiquetas · Esc cerrar</div>
+          </details>
           <span id="canvasHelp" class="sr-only">Con el lienzo enfocado: Tab recorre personajes, Enter abre el close-up, las flechas desplazan la vista si hay zoom, y Escape cierra o quita la selección.</span>
         </div>
       </section>
 
       <aside class="side-panel" aria-label="Equipo y detalle">
-        <section class="panel team-panel">
-          <header class="panel-head">
-            <h2>EQUIPO</h2>
-            <span id="teamCount" class="muted small"></span>
-          </header>
-          <div id="supremeCard" class="supreme-card"></div>
-          <input id="agentSearch" class="search-input" type="search" placeholder="Buscar agente o cargo… (/)" aria-label="Buscar agente o cargo" aria-describedby="searchStatus">
-          <span id="searchStatus" class="muted small search-status" aria-live="polite"></span>
-          <div id="bossList" class="boss-list"></div>
-        </section>
-        <section class="panel detail-panel">
-          <div id="detailCard" class="detail-card"></div>
-        </section>
-        <section class="panel metrics-panel" aria-label="Métricas de la oficina">
-          <header class="panel-head">
-            <h2>MÉTRICAS</h2>
-            <button id="btnDebug" class="btn mini" type="button" aria-pressed="false" title="Mostrar memoria/rendimiento">MEM</button>
-          </header>
-          <div id="metricsCard" class="metrics-card"></div>
-        </section>
+        <div class="side-tabs" role="tablist" aria-label="Paneles laterales">
+          <button id="tabTeam" class="side-tab" role="tab" aria-selected="true" aria-controls="panelTeam" tabindex="0" data-side-tab="team">EQUIPO</button>
+          <button id="tabDetail" class="side-tab" role="tab" aria-selected="false" aria-controls="panelDetail" tabindex="-1" data-side-tab="detail">DETALLE</button>
+          <button id="tabMetrics" class="side-tab" role="tab" aria-selected="false" aria-controls="panelMetrics" tabindex="-1" data-side-tab="metrics">MÉTRICAS</button>
+        </div>
+        <div class="side-panels">
+          <section id="panelTeam" class="panel team-panel" role="tabpanel" aria-labelledby="tabTeam">
+            <header class="panel-head">
+              <h2>EQUIPO</h2>
+              <span id="teamCount" class="muted small"></span>
+            </header>
+            <div id="supremeCard" class="supreme-card"></div>
+            <input id="agentSearch" class="search-input" type="search" placeholder="Buscar agente o cargo… (/)" aria-label="Buscar agente o cargo" aria-describedby="searchStatus">
+            <span id="searchStatus" class="muted small search-status" aria-live="polite"></span>
+            <div id="bossList" class="boss-list"></div>
+          </section>
+          <section id="panelDetail" class="panel detail-panel" role="tabpanel" aria-labelledby="tabDetail" hidden>
+            <header class="panel-head">
+              <h2>DETALLE</h2>
+            </header>
+            <div id="detailCard" class="detail-card"></div>
+          </section>
+          <section id="panelMetrics" class="panel metrics-panel" role="tabpanel" aria-labelledby="tabMetrics" hidden>
+            <header class="panel-head">
+              <h2>MÉTRICAS</h2>
+              <button id="btnDebug" class="btn mini" type="button" aria-pressed="false" title="Mostrar memoria/rendimiento">MEM</button>
+            </header>
+            <div id="metricsCard" class="metrics-card"></div>
+          </section>
+        </div>
       </aside>
     </main>
 
-    <footer class="feed-bar" aria-label="Últimas acciones">
+    <footer id="feedBar" class="feed-bar is-collapsed" aria-label="Últimas acciones">
       <div class="feed-head">
         <span class="eyebrow">ÚLTIMAS ACCIONES</span>
         <div class="feed-tools">
@@ -129,7 +177,8 @@
               <option value="failed">FALLO</option>
             </select>
           </label>
-          <span id="feedCount" class="muted small"></span>
+          <span id="feedCount" class="muted small feed-count"></span>
+          <button id="btnFeedToggle" class="btn mini feed-toggle" type="button" aria-expanded="false" aria-controls="feedList" title="Mostrar u ocultar últimas acciones">MOSTRAR</button>
         </div>
       </div>
       <ol id="feedList" class="feed-list"></ol>

@@ -42,9 +42,9 @@
       operator: { x: 600, y: 626 },
       cart: { x: 780, y: 604 },
       wall: {
-        winL: { x: 28, y: 30, w: 104, h: 60 }, mission: { x: 148, y: 22, w: 188, h: 72 },
-        order: { x: 420, y: 16, w: 360, h: 74 }, shelf: { x: 800, y: 38, w: 84, h: 58 },
-        clock: { x: 904, y: 58 }, winR: { x: 952, y: 28, w: 158, h: 62 }
+        winL: { x: 28, y: 30, w: 104, h: 60 },
+        order: { x: 148, y: 16, w: 392, h: 74 }, mission: { x: 552, y: 16, w: 200, h: 74 },
+        clock: { x: 850, y: 56 }, winR: { x: 952, y: 28, w: 158, h: 62 }
       },
       zones: {
         lounge: { x: 14, y: 124, w: 246, h: 150, type: 'lounge' },
@@ -65,9 +65,10 @@
       operator: { x: 832, y: 626 },
       cart: { x: 1030, y: 604 },
       wall: {
-        winL: { x: 28, y: 30, w: 104, h: 60 }, mission: { x: 144, y: 22, w: 188, h: 72 },
-        shelf: { x: 348, y: 38, w: 84, h: 58 }, clock: { x: 470, y: 58 },
-        order: { x: 656, y: 16, w: 352, h: 74 }, winR: { x: 1026, y: 28, w: 154, h: 62 }
+        winL: { x: 28, y: 30, w: 104, h: 60 },
+        mission: { x: 144, y: 16, w: 200, h: 74 },
+        order: { x: 356, y: 16, w: 418, h: 74 },
+        clock: { x: 872, y: 56 }, winR: { x: 1026, y: 28, w: 154, h: 62 }
       },
       zones: {
         meeting: { x: 14, y: 124, w: 218, h: 146, type: 'meeting' },
@@ -87,9 +88,10 @@
       operator: { x: 350, y: 626 },
       cart: { x: 560, y: 604 },
       wall: {
-        winL: { x: 28, y: 30, w: 104, h: 60 }, order: { x: 196, y: 16, w: 352, h: 74 },
-        mission: { x: 566, y: 22, w: 180, h: 72 }, shelf: { x: 762, y: 38, w: 84, h: 58 },
-        clock: { x: 882, y: 58 }, winR: { x: 980, y: 28, w: 172, h: 62 }
+        winL: { x: 28, y: 30, w: 104, h: 60 },
+        order: { x: 152, y: 16, w: 400, h: 74 },
+        mission: { x: 564, y: 16, w: 200, h: 74 },
+        clock: { x: 872, y: 56 }, winR: { x: 980, y: 28, w: 172, h: 62 }
       },
       zones: {
         lounge: { x: 696, y: 124, w: 236, h: 146, type: 'lounge' },
@@ -107,6 +109,13 @@
   const ZONE_LABELS = {
     lounge: 'DESCANSO', kitchen: 'COMEDOR', games: 'JUEGOS', bathroom: 'BAÑO',
     meeting: 'REUNIÓN', library: 'BIBLIOTECA', archive: 'ARCHIVO', reception: 'RECEPCIÓN'
+  };
+
+  // v12: deterministic office pets per model (zone-relative anchors, decor-only).
+  const PETS = {
+    clasica: { zone: 'reception', kind: 'cat', name: 'Michi', dx: 92, dy: 72, phase: 1.3, fur: '#d9924e', furHi: '#f0b36a', furSh: '#a45f2e', patch: '#f7ead2', bed: '#b85c6a', ball: '#4f9d69' },
+    moderna: { zone: 'games', kind: 'dog', name: 'Byte', dx: 96, dy: 58, phase: 2.1, fur: '#c98a4b', furHi: '#e8b16e', furSh: '#94602f', patch: '#f4ecd8', bed: '#3f7f8f', ball: '#e0645a' },
+    loft: { zone: 'games', kind: 'cat', name: 'Nube', dx: 24, dy: 128, phase: 0.7, fur: '#5a5f70', furHi: '#8b92a6', furSh: '#3a3f4c', patch: '#e8e3d6', bed: '#7d3b3d', ball: '#f2c14e' }
   };
 
   function getModel(key) { return MODELS[key] || MODELS.clasica; }
@@ -171,16 +180,36 @@
         archive = { x: Math.round(r.x + r.w * 0.56), y: r.y + r.h - 18, rect: r };
       }
     }
-    return { spots, lib, archive, bathroom, operator: model.operator };
+    const petCfg = PETS[model.key] || PETS.clasica;
+    const petZone = model.zones[petCfg.zone];
+    const pet = petZone
+      ? Object.assign({}, petCfg, { x: Math.round(petZone.x + petCfg.dx), y: Math.round(petZone.y + petCfg.dy) })
+      : null;
+    return { spots, lib, archive, bathroom, operator: model.operator, pet };
   }
 
   // ------------------------------------------------------------- zone drawing
 
   function base(ctx, r, th, fill, border) {
-    SP.rect(ctx, r.x - 2, r.y - 2, r.w + 4, r.h + 4, border || th.frameWood);
+    const bd = border || th.frameWood;
+    SP.rect(ctx, r.x - 1, r.y + 3, r.w + 6, r.h + 4, 'rgba(20,14,10,0.20)');
+    SP.rect(ctx, r.x - 2, r.y - 2, r.w + 4, r.h + 4, bd);
+    SP.rect(ctx, r.x - 2, r.y - 2, r.w + 4, 2, SP.shade(bd, 0.24));
+    SP.rect(ctx, r.x - 2, r.y + r.h, r.w + 4, 2, SP.shade(bd, -0.28));
     SP.rect(ctx, r.x, r.y, r.w, r.h, fill);
     SP.rect(ctx, r.x, r.y, r.w, 2, SP.rgba('#ffffff', 0.16));
+    SP.rect(ctx, r.x, r.y + 2, r.w, 1, SP.rgba('#ffffff', 0.07));
     SP.rect(ctx, r.x, r.y + r.h - 2, r.w, 2, SP.rgba('#000000', 0.16));
+    if (SP.ditherRect) {
+      SP.ditherRect(ctx, r.x, r.y + r.h - 14, Math.min(44, r.w), 14, 'rgba(0,0,0,0.06)', 0.32);
+      SP.ditherRect(ctx, r.x + r.w - Math.min(52, r.w), r.y + 2, Math.min(52, r.w), 12, 'rgba(255,255,255,0.05)', 0.28);
+    }
+  }
+  function grain(ctx, x, y, w, color, seed) {
+    for (let i = 0; i < 4; i++) {
+      const gy = y + ((seed * 5 + i * 3) % 9);
+      SP.rect(ctx, x + ((i * 17 + seed * 3) % Math.max(1, w - 10)), gy, Math.min(12, Math.max(4, w - 4)), 1, color);
+    }
   }
   function sign(ctx, r, th, text, maxChars) {
     SP.drawBadge(ctx, text, r.x + 7, r.y + 4, {
@@ -211,6 +240,15 @@
     SP.rect(ctx, r.x + 8, r.y + 62, 12, 24, SP.OUTLINE); SP.rect(ctx, r.x + 9, r.y + 63, 10, 22, th.frameWood);
     SP.rect(ctx, r.x + 10, r.y + 66, 8, 4, '#fff7df'); SP.rect(ctx, r.x + 10, r.y + 72, 8, 5, '#e07a5f'); SP.rect(ctx, r.x + 10, r.y + 78, 8, 4, '#63b3ed');
     for (let i = 0; i < 6; i++) SP.rect(ctx, r.x + 34 + i * 32, r.y + 24 + (i % 2 ? 0 : 2), 3, 3, SP.rgba(th.gold, 0.8));
+    // framed art, table grain, throw shadow and lamp light pool
+    SP.rect(ctx, r.x + 14, r.y + 26, 22, 17, SP.OUTLINE);
+    SP.rect(ctx, r.x + 16, r.y + 28, 18, 13, th.frameWoodLight);
+    SP.rect(ctx, r.x + 18, r.y + 30, 14, 9, SP.mix(th.skyMid, th.wall, 0.35));
+    SP.rect(ctx, r.x + 23, r.y + 33, 5, 3, th.plantLight);
+    const tw = Math.round(r.w * 0.46);
+    grain(ctx, tx + 4, ty + 3, tw - 8, SP.rgba(th.frameWood, 0.35), 2);
+    SP.rect(ctx, r.x + r.w - 46, r.y + r.h - 40, 38, 6, SP.rgba('#000000', 0.08));
+    SP.ditherRect(ctx, r.x + r.w - 54, r.y + 28, 44, 42, SP.rgba(th.lamp || '#ffe6a8', 0.18), 0.22);
     sign(ctx, r, th, ZONE_LABELS.lounge, 8);
   }
 
@@ -249,6 +287,21 @@
     SP.rect(ctx, tx + 26, ty - 8, 18, 7, SP.OUTLINE); SP.rect(ctx, tx + 27, ty - 7, 16, 5, '#d9b17a'); SP.rect(ctx, tx + 30, ty - 9, 4, 3, '#e0645a'); SP.rect(ctx, tx + 36, ty - 9, 4, 3, '#67d17a');
     SP.rect(ctx, r.x + r.w - 44, r.y + 42, 34, 22, th.frameWood); SP.rect(ctx, r.x + r.w - 42, r.y + 44, 30, 18, '#2f3a2b');
     for (let i = 0; i < 3; i++) SP.rect(ctx, r.x + r.w - 38, r.y + 47 + i * 5, 18 - i * 3, 2, '#d8e8c0');
+    // backsplash tiles, fridge glow/magnets, cabinet handles and counter grain
+    for (let i = 0; i < 6; i++) SP.rect(ctx, cx0 + 4 + i * 22, r.y + 27, 18, 3, SP.rgba(th.floorLight, 0.3));
+    SP.rect(ctx, r.x + 14, r.y + 35, 3, 11, SP.rgba('#ffffff', 0.55));
+    SP.rect(ctx, r.x + 22, r.y + 36, 4, 4, th.gold); SP.rect(ctx, r.x + 22, r.y + 43, 4, 3, th.plantLight);
+    SP.rect(ctx, r.x + 17, r.y + 52, 12, 1, SP.rgba(th.baseboard, 0.35));
+    for (let i = 0; i < 3; i++) {
+      SP.rect(ctx, cx0 + 14 + i * Math.floor(cw / 3), r.y + 46, 8, 2, SP.shade(th.frameWood, -0.28));
+      SP.rect(ctx, cx0 + 16 + i * Math.floor(cw / 3), r.y + 47, 3, 1, th.gold);
+    }
+    grain(ctx, cx0 + 4, r.y + 35, cw - 8, SP.rgba(th.frameWoodLight, 0.3), 4);
+    SP.rect(ctx, tx + 2, ty + 2, 72, 1, SP.rgba(th.frameWoodLight, 0.35));
+    // v12: pendant lamp over the table, water cooler and mop bucket
+    SP.drawPendantLamp(ctx, Math.round(r.x + r.w * 0.62), r.y + 4, th);
+    SP.drawWaterCooler(ctx, Math.round(r.x + r.w - 18), r.y + r.h - 8, th);
+    SP.drawMopBucket(ctx, r.x + 18, r.y + r.h - 8, th);
     sign(ctx, r, th, ZONE_LABELS.kitchen, 7);
   }
 
@@ -284,6 +337,16 @@
     SP.rect(ctx, r.x + r.w - 34, r.y + 28, 22, 22, SP.OUTLINE); SP.rect(ctx, r.x + r.w - 31, r.y + 31, 16, 16, '#2b1f4a');
     SP.rect(ctx, r.x + r.w - 27, r.y + 35, 8, 2, '#ff6ec7'); SP.rect(ctx, r.x + r.w - 29, r.y + 40, 4, 2, '#5fe3ff'); SP.rect(ctx, r.x + r.w - 23, r.y + 40, 4, 2, '#f2c14e');
     SP.rect(ctx, r.x + 8, r.y + r.h - 24, 26, 4, th.frameWood); SP.rect(ctx, r.x + 15, r.y + r.h - 32, 10, 8, th.gold); SP.rect(ctx, r.x + 13, r.y + r.h - 34, 14, 3, th.goldDark);
+    // arcade scanlines + joystick, foosball highlights, neon halo and trophy shine
+    for (let i = 0; i < 5; i++) SP.rect(ctx, ax + 6, r.y + 46 + i * 4, 28, 1, 'rgba(0,0,0,0.22)');
+    SP.rect(ctx, ax + 12, r.y + 74, 4, 4, '#e0645a'); SP.rect(ctx, ax + 11, r.y + 72, 6, 2, '#ffe9a8');
+    SP.rect(ctx, fx + 2, fy + 2, fw - 4, 2, SP.rgba('#ffffff', 0.18));
+    SP.rect(ctx, fx + fw / 2 - 4, fy + fh - 8, 8, 3, '#e6e9f2'); SP.rect(ctx, fx + fw / 2 - 1, fy + fh - 7, 2, 1, '#9aa5b4');
+    const glow = 0.35 + 0.25 * Math.sin((t || 0) / 260);
+    SP.rect(ctx, r.x + r.w - 35, r.y + 27, 24, 24, SP.rgba('#ff6ec7', glow * 0.45));
+    SP.rect(ctx, r.x + r.w - 31, r.y + 31, 16, 16, '#2b1f4a');
+    SP.rect(ctx, r.x + r.w - 27, r.y + 35, 8, 2, '#ff6ec7'); SP.rect(ctx, r.x + r.w - 29, r.y + 40, 4, 2, '#5fe3ff'); SP.rect(ctx, r.x + r.w - 23, r.y + 40, 4, 2, '#f2c14e');
+    SP.rect(ctx, r.x + 15, r.y + r.h - 32, 3, 2, '#fff3c4'); SP.rect(ctx, r.x + 18, r.y + r.h - 26, 2, 6, SP.rgba('#ffe9a8', 0.45));
     sign(ctx, r, th, ZONE_LABELS.games, 6);
   }
 
@@ -316,7 +379,17 @@
       SP.rect(ctx, Math.round(cx - 13), ty - 20, 26, 16, SP.OUTLINE);
       SP.rect(ctx, Math.round(cx - 12), ty - 19, 24, 14, '#4a3d36');
       SP.rect(ctx, Math.round(cx - 10), ty - 17, 20, 4, th.sofaDark);
+      SP.rect(ctx, Math.round(cx - 10), ty - 17, 20, 1, SP.shade(th.sofa, 0.25));
     }
+    // table grain, whiteboard marker tray, sticky pins and laptop glow
+    grain(ctx, tx + 4, ty + 3, tw - 8, SP.rgba(th.frameWood, 0.32), 3);
+    SP.rect(ctx, bx, r.y + 52, bw, 2, th.metalDark || '#5f6c7d');
+    SP.rect(ctx, bx + 4, r.y + 52, bw * 0.58, 1, SP.shade(th.metal || '#9aa5b4', 0.25));
+    SP.rect(ctx, bx + bw - 33, r.y + 26, 2, 2, '#e0645a'); SP.rect(ctx, bx + bw - 21, r.y + 30, 2, 2, '#e0645a');
+    SP.rect(ctx, tx + tw / 2 - 10, ty - 8, 20, 3, SP.rgba(th.skyMid, 0.35));
+    SP.ditherRect(ctx, tx + 4, ty + 22, tw - 8, 10, 'rgba(0,0,0,0.10)', 0.25);
+    // v12: pennant banner on the free top-right wall
+    SP.drawPennantBanner(ctx, r.x + r.w - 52, r.y + 6, th);
     sign(ctx, r, th, ZONE_LABELS.meeting, 7);
   }
 
@@ -330,15 +403,20 @@
     SP.rect(ctx, r.x + r.w - 52, r.y + 24, 38, 26, SP.OUTLINE); SP.rect(ctx, r.x + r.w - 50, r.y + 26, 34, 22, '#1f2a44');
     SP.rect(ctx, r.x + r.w - 36, r.y + 32, 10, 10, '#e07a5f'); SP.rect(ctx, r.x + r.w - 32, r.y + 30, 20, 3, '#f2c14e'); SP.rect(ctx, r.x + r.w - 21, r.y + 40, 4, 3, '#63b3ed');
     SP.drawGlobe(ctx, r.x + r.w - 18, r.y + r.h - 24, th, t);
-    SP.rect(ctx, r.x + r.w - 16, r.y + 56, 3, 80, th.frameWood); SP.rect(ctx, r.x + r.w - 21, r.y + 62, 10, 3, th.frameWoodLight || th.frameWood); SP.rect(ctx, r.x + r.w - 21, r.y + 78, 10, 3, th.frameWoodLight || th.frameWood); SP.rect(ctx, r.x + r.w - 21, r.y + 94, 10, 3, th.frameWoodLight || th.frameWood);
+    SP.rect(ctx, r.x + r.w - 16, r.y + 56, 3, 80, th.frameWood); SP.rect(ctx, r.x + r.w - 17, r.y + 56, 1, 80, SP.shade(th.frameWood, 0.28)); SP.rect(ctx, r.x + r.w - 21, r.y + 62, 10, 3, th.frameWoodLight || th.frameWood); SP.rect(ctx, r.x + r.w - 21, r.y + 78, 10, 3, th.frameWoodLight || th.frameWood); SP.rect(ctx, r.x + r.w - 21, r.y + 94, 10, 3, th.frameWoodLight || th.frameWood);
+    SP.rect(ctx, r.x + r.w - 18, r.y + 94, 14, 2, SP.shade(th.frameWood, -0.2));
     for (const s of lib.read) {
       SP.drawFloorMat(ctx, s.x, s.y, SP.mix(th.rugLight, '#f2c14e', 0.25), 42);
+      SP.ditherRect(ctx, s.x - 20, s.y - 12, 40, 10, 'rgba(0,0,0,0.10)', 0.28);
       SP.drawChair(ctx, s.x, s.y, th, { color: '#7c4b5f' });
-      // small reading ledge with lamp
+      // small reading ledge with lamp + warm light pool
       SP.rect(ctx, s.x + 18, s.y - 18, 22, 4, th.deskDark);
       SP.rect(ctx, s.x + 20, s.y - 22, 6, 5, th.goldDark);
       SP.rect(ctx, s.x + 20, s.y - 22, 6, 2, th.gold);
+      SP.rect(ctx, s.x + 21, s.y - 21, 3, 1, '#fff3c4');
+      SP.ditherRect(ctx, s.x + 10, s.y - 16, 34, 18, SP.rgba(th.lamp || '#ffe6a8', 0.20), 0.3);
     }
+    SP.ditherRect(ctx, r.x + r.w - 44, r.y + 26, 32, 20, 'rgba(0,0,0,0.16)', 0.2);
   }
 
   function drawArchive(ctx, r, th, t) {
@@ -356,44 +434,72 @@
       for (let d = 0; d < rows; d++) {
         const dy = r.y + 34 + d * 14;
         SP.rect(ctx, cx + 3, dy, cw - 6, 11, SP.shade(th.metal || '#8a94a6', -0.22));
-        SP.rect(ctx, cx + Math.floor(cw / 2) - 3, dy + 4, 6, 2, th.gold);
         SP.rect(ctx, cx + 4, dy + 1, cw - 10, 2, '#fffaf0');
+        SP.rect(ctx, cx + 4, dy + 1, cw - 10, 1, SP.shade(th.metal || '#8a94a6', 0.35));
+        SP.rect(ctx, cx + 3, dy + 9, cw - 6, 2, SP.rgba('#000000', 0.18));
+        SP.rect(ctx, cx + Math.floor(cw / 2) - 3, dy + 4, 6, 2, th.gold);
+        SP.rect(ctx, cx + Math.floor(cw / 2) - 2, dy + 4, 2, 1, '#fff3c4');
+        // small index label on the drawer
+        SP.rect(ctx, cx + 6, dy + 4, Math.max(6, cw - 18), 3, 'rgba(255,250,240,0.65)');
       }
+      SP.rect(ctx, cx + 1, r.y + 29, 2, ch, SP.rgba('#ffffff', 0.28));
+      SP.rect(ctx, cx + cw - 3, r.y + 29, 2, ch, SP.rgba('#000000', 0.25));
+      SP.rect(ctx, cx + 4, r.y + 31, 3, 3, '#fff3c4');
     }
-    // boxes + small desk
-    SP.rect(ctx, r.x + 8, r.y + r.h - 22, 22, 16, SP.OUTLINE); SP.rect(ctx, r.x + 9, r.y + r.h - 21, 20, 14, th.deskTop); SP.rect(ctx, r.x + 9, r.y + r.h - 15, 20, 2, th.deskDark);
+    // boxes + small desk with paper detail and tape highlight
+    SP.rect(ctx, r.x + 8, r.y + r.h - 22, 22, 16, SP.OUTLINE); SP.rect(ctx, r.x + 9, r.y + r.h - 21, 20, 14, th.deskTop); SP.rect(ctx, r.x + 9, r.y + r.h - 21, 20, 3, SP.shade(th.deskTop, 0.25)); SP.rect(ctx, r.x + 9, r.y + r.h - 15, 20, 2, th.deskDark);
     SP.rect(ctx, r.x + 10, r.y + r.h - 19, 8, 4, '#fff7df'); SP.rect(ctx, r.x + 11, r.y + r.h - 18, 5, 1, '#7d5fd6');
+    SP.rect(ctx, r.x + 20, r.y + r.h - 20, 3, 12, SP.rgba('#fff3c4', 0.45));
     SP.drawPlant(ctx, r.x + r.w - 14, r.y + r.h - 10, th, { size: 0.5, flowers: false, seed: 12, t });
-    for (let i = 0; i < 3; i++) { SP.rect(ctx, r.x + 12 + i * 14, r.y + 8, 9, 5, ['#e0645a', '#f2c14e', '#63b3ed'][i]); SP.rect(ctx, r.x + 13 + i * 14, r.y + 9, 7, 1, '#fff7df'); }
+    SP.rect(ctx, r.x + 8, r.y + 28, r.w - 16, 4, SP.rgba('#ffffff', 0.12));
+    for (let i = 0; i < 3; i++) { SP.rect(ctx, r.x + 12 + i * 14, r.y + 8, 9, 5, ['#e0645a', '#f2c14e', '#63b3ed'][i]); SP.rect(ctx, r.x + 13 + i * 14, r.y + 9, 7, 1, '#fff7df'); SP.rect(ctx, r.x + 13 + i * 14, r.y + 12, 5, 1, SP.rgba('#000000', 0.2)); }
+    SP.ditherRect(ctx, r.x + 10, r.y + 30, r.w - 20, 8, 'rgba(0,0,0,0.08)', 0.24);
     sign(ctx, r, th, ZONE_LABELS.archive, 7);
   }
 
   function drawBathroom(ctx, r, th, t) {
     base(ctx, r, th, SP.mix('#dfeef2', th.wall, 0.22), th.frameWood);
     tileLines(ctx, r, SP.rgba('#7fa9b8', 0.35), 18);
-    // mirror + sink
+    // mirror + sink (glass reflections + chrome highlight)
     const sx = r.x + Math.round(r.w * 0.5);
     SP.rect(ctx, sx - 18, r.y + 28, 36, 22, th.frameWood);
     SP.rect(ctx, sx - 16, r.y + 30, 32, 18, '#bfe7fb');
     SP.rect(ctx, sx - 12, r.y + 32, 8, 2, '#ffffff');
+    SP.rect(ctx, sx - 8, r.y + 34, 4, 2, SP.rgba('#ffffff', 0.65));
+    SP.rect(ctx, sx + 6, r.y + 40, 6, 1, SP.rgba('#ffffff', 0.55));
+    SP.rect(ctx, sx + 9, r.y + 36, 3, 4, SP.rgba('#ffffff', 0.3));
     SP.rect(ctx, sx - 14, r.y + 54, 28, 14, SP.OUTLINE);
     SP.rect(ctx, sx - 13, r.y + 55, 26, 12, '#eef4f6');
+    SP.rect(ctx, sx - 13, r.y + 55, 26, 2, '#ffffff');
     SP.rect(ctx, sx - 8, r.y + 55, 16, 5, '#bfe0ea');
+    SP.rect(ctx, sx - 8, r.y + 64, 16, 2, SP.rgba('#7fa9b8', 0.45));
     SP.rect(ctx, sx - 2, r.y + 50, 4, 6, th.metalDark); SP.rect(ctx, sx - 5, r.y + 49, 10, 2, th.metalDark);
+    SP.rect(ctx, sx - 4, r.y + 49, 5, 1, SP.shade(th.metal || '#9aa5b4', 0.35));
+    // tile grout highlights
+    for (let yy = r.y + 34; yy < r.y + r.h - 6; yy += 18) SP.rect(ctx, r.x + 3, yy, r.w - 6, 1, SP.rgba('#ffffff', 0.14));
     // toilet
     const tx = r.x + r.w - 38;
     SP.rect(ctx, tx, r.y + 62, 20, 30, SP.OUTLINE);
     SP.rect(ctx, tx + 1, r.y + 63, 18, 10, '#eef4f6'); SP.rect(ctx, tx + 1, r.y + 74, 18, 17, '#f7fbfc');
     SP.rect(ctx, tx + 4, r.y + 78, 12, 8, '#c9dde5');
+    SP.rect(ctx, tx + 1, r.y + 63, 18, 2, '#ffffff');
+    SP.rect(ctx, tx + 4, r.y + 82, 12, 2, SP.rgba('#ffffff', 0.45));
+    SP.rect(ctx, tx + 16, r.y + 66, 2, 3, th.metal || '#9aa5b4');
     // door + mat
     SP.rect(ctx, r.x + 8, r.y + 40, 24, r.h - 50, th.frameWood);
     SP.rect(ctx, r.x + 10, r.y + 42, 20, r.h - 54, th.frameWoodLight);
+    SP.rect(ctx, r.x + 11, r.y + 43, 2, r.h - 58, SP.shade(th.frameWoodLight, 0.25));
     SP.rect(ctx, r.x + 26, r.y + 42 + Math.floor((r.h - 50) / 2), 3, 3, th.gold);
     // towel, soap shelf and floor mat
     SP.rect(ctx, r.x + 10, r.y + 30, 20, 4, th.metalDark || '#5f6c7d');
     SP.rect(ctx, r.x + 12, r.y + 33, 16, 12, '#fff7e6'); SP.rect(ctx, r.x + 12, r.y + 39, 16, 2, '#e07a5f');
+    SP.rect(ctx, r.x + 12, r.y + 34, 16, 2, SP.rgba('#ffffff', 0.45));
     SP.rect(ctx, r.x + r.w - 46, r.y + 30, 16, 4, th.frameWood); SP.rect(ctx, r.x + r.w - 42, r.y + 25, 8, 6, '#bfe7fb'); SP.rect(ctx, r.x + r.w - 44, r.y + 34, 4, 4, '#f2c14e');
+    SP.rect(ctx, r.x + r.w - 41, r.y + 26, 3, 2, SP.rgba('#ffffff', 0.6));
     SP.drawFloorMat(ctx, r.x + r.w - 36, r.y + r.h - 18, SP.mix(th.sofa, th.wall, 0.25), 26);
+    SP.ditherRect(ctx, r.x + 10, r.y + r.h - 26, 70, 16, SP.rgba('#bfe7fb', 0.16), 0.25);
+    // v12: wall-mounted fire extinguisher between door and sink
+    SP.drawExtinguisher(ctx, Math.round(r.x + r.w * 0.32), r.y + 40, th);
     sign(ctx, r, th, ZONE_LABELS.bathroom, 5);
   }
 
@@ -404,24 +510,43 @@
     SP.rect(ctx, r.x + r.w - 38, r.y + 26, 26, r.h - 34, th.frameWood);
     SP.rect(ctx, r.x + r.w - 36, r.y + 28, 22, r.h - 46, th.frameWoodLight);
     SP.rect(ctx, r.x + r.w - 38, r.y + r.h - 16, 30, 10, '#7a4e2e');
-    // bench
+    // bench with cushion piping/buttons and floor shadow
     const bx = r.x + 10; const by = r.y + 48;
+    SP.rect(ctx, bx + 2, by + 13, 42, 4, SP.rgba('#000000', 0.12));
     SP.rect(ctx, bx, by, 42, 12, SP.OUTLINE); SP.rect(ctx, bx + 1, by + 1, 40, 10, th.sofa); SP.rect(ctx, bx + 1, by + 1, 40, 3, th.sofaLight);
+    SP.rect(ctx, bx + 1, by + 4, 40, 1, SP.shade(th.sofaLight, 0.24));
+    SP.rect(ctx, bx + 10, by + 5, 3, 3, SP.shade(th.sofaDark, -0.1)); SP.rect(ctx, bx + 28, by + 5, 3, 3, SP.shade(th.sofaDark, -0.1));
     SP.rect(ctx, bx + 4, by + 13, 4, 12, th.sofaDark); SP.rect(ctx, bx + 34, by + 13, 4, 12, th.sofaDark);
-    // phone booth
+    // phone booth (glass reflection + frame highlight)
     const px = r.x + r.w - 44; const py = r.y + 30;
     SP.rect(ctx, px, py, 34, 50, SP.OUTLINE);
     SP.rect(ctx, px + 1, py + 1, 32, 48, '#2f5f72');
+    SP.rect(ctx, px + 1, py + 1, 32, 2, SP.shade('#2f5f72', 0.28));
     SP.rect(ctx, px + 4, py + 4, 26, 26, '#8fd3e6');
     SP.rect(ctx, px + 6, py + 6, 8, 3, '#ffffff');
+    SP.rect(ctx, px + 9, py + 12, 4, 2, SP.rgba('#ffffff', 0.45));
+    SP.rect(ctx, px + 22, py + 8, 2, 18, SP.rgba('#ffffff', 0.35));
     SP.drawPhone(ctx, px + 17, py + 36, t, { ringing: false });
+    SP.rect(ctx, px + 14, py + 30, 14, 3, SP.rgba('#000000', 0.22));
+    // visitor desk/door glint + wall clock/time plaque shadow
     SP.drawPlant(ctx, r.x + r.w - 24, r.y + r.h - 12, th, { size: 0.52, flowers: true, seed: 3, t });
     // reception bell, framed picture and visitor log
-    SP.rect(ctx, bx + 28, by - 2, 8, 4, th.gold); SP.rect(ctx, bx + 30, by - 5, 4, 3, '#fff3c4');
+    SP.rect(ctx, bx + 28, by - 2, 8, 4, th.gold); SP.rect(ctx, bx + 30, by - 5, 4, 3, '#fff3c4'); SP.rect(ctx, bx + 31, by - 5, 2, 1, '#ffffff');
     SP.rect(ctx, r.x + 14, r.y + 24, 26, 20, th.frameWood); SP.rect(ctx, r.x + 16, r.y + 26, 22, 16, '#e9f2ff');
     SP.rect(ctx, r.x + 20, r.y + 31, 12, 3, '#63b3ed'); SP.rect(ctx, r.x + 20, r.y + 36, 7, 2, '#e07a5f');
+    SP.rect(ctx, r.x + 18, r.y + 27, 5, 2, SP.rgba('#ffffff', 0.7));
     SP.rect(ctx, r.x + r.w - 88, r.y + 62, 22, 16, SP.OUTLINE); SP.rect(ctx, r.x + r.w - 86, r.y + 64, 18, 12, '#fffaf0');
     for (let i = 0; i < 3; i++) SP.rect(ctx, r.x + r.w - 83, r.y + 67 + i * 3, 11 - i * 2, 1, '#6b5b4a');
+    SP.rect(ctx, r.x + r.w - 85, r.y + 64, 16, 1, SP.rgba('#000000', 0.18));
+    const doorX = r.x + r.w - 38;
+    SP.rect(ctx, doorX, r.y + 26, 26, r.h - 34, th.frameWood);
+    SP.rect(ctx, doorX + 2, r.y + 28, 22, r.h - 46, th.frameWoodLight);
+    SP.rect(ctx, doorX + 3, r.y + 29, 2, r.h - 48, SP.shade(th.frameWoodLight, 0.25));
+    SP.rect(ctx, doorX + 20, r.y + 26 + Math.floor((r.h - 34) / 2), 3, 4, th.gold);
+    SP.rect(ctx, doorX, r.y + r.h - 16, 30, 10, '#7a4e2e');
+    SP.rect(ctx, doorX + 2, r.y + r.h - 14, 26, 2, SP.rgba('#ffffff', 0.18));
+    // v12: coat rack between the bench and the visitor log
+    SP.drawCoatRack(ctx, r.x + r.w - 108, r.y + r.h - 8, th, { coat: SP.mix(th.sofa, '#39506a', 0.4), scarf: th.gold });
     sign(ctx, r, th, ZONE_LABELS.reception, 9);
   }
 
@@ -453,6 +578,12 @@
       SP.rect(ctx, ex + 6, ey - 7, 3, 9, SP.rgba(th.gold, 0.8));
       SP.rect(ctx, ex + 8, ey - 6, 3, 3, SP.rgba(th.gold, 0.8));
       SP.rect(ctx, ex + 8, ey - 1, 3, 3, SP.rgba(th.gold, 0.8));
+    }
+    // v12: office pet corner (bed, bowl, ball) + pet base, cached in static layer
+    const pet = zoneData.pet;
+    if (pet) {
+      SP.drawPetCorner(ctx, pet.x, pet.y, th, { bed: pet.bed, ball: pet.ball });
+      SP.drawPet(ctx, pet.x, pet.y - 2, Object.assign({ t: 0, reducedMotion: true }, pet));
     }
   }
 

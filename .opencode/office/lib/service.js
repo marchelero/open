@@ -19,6 +19,12 @@ function candidateServiceFiles(options = {}) {
   const home = options.home || env.HOME || env.USERPROFILE || os.homedir();
   const files = [];
   if (env.OPENCODE_SERVICE_FILE) files.push(env.OPENCODE_SERVICE_FILE);
+  // V2 registers the running background service (url + password) in the state dir.
+  const stateHome = env.XDG_STATE_HOME || path.join(home, '.local', 'state');
+  files.push(path.join(stateHome, 'opencode', 'service.json'));
+  files.push(path.join(home, '.local', 'state', 'opencode', 'service.json'));
+  if (platform === 'win32' && env.LOCALAPPDATA) files.push(path.join(env.LOCALAPPDATA, 'opencode', 'state', 'service.json'));
+  // Legacy config files (port + password) and explicit overrides.
   const configHome = env.XDG_CONFIG_HOME || path.join(home, '.config');
   files.push(path.join(configHome, 'opencode', 'service.json'));
   files.push(path.join(home, '.config', 'opencode', 'service.json'));
@@ -64,9 +70,26 @@ function discoverService(options = {}) {
       continue;
     }
     if (!parsed || typeof parsed !== 'object') continue;
-    const port = Number(parsed.port);
     const password = typeof parsed.password === 'string' ? parsed.password : '';
-    if (!Number.isInteger(port) || port < 1 || port > 65535 || !password) continue;
+    if (!password) continue;
+    // V2 service registration: { url, password, pid, version }. Loopback only.
+    if (parsed.url !== undefined && parsed.url !== null && parsed.url !== '') {
+      try {
+        const url = new URL(String(parsed.url));
+        const hostName = url.hostname;
+        const loopbackHost = hostName === '127.0.0.1' || hostName === 'localhost' || hostName === '::1' || hostName === '[::1]';
+        const safeScheme = url.protocol === 'http:' || url.protocol === 'https:';
+        if (loopbackHost && safeScheme) {
+          return { url: url.origin + url.pathname.replace(/\/+$/, ''), password, source: file };
+        }
+      } catch {
+        // invalid URL: ignore this service file
+      }
+      continue;
+    }
+    // Legacy service file: { host?, port, password }.
+    const port = Number(parsed.port);
+    if (!Number.isInteger(port) || port < 1 || port > 65535) continue;
     // Basic Auth password never travels to a non-loopback host in clear text.
     const rawHost = parsed.host === undefined || parsed.host === null || parsed.host === '' ? '127.0.0.1' : String(parsed.host);
     const host = rawHost === '0.0.0.0' ? '127.0.0.1' : (rawHost === '::1' ? '[::1]' : rawHost);

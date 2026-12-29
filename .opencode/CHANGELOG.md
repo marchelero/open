@@ -406,7 +406,7 @@ Pack 1.1 polish: bug fixes, drift cleanup, scaffolding. **+1 primary, -11 trivia
 
 - **68** agents (.opencode/agents)
 - **73** commands (.opencode/commands)
-- **103** skills (.opencode/skills)
+- **106** skills (.opencode/skills)
 - **27** native CLIs (.opencode/bin)
 - **0** npm plugins + **4** local plugin(s)
 - **1** active MCPs + **12** optional MCP(s)

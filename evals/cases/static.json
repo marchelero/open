@@ -107,10 +107,10 @@
   {
     "id": "E11",
     "kind": "metric",
-    "title": "counts: 103 skills presentes (no se filtran)",
+    "title": "counts: 106 skills presentes (no se filtran)",
     "tool": "counts",
     "field": "skills",
-    "equals": 103,
+    "equals": 106,
     "why": "invariante propia de open: la poda del instalador NO toca skills; el pack viaja completo en .opencode/skills (ruta nativa V2)"
   },
   {
@@ -145,15 +145,15 @@
   {
     "id": "E15",
     "kind": "count",
-    "title": "skills-lock.json cubre 103 skills + 68 agents (sha256 >= 171)",
+    "title": "skills-lock.json cubre 106 skills + 68 agents (sha256 >= 174)",
     "files": [
       "skills-lock.json"
     ],
     "pattern": "\"sha256\"",
-    "gte": 171,
-    "why": "un lockfile casi vacio deja pasar drift de contenido (64+14+1+29 skills + 68 agents)",
-    "min": 170,
-    "expected": 170
+    "gte": 174,
+    "why": "un lockfile casi vacio deja pasar drift de contenido (64+14+3+29 skills + 68 agents)",
+    "min": 173,
+    "expected": 173
   },
   {
     "id": "E16",

@@ -129,7 +129,7 @@ La regla global `{ "action": "skill", "resource": "*", "effect": "allow" }` en `
 ├── CHANGELOG.md                     historial de versiones
 ├── .gitignore                       ignora node_modules, .opencode/state, .opencode/node_modules, OS junk
 ├── .agents/                         skills del proyecto (pack + user-installed)
-│   └── skills/                      103 skills portables (<nombre>/SKILL.md)
+│   └── skills/                      106 skills portables (<nombre>/SKILL.md)
 │       ├── router/                  matriz intent → agent + skill (on-demand: `/route` + `route-match.js`)
 │       ├── api-design/
 │       ├── backend-patterns/

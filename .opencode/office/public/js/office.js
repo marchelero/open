@@ -71,9 +71,9 @@
     const pods = []; const bossPos = new Map(); const agentPos = new Map();
     let visibleCount = 0;
     const bossY = n === 4 ? 176 : 196;
-    const firstRowY = n === 4 ? 282 : 300;
-    const lastRowY = n === 4 ? 540 : 524;
-    const maxRows = n === 4 ? 4 : 3;
+    const firstRowY = n === 4 ? 288 : 300;
+    const lastRowY = 588;
+    const maxRows = 4;
     const rowGap = maxRows > 1 ? (lastRowY - firstRowY) / (maxRows - 1) : 0;
     const midRowY = (firstRowY + lastRowY) / 2;
     const crossY = n === 4 ? 218 : 240;
@@ -83,7 +83,7 @@
       const x1 = x0 + podW;
       const cx = Math.round((x0 + x1) / 2);
       let baseCols; let maxSlots;
-      if (n === 1) baseCols = 4; else if (n === 2) baseCols = 3; else if (n === 3) baseCols = 2; else baseCols = 1;
+      if (n === 1) baseCols = 4; else if (n === 2) baseCols = 3; else if (n === 3) baseCols = 2; else baseCols = 2;
       maxSlots = maxRows * baseCols;
       const bp = { x: cx, y: bossY, laneY: bossY + 28 };
       bossPos.set(boss.id, bp);
@@ -92,7 +92,8 @@
       let cols = baseCols;
       if (n === 1) cols = visible.length <= 2 ? 2 : (visible.length <= 6 ? 3 : 4);
       else if (n === 2) cols = visible.length <= 2 ? 2 : 3;
-      const spacingX = cols <= 1 ? 0 : Math.min(n === 1 ? 150 : (n === 2 ? 118 : 92), Math.floor((podW - (cols >= 4 || cols === 3 ? 34 : 34)) / cols));
+      else if (n === 4) cols = visible.length <= 2 ? 1 : 2;
+      const spacingX = cols <= 1 ? 0 : Math.min(n === 1 ? 150 : (n === 2 ? 118 : 92), Math.floor((podW - 10) / cols));
       const usedRows = Math.min(maxRows, Math.max(1, Math.ceil(visible.length / cols)));
       const podRows = [];
       for (let r = 0; r < usedRows; r++) {
@@ -174,6 +175,7 @@
       this._fallbackTimer = null; this._lastStep = Date.now();
       this.hitboxes = []; this.reducedMotion = false;
       try { this.reducedMotion = global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { /* ignore */ }
+      if (SP.setReducedMotion) SP.setReducedMotion(this.reducedMotion);
       this._originalOfficeId = null; this._bossRank = new Map(); this._agentRank = new Map(); this._displayOffice = null;
       this._lastPrompt = undefined; this._orderCallAt = null; this._orderCallPrompt = '';
       this._staticLayer = null; this._staticKey = ''; this._cartModelKey = ''; this._gradCache = new Map();
@@ -185,14 +187,40 @@
 
     _rankOf(map, id) { if (!map.has(id)) map.set(id, map.size); return map.get(id); }
 
+    _cartAttendant() {
+      const name = INTERN_NAMES[hashStr('cart:attendant') % INTERN_NAMES.length] || 'Nora';
+      const appearance = SP.staffFallbackAppearance('intern');
+      appearance.role = 'intern';
+      appearance.female = FEMALE_INTERN_NAMES.has(name);
+      appearance.hat = 'cap';
+      appearance.capColor = '#2f8f8a';
+      appearance.shirt = '#2f8f8a';
+      appearance.accent = '#3f7cac';
+      appearance.hairColor = '#3b2416';
+      appearance.hairStyle = appearance.female ? 'long' : 'short';
+      appearance.seed = 5;
+      return { name, appearance };
+    }
+
     _initCartState() {
       const spot = (this.layout && this.layout.model && this.layout.model.cart) || { x: 600, y: 590 };
       const pos = { x: spot.x, y: spot.y };
-      return {
+      const state = {
         pos, x: pos.x, y: pos.y, papers: 0, path: [], waypoints: [], wpIndex: 0,
         phase: 'roam', timer: 0, wait: 0.6, facing: 1, dest: null, mustArchive: false,
-        filing: false, speed: 56, pulseUntil: 0, _routeKey: ''
+        filing: false, speed: 56, pulseUntil: 0, _routeKey: '',
+        attendant: this._cartAttendant(), pusherPos: null
       };
+      this._syncCartAttendantPose(state);
+      return state;
+    }
+
+    _syncCartAttendantPose(c) {
+      if (!c) return;
+      const x = Math.round(c.pos ? c.pos.x : (c.x || 0));
+      const y = Math.round(c.pos ? c.pos.y : (c.y || 0));
+      const dir = c.facing === -1 ? -1 : 1;
+      c.pusherPos = { x: x - dir * 39, y: y + 1 };
     }
 
     _resetDirector(officeId) {
@@ -282,6 +310,11 @@
     setPaused(on) {
       this.paused = Boolean(on);
       if (!this.paused) this._lastStep = Date.now();
+      this.dirty = true;
+    }
+    setReducedMotion(on) {
+      this.reducedMotion = Boolean(on);
+      if (SP.setReducedMotion) SP.setReducedMotion(this.reducedMotion);
       this.dirty = true;
     }
 
@@ -1010,6 +1043,10 @@
     }
     _updateCart(dt, nowSec, layout) {
       const c = this.paperCart; if (!c) return;
+      this._updateCartStep(c, dt, nowSec, layout);
+      this._syncCartAttendantPose(c);
+    }
+    _updateCartStep(c, dt, nowSec, layout) {
       if (!c.waypoints || !c.waypoints.length || c._routeKey !== layout.model.key) {
         c.waypoints = this._cartWaypoints(layout);
         c.wpIndex = 0; c._routeKey = layout.model.key;
@@ -1021,7 +1058,7 @@
           c.path = routeWaypoints({ x: c.pos.x, y: c.pos.y }, c.dest, layout.routeCtx);
           c.facing = c.dest.x >= c.pos.x ? 1 : -1;
         }
-        if (this._advanceWalk(c, dt)) { c.phase = 'unload'; c.timer = 1.5; c.facing = 0; c.filing = true; c.path = []; }
+        if (this._advanceWalk(c, dt)) { c.phase = 'unload'; c.timer = 1.5; c.filing = true; c.path = []; }
         return;
       }
       if (c.phase === 'unload') {
@@ -1262,31 +1299,83 @@
       SP.rect(ctx, 0, 0, W, H, th.frame);
       SP.rect(ctx, 7, 6, W - 14, H - 12, th.frameInner);
       SP.rect(ctx, 10, 8, W - 20, 114, th.wall);
+      // crown moulding + hue-shifted dither light/shadow (static, once per model+theme)
       SP.rect(ctx, 10, 8, W - 20, 6, th.wallTop);
+      SP.rect(ctx, 10, 14, W - 20, 2, SP.shade(th.wallTop, 0.25));
+      SP.rect(ctx, 10, 16, W - 20, 1, SP.rgba(th.wallShade, 0.75));
+      if (SP.ditherRect) {
+        SP.ditherRect(ctx, 12, 17, W - 24, 30, th.wallTop, 0.18);
+        SP.ditherRect(ctx, 12, 62, W - 24, 28, th.wallShade, 0.16);
+      }
       if (model.key === 'loft') {
         for (let y = 20; y < 90; y += 14) {
-          for (let x = 14 + ((y / 14) % 2 ? 22 : 0); x < W - 16; x += 44) SP.rect(ctx, x, y, 40, 1, SP.rgba(th.wallShade, 0.5));
+          for (let x = 14 + ((y / 14) % 2 ? 22 : 0); x < W - 16; x += 44) {
+            SP.rect(ctx, x, y, 40, 1, SP.rgba(th.wallShade, 0.5));
+            SP.rect(ctx, x, y + 1, 40, 1, SP.rgba(th.wallTop, 0.12));
+          }
+        }
+      } else {
+        // subtle panel seams (built structure, not random noise)
+        for (let x = 60; x < W - 20; x += 120) {
+          SP.rect(ctx, x, 20, 1, 70, SP.rgba(th.wallShade, 0.35));
+          SP.rect(ctx, x + 1, 20, 1, 70, SP.rgba(th.wallTop, 0.2));
         }
       }
+      // wainscot rail + beveled panels
       SP.rect(ctx, 10, 92, W - 20, 22, th.wainscot);
+      SP.rect(ctx, 10, 92, W - 20, 2, SP.shade(th.wainscot, 0.25));
+      if (SP.ditherRect) SP.ditherRect(ctx, 12, 95, W - 24, 8, SP.shade(th.wainscot, -0.12), 0.16);
       for (let x = 12; x < W - 14; x += 30) {
         SP.rect(ctx, x, 94, 1, 19, SP.rgba(th.wallShade, 0.7));
         SP.rect(ctx, x + 2, 94, 12, 1, SP.rgba(th.wallTop, 0.25));
+        SP.rect(ctx, x + 3, 103, 11, 8, SP.rgba(th.wainscot, 0.9));
+        SP.rect(ctx, x + 3, 103, 11, 1, SP.rgba(th.wallShade, 0.5));
+        SP.rect(ctx, x + 4, 104, 1, 6, SP.rgba(th.wallTop, 0.18));
       }
       SP.rect(ctx, 10, 113, W - 20, 2, th.wallShade);
+      SP.rect(ctx, 10, 114, W - 20, 1, SP.shade(th.wallShade, 0.25));
       SP.rect(ctx, 10, 115, W - 20, 6, th.baseboard);
+      SP.rect(ctx, 10, 115, W - 20, 1, SP.shade(th.baseboard, 0.28));
+      SP.rect(ctx, 10, 119, W - 20, 2, SP.shade(th.baseboard, -0.25));
+      // floor base + warm top-light dither
       SP.rect(ctx, 10, 121, W - 20, H - 132, th.floor);
+      if (SP.ditherRect) SP.ditherRect(ctx, 12, 121, W - 24, 26, th.floorLight, 0.2);
+      const rowGap = model.key === 'moderna' ? 22 : 17;
       let row = 0;
-      const plankH = model.key === 'moderna' ? 22 : 17;
-      for (let y = 121 + plankH; y < H - 14; y += plankH) {
-        SP.rect(ctx, 12, y, W - 24, 1, SP.rgba(th.floorLine, 0.5));
+      for (let y = 121; y < H - 14; y += rowGap) {
+        const rowH = Math.min(rowGap, H - 14 - y);
+        if (row % 2 === 1) SP.rect(ctx, 12, y, W - 24, rowH, SP.rgba(th.floorDark, 0.12));
+        SP.rect(ctx, 12, y, W - 24, 1, SP.rgba(th.floorLight, 0.28));
+        SP.rect(ctx, 12, y + rowH - 1, W - 24, 1, SP.rgba(th.floorLine, 0.55));
         const offset = row % 2 ? 26 : 0;
-        for (let x = 36 + offset; x < W - 20; x += 72) SP.rect(ctx, x + ((row * 13) % 17), y - (plankH - 1), 1, plankH - 2, SP.rgba(th.floorLine, 0.3));
+        for (let x = 36 + offset; x < W - 20; x += 72) {
+          const gx = x + ((row * 13) % 17);
+          SP.rect(ctx, gx, y + 2, 1, rowH - 4, SP.rgba(th.floorLine, 0.38));
+          SP.rect(ctx, gx + 2, y + 3, 1, 1, SP.rgba(th.floorLight, 0.42));
+          SP.rect(ctx, gx - 2, y + rowH - 4, 1, 1, SP.rgba(th.floorLine, 0.5));
+          if (((row * 7 + Math.round(x)) % 9) === 0) {
+            SP.rect(ctx, gx + 14, y + Math.floor(rowH / 2), 3, 2, SP.rgba(th.floorLine, 0.32));
+            SP.rect(ctx, gx + 15, y + Math.floor(rowH / 2) - 1, 1, 4, SP.rgba(th.floorLine, 0.22));
+          }
+        }
         row += 1;
       }
+      // wall contact shadows / frame bevels
+      SP.rect(ctx, 10, 121, W - 20, 3, 'rgba(24,14,8,0.18)');
+      SP.rect(ctx, 12, 124, W - 24, 4, 'rgba(24,14,8,0.10)');
+      SP.rect(ctx, 10, 121, 3, H - 134, 'rgba(24,14,8,0.16)');
+      SP.rect(ctx, W - 13, 121, 3, H - 134, 'rgba(24,14,8,0.16)');
       SP.rect(ctx, 10, 121, 2, H - 132, th.frameWood);
+      SP.rect(ctx, 11, 121, 1, H - 132, SP.shade(th.frameWood, 0.22));
       SP.rect(ctx, W - 12, 121, 2, H - 132, th.frameWood);
       SP.rect(ctx, 12, H - 11, W - 24, 2, th.frameWood);
+      SP.rect(ctx, 12, H - 12, W - 24, 1, SP.shade(th.frameWood, 0.25));
+      SP.rect(ctx, 12, 9, 4, 4, 'rgba(0,0,0,0.12)');
+      SP.rect(ctx, W - 16, 9, 4, 4, 'rgba(0,0,0,0.12)');
+    }
+
+    _wallClockLabel() {
+      return this.themeKey === 'night' ? 'NOCHE' : this.themeKey === 'dusk' ? 'ATARDECER' : 'DÍA';
     }
 
     _drawWallStatic(ctx, th, model) {
@@ -1295,8 +1384,11 @@
       SP.drawWindow(ctx, w.winR.x, w.winR.y, w.winR.w, w.winR.h, th, 0, 1);
       SP.drawBoard(ctx, w.mission.x, w.mission.y, w.mission.w, w.mission.h, th, { bg: th.board });
       SP.drawBoard(ctx, w.order.x, w.order.y, w.order.w, w.order.h, th, { bg: th.board });
-      SP.drawBookshelf(ctx, w.shelf.x, w.shelf.y, w.shelf.w, w.shelf.h, th, { rows: 2, lamp: false, seed: 11 });
+      if (w.shelf) SP.drawBookshelf(ctx, w.shelf.x, w.shelf.y, w.shelf.w, w.shelf.h, th, { rows: 2, lamp: false, seed: 11 });
       SP.drawWallClock(ctx, w.clock.x, w.clock.y, th, new Date());
+      SP.drawBadge(ctx, this._wallClockLabel(), w.clock.x, w.clock.y + 20, {
+        align: 'center', bg: '#1b2330', border: th.goldDark, color: '#ffe9b0', scale: 1, maxChars: 9, padX: 3, padY: 1, shadow: false
+      });
     }
 
     _drawWallDynamic(ctx, th, t, office, model) {
@@ -1318,10 +1410,11 @@
     }
 
     _drawSunbeams(ctx, th, model, t) {
+      const time = this.reducedMotion ? 0 : t;
       const w = model.wall;
       const beam = (win, dir) => {
         const x0 = win.x + 6; const x1 = win.x + win.w - 6; const y0 = win.y + win.h;
-        const sway = Math.sin(t / 2600 + dir) * 6;
+        const sway = Math.sin(time / 2600 + dir) * 6;
         const off = dir * (58 + sway); const len = 180;
         const col = this.themeKey === 'night' ? 'rgba(190,215,255,0.055)' : (this.themeKey === 'dusk' ? 'rgba(255,190,120,0.10)' : 'rgba(255,240,190,0.085)');
         const g = this._cachedGradient('beam|' + this.themeKey + '|' + win.x + '|' + win.y + '|' + dir + '|' + Math.round(off / 16), (c) => {
@@ -1398,16 +1491,74 @@
       const lib = zones.library;
       if (lib) {
         const px = lib.x + lib.w - 20; const py = lib.y + lib.h - 34;
-        const bob = Math.round(Math.sin(t / 520) * 2);
+        const bob = this.reducedMotion ? 0 : Math.round(Math.sin(t / 520) * 2);
         SP.rect(ctx, px, py + bob, 4, 12, SP.rgba(th.frameWood, 0.7));
         SP.rect(ctx, px - 3, py - 3 + bob, 10, 6, SP.rgba('#ffe06a', 0.35 + 0.2 * Math.sin(t / 300)));
       }
+      // light ambient animations per zone (disabled under reduced motion)
+      if (!this.reducedMotion) {
+        const games = zones.games;
+        if (games) {
+          const ax = games.x + 18; const ay = games.y + 34;
+          const scan = Math.floor(t / 180) % 20;
+          SP.rect(ctx, ax + 6, ay + 11 + scan, 28, 1, SP.rgba('#5fe3ff', 0.25));
+          const flick = 0.35 + 0.25 * Math.sin(t / 260);
+          SP.rect(ctx, games.x + games.w - 30, games.y + 32, 14, 14, SP.rgba('#ff6ec7', flick * 0.35));
+        }
+        const bath = zones.bathroom;
+        if (bath && Math.floor(t / 620) % 5 === 0) {
+          const sx = bath.x + Math.round(bath.w * 0.5); const sy = bath.y + 58;
+          SP.rect(ctx, sx - 2, sy, 4, 4, SP.rgba('#bfe7fb', 0.65));
+        }
+        if (lib) {
+          const pulse = 0.25 + 0.15 * Math.sin(t / 380);
+          for (const s of layout.zoneData.lib ? layout.zoneData.lib.read : []) {
+            SP.rect(ctx, s.x + 18, s.y - 26, 8, 4, SP.rgba('#ffe6a8', pulse));
+            SP.rect(ctx, s.x + 20, s.y - 22, 4, 2, SP.rgba('#ffe6a8', pulse + 0.15));
+          }
+        }
+        const kitchen = zones.kitchen;
+        if (kitchen) {
+          const kx = kitchen.x + Math.round(kitchen.w * 0.23); const ky = kitchen.y + 32;
+          const steam = Math.floor(t / 320) % 14;
+          SP.rect(ctx, kx + 2, ky - steam, 2, 5, SP.rgba('#ffffff', 0.22));
+        }
+        const pet = layout.zoneData.pet;
+        if (pet) {
+          const px = pet.x; const py = pet.y - 2;
+          if (pet.kind === 'cat') {
+            const sw = Math.floor(t / 520 + (pet.phase || 0)) % 2 ? 1 : 0;
+            SP.rect(ctx, px + 10 + sw, py - 16, 4, 4, SP.OUTLINE);
+            SP.rect(ctx, px + 11 + sw, py - 15, 2, 2, pet.furHi);
+            if (Math.floor(t / 1500 + (pet.phase || 0)) % 5 === 0) {
+              SP.rect(ctx, px - 4, py - 20, 2, 2, pet.fur); SP.rect(ctx, px + 3, py - 20, 2, 2, pet.fur);
+            }
+          } else {
+            const wag = Math.floor(t / 150 + (pet.phase || 0)) % 2 ? 1 : -1;
+            SP.rect(ctx, px + 8, py - 12 + wag, 5, 4, SP.OUTLINE);
+            SP.rect(ctx, px + 9, py - 11 + wag, 3, 2, pet.fur);
+            if (Math.floor(t / 700) % 3 === 0) SP.rect(ctx, px, py - 14, 2, 3, '#e0645a');
+            if (Math.floor(t / 1700 + (pet.phase || 0)) % 6 === 0) {
+              SP.rect(ctx, px - 6, py - 22, 3, 3, pet.fur); SP.rect(ctx, px + 3, py - 22, 3, 3, pet.fur);
+            }
+          }
+        }
+      }
       if (this.selectedZone && zones[this.selectedZone]) {
         const r = zones[this.selectedZone];
+        const thick = 4; const arm = 18;
         ctx.save();
-        ctx.strokeStyle = SP.rgba(th.gold, 0.75); ctx.lineWidth = 3; ctx.setLineDash([10, 6]);
+        SP.rect(ctx, r.x, r.y, r.w, r.h, SP.rgba(th.gold, 0.12));
+        ctx.strokeStyle = SP.rgba('#ffe06a', 0.9); ctx.lineWidth = 3; ctx.setLineDash([12, 6]);
         ctx.strokeRect(r.x - 1, r.y - 1, r.w + 2, r.h + 2);
         ctx.restore();
+        const brackets = [
+          [r.x - 3, r.y - 3, arm, thick], [r.x - 3, r.y - 3, thick, arm],
+          [r.x + r.w + 3 - arm, r.y - 3, arm, thick], [r.x + r.w + 3 - thick, r.y - 3, thick, arm],
+          [r.x - 3, r.y + r.h + 3 - thick, arm, thick], [r.x - 3, r.y + r.h + 3 - arm, thick, arm],
+          [r.x + r.w + 3 - arm, r.y + r.h + 3 - thick, arm, thick], [r.x + r.w + 3 - thick, r.y + r.h + 3 - arm, thick, arm]
+        ];
+        for (const [bx, by, bw, bh] of brackets) SP.rect(ctx, bx, by, bw, bh, '#ffe06a');
       }
     }
 
@@ -1429,19 +1580,37 @@
 
     _drawMissionBoard(ctx, th, office, r) {
       SP.rect(ctx, r.x + 5, r.y + 4, r.w - 10, 19, th.bubbleBorder);
-      PF.draw(ctx, 'RESUMEN', r.x + 10, r.y + 6, { color: '#ffe9b0', scale: 2 });
-      const agents = (office.agents || []).length + (office.hiddenAgents || 0);
-      const skills = (office.skills || []).length;
-      const rows = [
-        { color: '#67d17a', text: 'ACTIVOS ' + (office.activeCount || 0) + '/' + agents },
-        { color: '#f2c14e', text: 'AGENTES ' + agents },
-        { color: '#63b3ed', text: 'SKILLS ' + skills }
-      ];
-      for (let i = 0; i < rows.length; i++) {
-        const ry = r.y + 26 + i * 14;
-        SP.rect(ctx, r.x + 9, ry + 3, 9, 9, '#2a201a'); SP.rect(ctx, r.x + 10, ry + 4, 7, 7, rows[i].color);
-        PF.draw(ctx, rows[i].text, r.x + 22, ry, { color: th.boardInk, scale: 2 });
+      PF.draw(ctx, 'EN CURSO', r.x + 10, r.y + 6, { color: '#ffe9b0', scale: 2 });
+      const running = (office.agents || []).filter((a) => a.action && a.action.status === 'running');
+      if (running.length) PF.draw(ctx, String(running.length), r.x + r.w - 12, r.y + 6, { color: '#ffe06a', align: 'right', scale: 2 });
+      if (!running.length) {
+        PF.draw(ctx, 'SIN TAREAS', r.x + 10, r.y + 29, { color: SP.rgba(th.boardInk, 0.55), scale: 2 });
+        PF.draw(ctx, 'EQUIPO EN CALMA', r.x + 10, r.y + 47, { color: SP.rgba(th.boardInk, 0.38), scale: 1 });
+        return;
       }
+      const SHORT = {
+        write: 'ESCR', read: 'LEE', shell: 'SHELL', skill: 'SKILL', delegate: 'DEL', plan: 'PLAN',
+        review: 'REV', research: 'INV', browse: 'WEB', compact: 'CMP', speak: 'HAB', think: 'THK',
+        work: 'TRB', error: 'ERR', idle: 'IDLE'
+      };
+      const shown = running.slice(0, 3);
+      for (let i = 0; i < shown.length; i++) {
+        const a = shown[i];
+        const kind = a.action.kind || 'work';
+        const meta = SP.actionMeta ? SP.actionMeta(kind) : { color: '#f2c14e' };
+        const ry = r.y + 26 + i * 14;
+        SP.rect(ctx, r.x + 9, ry + 3, 9, 9, '#2a201a'); SP.rect(ctx, r.x + 10, ry + 4, 7, 7, meta.color || '#f2c14e');
+        const who = PF.truncate(String(a.firstName || a.name || 'AGENTE').toUpperCase(), 7);
+        const what = SHORT[kind] || PF.truncate(String(kind).toUpperCase(), 5);
+        PF.draw(ctx, PF.truncate(who + ' ' + what, 15), r.x + 22, ry, { color: th.boardInk, scale: 2 });
+      }
+    }
+
+    _librarySkills(office) {
+      return (office && office.skills ? office.skills : []).filter((sk) => {
+        const n = String(sk && sk.name || '').trim().toLowerCase();
+        return Boolean(n) && n !== 'opencode' && !n.startsWith('opencode-') && n !== 'opencode-cli';
+      });
     }
 
     _drawSkillOverlay(ctx, th, t, office, layout) {
@@ -1449,19 +1618,22 @@
       SP.drawBadge(ctx, 'BIBLIOTECA', lib.signX, lib.signY, {
         align: 'center', bg: '#2b3550', border: '#f2c14e', color: '#ffe9b0', scale: 2, maxChars: 10, padX: 4, padY: 2, shadow: false
       });
-      const maxRows = Math.max(1, Math.floor((lib.shelf.h - 12) / 24));
-      const skills = (office.skills || []).slice(0, maxRows);
+      const maxRows = Math.min(3, Math.max(1, Math.floor((lib.shelf.h - 8) / 15)));
+      const skills = this._librarySkills(office).slice(0, maxRows);
       const active = this._activeSkill(office);
       if (!skills.length) {
-        SP.drawBadge(ctx, 'VACIO', lib.signX, lib.shelf.y + 12, { align: 'center', bg: '#2b3550', border: '#2a201a', color: '#8b9ab0', scale: 2, maxChars: 6, padX: 4, padY: 2 });
+        SP.drawBadge(ctx, 'SIN SKILLS', lib.signX, lib.shelf.y + 12, { align: 'center', bg: '#2b3550', border: '#2a201a', color: '#b7c4d6', scale: 2, maxChars: 10, padX: 4, padY: 2 });
         return;
       }
       for (let i = 0; i < skills.length; i++) {
         const sk = skills[i]; const isActive = active === sk.name;
         const col = SP.BOOK_COLORS[(i + 2) % SP.BOOK_COLORS.length];
-        SP.drawBadge(ctx, shortSkillName(sk.name, 11), lib.signX, lib.shelf.y + 8 + i * 24, {
-          align: 'center', bg: isActive ? '#fff3c4' : SP.shade(col, -0.25), border: isActive ? '#ffe06a' : '#2a201a',
-          color: isActive ? '#2b1c14' : '#fff7e6', accent: col, scale: 2, maxChars: 11, padX: 3, padY: 1
+        const raw = String(sk.name || '').toUpperCase().replace(/[^A-Z0-9 _-]/g, '').trim();
+        const short = raw.length > 23 ? (SKILL_SHORT[String(sk.name || '').toLowerCase()] || (raw.slice(0, 21) + '..')) : raw;
+        const label = PF.truncate('SKILL: ' + short, 30);
+        SP.drawBadge(ctx, label, lib.shelf.x + 5, lib.shelf.y + 8 + i * 15, {
+          align: 'left', bg: isActive ? '#fff3c4' : SP.shade(col, -0.35), border: isActive ? '#ffe06a' : '#2a201a',
+          color: isActive ? '#2b1c14' : '#fff7e6', accent: col, scale: 1, maxChars: 30, padX: 3, padY: 1, shadow: false
         });
       }
     }
@@ -1555,16 +1727,20 @@
     zoneSummary(zone) {
       const r = this.layout && this.layout.model && this.layout.model.zones ? this.layout.model.zones[zone] : null;
       const label = (OM.ZONE_LABELS && OM.ZONE_LABELS[zone]) || String(zone || '').toUpperCase();
-      if (!r) return { zone, label, count: 0, names: [], line: 'Zona de la oficina' };
-      const names = [];
+      if (!r) return { zone, label, count: 0, names: [], people: [], line: 'Zona de la oficina' };
+      const people = [];
       for (const a of this.actors.values()) {
         if (a.pos.x >= r.x && a.pos.x <= r.x + r.w && a.pos.y >= r.y && a.pos.y <= r.y + r.h) {
           const who = a.firstName || a.name || 'Persona';
-          const act = a.mode === 'desk' ? 'en escritorio' : (a.activity || a.mode || '');
-          names.push(who + (act ? ' (' + act + ')' : ''));
+          const act = a.mode === 'desk' ? 'desk' : (a.activity || a.mode || '');
+          people.push({ name: who, cargo: a.cargo || '', activity: act });
         }
       }
-      return { zone, label, count: names.length, names, line: names.length ? names.length + ' en ' + label.toLowerCase() + ': ' + names.slice(0, 4).join(', ') : 'Nadie por acá ahora' };
+      const names = people.map((p) => p.name + (p.activity ? ' (' + p.activity + ')' : ''));
+      return {
+        zone, label, count: people.length, names, people,
+        line: people.length ? `${people.length} en ${label.toLowerCase()}: ${names.slice(0, 4).join(', ')}` : `Nadie por acá ahora en ${label.toLowerCase()}`
+      };
     }
 
     _drawPodDecor(ctx, th, t, pod) {
@@ -1607,29 +1783,54 @@
       c.x = c.pos.x; c.y = c.pos.y;
       const x = Math.round(c.pos.x); const y = Math.round(c.pos.y);
       const count = c.papers || 0;
-      SP.drawPaperCart(ctx, x, y, th, count, { t });
+      const dir = c.facing === -1 ? -1 : 1;
+      const moving = Boolean(c.path && c.path.length) && c.phase !== 'unload';
+      const attendant = c.attendant || (c.attendant = this._cartAttendant());
+      const pushX = Math.round(x - dir * 39);
+      const pushY = Math.round(y + 1);
+      c.pusherPos = { x: pushX, y: pushY };
+      SP.drawPaperCart(ctx, x, y, th, count, { t, flip: dir > 0 });
+      SP.drawCharacter(ctx, pushX, pushY, attendant.appearance, {
+        t, seed: 2.3, walking: moving, facing: dir,
+        pose: 'point', talking: c.phase === 'unload'
+      });
       const filing = c.phase === 'unload';
       if (filing) {
         const a = layout.zoneData.archive;
         SP.rect(ctx, a.x - 20, a.y - 34, 40, 6, SP.rgba('#ffe06a', 0.55));
         SP.drawSparkle(ctx, a.x + 14, a.y - 26 + Math.round(Math.sin(t / 180) * 2), t, 1, ['#ffe06a', '#fff7c2']);
-        SP.drawSparkle(ctx, x + 12, y - 38 + Math.round(Math.sin(t / 170) * 2), t, 2, ['#ffe06a', '#fff3c4']);
+        SP.drawSparkle(ctx, x + 12, y - 30 + Math.round(Math.sin(t / 170) * 2), t, 2, ['#ffe06a', '#fff3c4']);
       }
       if ((c.pulseUntil && this.t < c.pulseUntil) && !this.reducedMotion) {
-        SP.drawSparkle(ctx, x + 12, y - 44, t, 1, ['#ffe06a', '#fff3c4']);
+        SP.drawSparkle(ctx, x + 12, y - 34, t, 1, ['#ffe06a', '#fff3c4']);
       }
       if (this.labels) {
-        const badge = filing ? 'ARCHIVANDO' : (count > 0 ? 'PAPELES ' + count : 'CARRITO');
-        this._drawBadgeSmart(ctx, badge, x, y - 46, {
-          align: 'center', bg: count > 0 ? '#fff7e0' : '#2a3444', border: count > 0 ? '#6b5b4a' : '#5f7590',
-          color: count > 0 ? '#2b1c14' : '#e6f0fa', accent: '#e0b25c', scale: 2, maxChars: 12, padX: 3, padY: 1
+        this._drawNameSmart(ctx, pushX, pushY + 2, PF.truncate(String(attendant.name || 'PASANTE').toUpperCase(), 8), {
+          accent: '#3f8fb0', bg: '#e9f2ff', maxChars: 8, minX: 14, maxX: W - 14
         });
+        // Only show payload / filing state (cart itself is a visual pasante resource).
+        if (filing) {
+          this._drawBadgeSmart(ctx, 'ARCHIVANDO', x, y - 58, {
+            align: 'center', bg: '#2a3444', border: '#5f7590', color: '#e6f0fa', accent: '#e0b25c', scale: 2, maxChars: 12, padX: 3, padY: 1
+          });
+        } else if (count > 0) {
+          this._drawBadgeSmart(ctx, 'PAPELES ' + count, x, y - 58, {
+            align: 'center', bg: '#fff7e0', border: '#6b5b4a', color: '#2b1c14', accent: '#e0b25c', scale: 2, maxChars: 12, padX: 3, padY: 1
+          });
+        }
       }
+      const cartState = filing ? 'Descargando papeles en el archivo' : (count ? `${count} papeles para archivar` : 'Recorre la oficina recogiendo papeles');
       this.hitboxes.push({
-        type: 'cart', id: 'cart', x: x - 28, y: y - 60, w: 56, h: 66,
+        type: 'cart', id: 'cart', x: x - 22, y: y - 46, w: 44, h: 50,
         label: 'Carrito de archivo',
-        detail: filing ? 'Descargando papeles en el archivo' : (count ? `${count} papeles para archivar` : 'Recorre la oficina recogiendo papeles'),
-        sub: c.phase === 'toArchive' ? 'Va hacia el archivo' : 'Recoge pilas de los escritorios y las archiva'
+        detail: cartState + ' · lo lleva ' + attendant.name,
+        sub: 'Recurso visual de pasantes · ' + attendant.name + ' lo empuja'
+      });
+      this.hitboxes.push({
+        type: 'cart', id: 'cart-attendant', x: pushX - 20, y: pushY - 62, w: 40, h: 78,
+        label: attendant.name + ' - Pasante',
+        detail: 'Lleva el carrito de archivo',
+        sub: cartState
       });
     }
 
@@ -1727,10 +1928,9 @@
         SP.drawChairBack(ctx, op.x, op.y - 6, '#3f7fa6', false);
         if (opHover) this._drawRing(ctx, op.x, op.y + 2, t, '#5fe3ff');
         SP.drawCharacter(ctx, op.x, op.y - 6, (office.staff && office.staff.operator) || { role: 'operator', accent: '#3fa7d6' }, { t, seed: 0.9, selected: opHover, talking: this.t / 1000 < (this._robotAckUntil || 0) });
-        SP.drawDesk(ctx, op.x, op.y, th, { type: 'agent', accent: '#3fa7d6', seed: 9, t });
-        if (this.labels) this._drawBadgeSmart(ctx, 'ROBOT · TERMINAL', op.x, op.y - 78, { align: 'center', bg: '#173047', border: '#5fe3ff', color: '#d8f2ff', accent: '#5fa8d6', scale: 2, maxChars: 16, padX: 4, padY: 2 });
+        SP.drawDesk(ctx, op.x, op.y, th, { type: 'operator', accent: '#3fa7d6', seed: 9, t });
         if (this.labels) this._drawNameSmart(ctx, op.x, op.y + 13, PF.truncate(String(opName).toUpperCase(), 7), { accent: '#5fe3ff', bg: '#dff5ff', maxChars: 7 });
-        this.hitboxes.push({ type: 'operator', id: 'operator', x: op.x - 38, y: op.y - 62, w: 76, h: 92, label: opName + ' - Operador', detail: 'Atiende el terminal en su escritorio', sub: 'Operador robot · terminal propio' });
+        this.hitboxes.push({ type: 'operator', id: 'operator', x: op.x - 38, y: op.y - 62, w: 76, h: 92, label: opName + ' - Operador', detail: 'Atiende el terminal en su escritorio', sub: 'Operador robot · escritorio terminal' });
       }
       if (layout.hiddenAgents > 0) this._drawBadgeSmart(ctx, '+' + layout.hiddenAgents + ' EN OTRA SALA', 600, H - 16, { align: 'center', bg: '#2b211c', border: '#f2c14e', color: '#ffe9b0', scale: 2, maxChars: 17, padX: 5, padY: 2, force: true });
     }
@@ -1930,7 +2130,7 @@
         pose: walking ? 'carry' : (filing ? 'hold' : 'point'), talking: handoff
       });
       if (it.hasCart) {
-        SP.drawPaperCart(ctx, Math.round(it.pos.x - (it.facing || 1) * 17), Math.round(it.pos.y), th, Math.max(0, remaining), { t, small: true });
+        SP.drawPaperCart(ctx, Math.round(it.pos.x - (it.facing || 1) * 16), Math.round(it.pos.y), th, Math.max(0, remaining), { t, flip: (it.facing || 1) < 0 });
       }
       if (it.phase !== 'leave' && item) {
         const mx = it.pos.x + (it.facing || 1) * (handoff || filing ? 16 : 11);
