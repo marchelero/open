@@ -88,6 +88,8 @@
   const HEAD_TOP = 43;
   const HALF_W = 12;
   const OUTLINE = '#241a17';
+  const FACE_SHAPES = ['oval', 'round', 'square', 'soft', 'heart', 'long'];
+  const SPECIALS = ['luchador', 'mago', 'astronauta', 'detective'];
 
   function rect(ctx, x, y, w, h, color) {
     ctx.fillStyle = color;
@@ -417,11 +419,24 @@
     const isBearded = fh === 'full';
     const hasMustache = fh === 'mustache' || fh === 'walrus' || fh === 'goatee' || fh === 'full';
     const longHair = a.hairStyle === 'long' && !a.hat;
-    const hairVisible = a.hairStyle !== 'bald' && !['crown', 'tophat', 'cap', 'headset', 'beanie', 'cowboy', 'strawhat', 'bucket', 'visor', 'beret', 'bandana'].includes(a.hat);
+    const hairVisible = a.hairStyle !== 'bald' && !['crown', 'tophat', 'cap', 'capback', 'headset', 'beanie', 'cowboy', 'strawhat', 'bucket', 'visor', 'beret', 'bandana'].includes(a.hat);
 
     // ground shadow (flattened ellipse with a darker core for contact)
     rect(ctx, x - 10, y - 2, 20, 3, 'rgba(18,12,10,0.22)');
     rect(ctx, x - 7, y - 2, 14, 2, 'rgba(18,12,10,0.28)');
+    // v15: rare/special costume completely replaces the regular outfit silhouette.
+    const special = SPECIALS.includes(a.special) ? a.special : null;
+    if (special) {
+      drawSpecialSmall(ctx, x, y, a, o, frame, special, { reduced, talking, blink, t });
+      if (o.selected) {
+        const col = '#ffe06a'; const bx = x - 16; const by = y - 62;
+        rect(ctx, bx, by, 6, 3, col); rect(ctx, bx, by, 3, 6, col);
+        rect(ctx, bx + 26, by, 6, 3, col); rect(ctx, bx + 29, by, 3, 6, col);
+        rect(ctx, bx, y + 2, 6, 3, col); rect(ctx, bx, y - 1, 3, 6, col);
+        rect(ctx, bx + 26, y + 2, 6, 3, col); rect(ctx, bx + 29, y - 1, 3, 6, col);
+      }
+      return;
+    }
     // warm rim light from the top-left (pixel-art QA: one light source)
     const rimLight = (col) => shade(col, 0.42);
     const rim = rimLight(jacket);
@@ -522,6 +537,11 @@
         rect(ctx, x - 5, y - 21, 2, 2, jl); rect(ctx, x + 1, y - 17, 2, 2, jl); rect(ctx, x + 5, y - 22, 2, 2, jl); rect(ctx, x - 3, y - 15, 2, 1, jl);
       } else if (a.shirtPattern === 'placket') {
         rect(ctx, x - 1, y - 24, 2, 10, jd); rect(ctx, x, y - 21, 1, 1, '#fff7e6'); rect(ctx, x, y - 17, 1, 1, '#fff7e6');
+      } else if (a.shirtPattern === 'plaid') {
+        rect(ctx, x - 8, y - 23, 16, 1, jl); rect(ctx, x - 8, y - 18, 16, 1, jl);
+        rect(ctx, x - 5, y - 25, 1, 12, jd); rect(ctx, x + 2, y - 25, 1, 12, jd);
+      } else if (a.shirtPattern === 'vstripe') {
+        for (let xx = x - 7; xx <= x + 5; xx += 4) rect(ctx, xx, y - 25, 2, 12, jl);
       }
     }
     if (accessory === 'vest') {
@@ -553,6 +573,24 @@
       rect(ctx, x - 1, y - 27, 2, 2, shade(accessoryColor, -0.2));
     } else if (accessory === 'badge') {
       rect(ctx, x + 3, y - 21, 4, 4, OUTLINE); rect(ctx, x + 4, y - 20, 2, 2, '#f2c14e'); rect(ctx, x + 4, y - 20, 1, 1, '#fff3c4');
+    } else if (accessory === 'lanyard') {
+      rect(ctx, x - 3, y - 27, 1, 5, accessoryColor); rect(ctx, x + 2, y - 27, 1, 5, accessoryColor);
+      rect(ctx, x - 2, y - 23, 1, 2, accessoryColor); rect(ctx, x + 1, y - 23, 1, 2, accessoryColor);
+      rect(ctx, x - 2, y - 22, 5, 6, OUTLINE); rect(ctx, x - 1, y - 21, 3, 4, '#fff7e6');
+      rect(ctx, x - 1, y - 21, 3, 1, accessoryColor); rect(ctx, x, y - 19, 1, 2, '#6f7f8f');
+    } else if (accessory === 'cardigan') {
+      const cc = accessoryColor; const cch = shade(cc, 0.25); const ccs = shade(cc, -0.25);
+      rect(ctx, x - 10, y - 26, 4, 14, OUTLINE); rect(ctx, x + 6, y - 26, 4, 14, OUTLINE);
+      rect(ctx, x - 9, y - 25, 3, 12, cc); rect(ctx, x + 6, y - 25, 3, 12, cc);
+      rect(ctx, x - 9, y - 25, 1, 11, cch); rect(ctx, x + 8, y - 25, 1, 11, ccs);
+      rect(ctx, x - 6, y - 24, 2, 8, cc); rect(ctx, x + 4, y - 24, 2, 8, cc);
+      rect(ctx, x - 5, y - 21, 1, 1, '#f2c14e'); rect(ctx, x - 5, y - 18, 1, 1, '#f2c14e');
+    } else if (accessory === 'bomber') {
+      const bc = accessoryColor; const bch = shade(bc, 0.24); const bcs = shade(bc, -0.28);
+      rect(ctx, x - 11, y - 27, 22, 16, OUTLINE); rect(ctx, x - 10, y - 26, 20, 14, bc);
+      rect(ctx, x - 10, y - 26, 3, 13, bch); rect(ctx, x + 7, y - 26, 3, 13, bcs);
+      rect(ctx, x - 10, y - 26, 20, 2, bch); rect(ctx, x - 10, y - 14, 20, 2, bcs);
+      rect(ctx, x - 1, y - 25, 1, 11, '#d9c27a'); rect(ctx, x + 2, y - 21, 4, 1, bcs); rect(ctx, x + 2, y - 17, 4, 1, bcs);
     }
 
     // satchel for interns (strap + bag at right hip)
@@ -656,17 +694,42 @@
     rect(ctx, x - 3, y - 30, 6, 4, skinSh);
     rect(ctx, x - 3, y - 30, 6, 1, shade(skin, -0.34));
 
-    // head outline + ears + face
+    // head outline + ears + face (v14: gender + face shape bands)
+    const female = Boolean(a.female);
+    const faceShape = FACE_SHAPES.includes(a.face) ? a.face : 'oval';
     rect(ctx, x - 11, y - 37, 3, 6, OUTLINE); rect(ctx, x + 8, y - 37, 3, 6, OUTLINE);
     rect(ctx, x - 10, y - 36, 2, 4, skinSh); rect(ctx, x + 8, y - 36, 2, 4, skinSh);
-    rect(ctx, x - 10, y - 44, 20, 17, OUTLINE);
-    rect(ctx, x - 9, y - 43, 18, 15, skin);
-    rect(ctx, x - 9, y - 43, 18, 2, skinHi);
-    rect(ctx, x - 9, y - 43, 2, 2, shade(skin, 0.3));
-    rect(ctx, x - 9, y - 29, 18, 1, skinSh);
-    rect(ctx, x - 8, y - 32, 2, 5, skinHi);
-    rect(ctx, x + 6, y - 36, 3, 7, shade(skin, -0.12));
+    const faceBands = female
+      ? ({
+        oval: [[-44, 9, 10], [-35, 5, 9], [-30, 3, 8]],
+        square: [[-44, 9, 10], [-35, 5, 10], [-30, 3, 9]],
+        round: [[-44, 8, 10], [-36, 5, 10], [-31, 4, 8]],
+        soft: [[-44, 8, 10], [-36, 4, 9], [-32, 3, 8], [-29, 2, 7]],
+        heart: [[-44, 8, 10], [-36, 4, 10], [-32, 3, 8], [-29, 2, 6]],
+        long: [[-44, 9, 10], [-35, 4, 9], [-31, 3, 8], [-28, 1, 7]]
+      }[faceShape] || [[-44, 9, 10], [-35, 5, 9], [-30, 3, 8]])
+      : ({
+        oval: [[-44, 10, 10], [-34, 4, 10], [-30, 3, 9]],
+        square: [[-44, 12, 10], [-32, 5, 10]],
+        round: [[-44, 9, 10], [-35, 6, 10], [-29, 2, 8]],
+        soft: [[-44, 9, 10], [-35, 4, 9], [-31, 4, 9]],
+        heart: [[-44, 9, 10], [-35, 4, 9], [-31, 3, 8], [-28, 1, 6]],
+        long: [[-45, 11, 9], [-34, 4, 9], [-30, 3, 8]]
+      }[faceShape] || [[-44, 10, 10], [-34, 4, 10], [-30, 3, 9]]);
+    for (const [by, rows, half] of faceBands) rect(ctx, x - half, y + by, half * 2, rows, OUTLINE);
+    for (let bi = 0; bi < faceBands.length; bi++) {
+      const [by, rows, half] = faceBands[bi];
+      const top = bi === 0 ? 1 : 0; const bottom = bi === faceBands.length - 1 ? 1 : 0;
+      const hRows = rows - top - bottom;
+      if (hRows > 0) rect(ctx, x - half + 1, y + by + top, half * 2 - 2, hRows, skin);
+    }
+    rect(ctx, x - 8, y - 43, 16, 2, skinHi);
+    rect(ctx, x - 8, y - 43, 2, 2, shade(skin, 0.3));
+    rect(ctx, x - 6, y - 29, 12, 1, skinSh);
+    rect(ctx, x - 7, y - 32, 2, 4, skinHi);
+    rect(ctx, x + 6, y - 36, 2, 5, shade(skin, -0.12));
     rect(ctx, x - 5, y - 31, 10, 1, shade(skin, -0.1));
+    if (female) { rect(ctx, x - 8, y - 33, 3, 1, 'rgba(224,122,122,0.26)'); rect(ctx, x + 5, y - 33, 3, 1, 'rgba(224,122,122,0.26)'); }
 
     // hair
     const style = a.hairStyle || 'short';
@@ -784,6 +847,29 @@
       if (facing > 0) { rect(ctx, x + 8, y - 40, 9, 3, OUTLINE); rect(ctx, x + 8, y - 39, 8, 1, shade(capColor, -0.28)); }
       else if (facing < 0) { rect(ctx, x - 17, y - 40, 9, 3, OUTLINE); rect(ctx, x - 16, y - 39, 8, 1, shade(capColor, -0.28)); }
       rect(ctx, x - 2, y - 45, 4, 3, '#f2c14e');
+    } else if (a.hat === 'capback') {
+      const c = capColor;
+      rect(ctx, x - 11, y - 47, 22, 9, OUTLINE);
+      rect(ctx, x - 10, y - 46, 20, 7, c);
+      rect(ctx, x - 10, y - 46, 20, 2, shade(c, 0.25));
+      rect(ctx, x - 2, y - 42, 4, 3, OUTLINE);
+      rect(ctx, x - 1, y - 41, 2, 1, '#f2c14e');
+      if (facing < 0) { rect(ctx, x + 8, y - 41, 9, 4, OUTLINE); rect(ctx, x + 8, y - 40, 8, 2, shade(c, -0.28)); }
+      else { rect(ctx, x - 17, y - 41, 9, 4, OUTLINE); rect(ctx, x - 16, y - 40, 8, 2, shade(c, -0.28)); }
+      rect(ctx, x - 10, y - 40, 20, 1, shade(c, -0.2));
+    } else if (a.hat === 'glasseshead') {
+      const gx = x - 8 + look; const lens = '#26324a'; const frame = '#f2c14e';
+      rect(ctx, gx, y - 45, 7, 5, OUTLINE); rect(ctx, gx + 1, y - 44, 5, 3, lens);
+      rect(ctx, gx + 10, y - 45, 7, 5, OUTLINE); rect(ctx, gx + 11, y - 44, 5, 3, lens);
+      rect(ctx, gx + 7, y - 44, 3, 1, frame); rect(ctx, gx - 2, y - 44, 2, 1, frame); rect(ctx, gx + 17, y - 44, 2, 1, frame);
+      rect(ctx, gx + 2, y - 44, 2, 1, 'rgba(255,255,255,0.45)'); rect(ctx, gx + 12, y - 44, 2, 1, 'rgba(255,255,255,0.45)');
+    } else if (a.hat === 'headband') {
+      const c = capColor;
+      rect(ctx, x - 11, y - 43, 22, 4, OUTLINE);
+      rect(ctx, x - 10, y - 42, 20, 2, c);
+      rect(ctx, x - 10, y - 42, 9, 1, shade(c, 0.32));
+      rect(ctx, x + 9, y - 44, 5, 3, OUTLINE); rect(ctx, x + 10, y - 43, 3, 1, c);
+      rect(ctx, x + 12, y - 41, 2, 5, c); rect(ctx, x + 13, y - 37, 2, 2, shade(c, -0.2));
     } else if (a.hat === 'headset') {
       rect(ctx, x - 10, y - 48, 20, 3, OUTLINE); rect(ctx, x - 9, y - 47, 18, 1, '#2f3442');
       rect(ctx, x - 13, y - 43, 4, 8, OUTLINE); rect(ctx, x + 9, y - 43, 4, 8, OUTLINE);
@@ -883,11 +969,29 @@
       rect(ctx, x - 5 + eyeX, y - 37, 1, 1, '#ffffff');
       rect(ctx, x + 3 + eyeX, y - 37, 1, 1, '#ffffff');
     }
-    // eyebrows (expression by seed)
+    // v15: lower-lid shading and second eye catchlight add depth without extra sprites
+    if (!blink) {
+      rect(ctx, x - 6 + eyeX, y - 33, 4, 1, shade(skin, -0.08));
+      rect(ctx, x + 2 + eyeX, y - 33, 4, 1, shade(skin, -0.08));
+      rect(ctx, x - 4 + eyeX + (look < 0 ? -1 : look > 0 ? 1 : 0), y - 36, 1, 1, 'rgba(255,255,255,0.65)');
+      rect(ctx, x + 4 + eyeX + (look < 0 ? -1 : look > 0 ? 1 : 0), y - 36, 1, 1, 'rgba(255,255,255,0.65)');
+    }
+    // eyelashes for female faces
+    if (female) {
+      rect(ctx, x - 7 + eyeX, y - 39, 2, 1, '#2b1d14'); rect(ctx, x + 5 + eyeX, y - 39, 2, 1, '#2b1d14');
+      if (!blink) { rect(ctx, x - 7 + eyeX, y - 38, 1, 1, '#2b1d14'); rect(ctx, x + 6 + eyeX, y - 38, 1, 1, '#2b1d14'); }
+    }
+    // eyebrows (expression by seed; v14 gender thickness)
     const browY = y - 40;
-    rect(ctx, x - 6 + eyeX, browY, 4, 1, hair);
-    rect(ctx, x + 2 + eyeX, browY, 4, 1, hair);
-    if (seed % 3 < 1) { rect(ctx, x - 7 + eyeX, browY - 1, 2, 1, hair); rect(ctx, x + 6 + eyeX, browY - 1, 2, 1, hair); }
+    if (female) {
+      rect(ctx, x - 6 + eyeX, browY + 1, 4, 1, hair);
+      rect(ctx, x + 2 + eyeX, browY + 1, 4, 1, hair);
+      if (seed % 3 < 1) { rect(ctx, x - 6 + eyeX, browY, 2, 1, hair); rect(ctx, x + 4 + eyeX, browY, 2, 1, hair); }
+    } else {
+      rect(ctx, x - 6 + eyeX, browY, 5, 1, hair);
+      rect(ctx, x + 1 + eyeX, browY, 5, 1, hair);
+      if (seed % 3 < 1) { rect(ctx, x - 7 + eyeX, browY - 1, 2, 1, hair); rect(ctx, x + 5 + eyeX, browY - 1, 2, 1, hair); }
+    }
 
     if (a.glasses) {
       const frame = '#221b18';
@@ -942,15 +1046,33 @@
         rect(ctx, x + 7 + eyeX, y - 38, 2, 1, frame);
       }
     }
-    // nose
-    rect(ctx, x + eyeX, y - 34, 2, 2, skinSh);
-    rect(ctx, x + 1 + eyeX, y - 32, 2, 1, skinSh);
-    // mouth
+    // nose (v14: softer on female faces; v15: tiny bridge highlight)
+    if (female) {
+      rect(ctx, x + eyeX, y - 34, 1, 2, skinSh);
+      rect(ctx, x + 1 + eyeX, y - 33, 2, 1, shade(skin, -0.1));
+      rect(ctx, x + eyeX, y - 35, 1, 1, shade(skin, 0.2));
+    } else {
+      rect(ctx, x + eyeX, y - 34, 2, 2, skinSh);
+      rect(ctx, x + 1 + eyeX, y - 32, 2, 1, skinSh);
+      rect(ctx, x + eyeX, y - 35, 1, 1, shade(skin, 0.2));
+    }
+    // v15: deterministic freckles on cheeks/nose
+    if ((a.seed || 0) % 4 === 0) {
+      const fr = shade(skin, -0.25);
+      rect(ctx, x - 8 + eyeX, y - 34, 1, 1, fr); rect(ctx, x + 7 + eyeX, y - 34, 1, 1, fr);
+      rect(ctx, x - 4 + eyeX, y - 33, 1, 1, fr); rect(ctx, x + 3 + eyeX, y - 33, 1, 1, fr);
+      rect(ctx, x + eyeX, y - 35, 1, 1, fr);
+    }
+    // mouth / lips (v14: fuller tinted lips for female)
     if (talking) {
       const open = !reduced && Math.floor(t / 110) % 2 === 0;
       rect(ctx, x - 2, y - 30, 5, open ? 3 : 1, '#5a2a26');
-      if (open) { rect(ctx, x - 1, y - 29, 3, 1, '#b85a54'); rect(ctx, x - 1, y - 29, 3, 1, '#c96b63'); }
-      else rect(ctx, x - 1, y - 31, 3, 1, '#7a4036');
+      if (open) { rect(ctx, x - 1, y - 29, 3, 1, female ? '#d27a84' : '#b85a54'); rect(ctx, x - 1, y - 29, 3, 1, female ? '#e5959d' : '#c96b63'); }
+      else rect(ctx, x - 1, y - 31, 3, 1, female ? '#c45a68' : '#7a4036');
+    } else if (female) {
+      rect(ctx, x - 2, y - 31, 5, 2, '#c45a68');
+      rect(ctx, x - 1, y - 31, 3, 1, '#e58a96');
+      rect(ctx, x - 3, y - 31, 1, 1, '#c45a68'); rect(ctx, x + 3, y - 31, 1, 1, '#c45a68');
     } else {
       rect(ctx, x - 2, y - 30, 5, 1, '#6b3a30');
       rect(ctx, x - 3, y - 31, 1, 1, '#6b3a30');
@@ -1028,6 +1150,175 @@
       rect(ctx, bx + 26, by, 6, 3, col); rect(ctx, bx + 29, by, 3, 6, col);
       rect(ctx, bx, y + 2, 6, 3, col); rect(ctx, bx, y - 1, 3, 6, col);
       rect(ctx, bx + 26, y + 2, 6, 3, col); rect(ctx, bx + 29, y - 1, 3, 6, col);
+    }
+  }
+
+  /** v15: rare/extravagant special costumes on the 28px office sprite. */
+  function drawSpecialSmall(ctx, x, y, a, o, frame, special, st) {
+    const skin = a.skin || '#eab88f'; const skinSh = shade(skin, -0.18); const skinHi = shade(skin, 0.18);
+    const female = Boolean(a.female);
+    const eyeCol = a.eyeColor || '#2b1d14';
+    const stepL = frame.swing; const stepR = -frame.swing; const liftL = frame.liftL; const liftR = frame.liftR;
+    if (special === 'luchador') {
+      const mask = '#1b8a94'; const maskHi = '#45c4c6'; const maskSh = '#0f5c6a'; const gold = '#f2c14e'; const goldSh = '#b9842c';
+      // cape behind
+      rect(ctx, x - 15, y - 27, 30, 19, OUTLINE); rect(ctx, x - 13, y - 26, 26, 16, '#b83a4a');
+      rect(ctx, x - 13, y - 26, 4, 16, '#e0606a'); rect(ctx, x + 9, y - 26, 4, 16, '#7e2534');
+      rect(ctx, x - 13, y - 12, 5, 4, '#b83a4a'); rect(ctx, x + 8, y - 12, 5, 4, '#b83a4a');
+      // legs + boots
+      for (const [side, stp, lift] of [[-1, stepL, liftL], [1, stepR, liftR]]) {
+        const lx = side < 0 ? x - 9 + stp : x + 1 + stp;
+        rect(ctx, lx, y - 12 + lift, 8, 13, OUTLINE);
+        rect(ctx, lx + 1, y - 11 + lift, 6, 8, '#263a52');
+        rect(ctx, lx + 1, y - 4 + lift, 6, 3, '#f4e6c8'); rect(ctx, lx + 1, y - 2 + lift, 6, 1, gold);
+        rect(ctx, lx + 1, y - 4 + lift, 2, 2, '#fff7e6');
+      }
+      // arms + wristbands
+      for (const side of [-1, 1]) {
+        const ax = side < 0 ? x - 15 : x + 11;
+        rect(ctx, ax, y - 25, 4, 12, OUTLINE);
+        rect(ctx, ax + 1, y - 24, 2, 8, skin); rect(ctx, ax + 1, y - 18, 2, 2, gold);
+        rect(ctx, ax, y - 15, 4, 3, OUTLINE); rect(ctx, ax + 1, y - 15, 2, 2, skin);
+      }
+      // singlet torso
+      rect(ctx, x - 11, y - 27, 22, 17, OUTLINE); rect(ctx, x - 10, y - 26, 20, 15, '#243a52');
+      rect(ctx, x - 10, y - 26, 4, 14, '#385a7a'); rect(ctx, x + 7, y - 26, 3, 14, '#172a3e');
+      rect(ctx, x - 4, y - 26, 8, 5, skin); rect(ctx, x - 2, y - 26, 4, 2, skinSh);
+      rect(ctx, x - 11, y - 15, 22, 4, OUTLINE); rect(ctx, x - 10, y - 14, 20, 2, gold); rect(ctx, x - 2, y - 15, 4, 4, '#fff0a8');
+      rect(ctx, x - 8, y - 11, 16, 2, goldSh);
+      // mask head
+      rect(ctx, x - 11, y - 45, 22, 19, OUTLINE); rect(ctx, x - 10, y - 44, 20, 17, mask);
+      rect(ctx, x - 8, y - 44, 16, 3, maskHi); rect(ctx, x + 7, y - 42, 3, 13, maskSh); rect(ctx, x - 10, y - 40, 2, 11, maskSh);
+      rect(ctx, x - 2, y - 44, 4, 3, gold); rect(ctx, x - 1, y - 41, 2, 2, '#fff0a8');
+      rect(ctx, x - 8, y - 38, 5, 5, OUTLINE); rect(ctx, x + 3, y - 38, 5, 5, OUTLINE);
+      rect(ctx, x - 7, y - 37, 3, 3, '#fffdf5'); rect(ctx, x + 4, y - 37, 3, 3, '#fffdf5');
+      const look = o.facing || 0; const pdx = look < 0 ? -1 : look > 0 ? 1 : 0;
+      rect(ctx, x - 6 + pdx, y - 36, 1, 2, eyeCol); rect(ctx, x + 5 + pdx, y - 36, 1, 2, eyeCol);
+      rect(ctx, x - 3, y - 33, 6, 4, OUTLINE); rect(ctx, x - 2, y - 32, 4, 2, skin);
+      rect(ctx, x - 1, y - 32, 2, 1, female ? '#b84556' : '#7a4036');
+      rect(ctx, x + 9, y - 39, 4, 6, gold); rect(ctx, x + 9, y - 39, 4, 2, '#fff0a8');
+      rect(ctx, x + 10, y - 31, 2, 4, maskSh);
+    } else if (special === 'mago') {
+      const robe = '#4b3a8f'; const robeHi = '#7a63c7'; const robeSh = '#2f2560'; const gold = '#f2c14e'; const goldSh = '#b9842c';
+      const hat = '#3a2d78'; const hatHi = '#6552b8'; const beard = '#f4f0e6'; const beardSh = '#cfc8bd';
+      // robe skirt + torso
+      rect(ctx, x - 10, y - 27, 20, 9, OUTLINE); rect(ctx, x - 9, y - 26, 18, 8, robe); rect(ctx, x - 9, y - 26, 3, 7, robeHi); rect(ctx, x + 6, y - 26, 3, 7, robeSh);
+      rect(ctx, x - 14, y - 19, 28, 17, OUTLINE); rect(ctx, x - 13, y - 18, 26, 15, robe);
+      rect(ctx, x - 13, y - 18, 4, 14, robeHi); rect(ctx, x + 9, y - 18, 4, 14, robeSh);
+      rect(ctx, x - 13, y - 4, 26, 2, gold); rect(ctx, x - 11, y - 3, 22, 1, goldSh);
+      for (const [sx, sy] of [[-7, -15], [3, -13], [-2, -8], [7, -8], [-9, -9], [1, -17]]) rect(ctx, x + sx, y + sy, 1, 1, '#ffe06a');
+      // sleeves + hands
+      for (const side of [-1, 1]) {
+        const ax = side < 0 ? x - 16 : x + 11;
+        rect(ctx, ax, y - 25, 5, 13, OUTLINE); rect(ctx, ax + 1, y - 24, 3, 11, robe);
+        rect(ctx, ax + 1, y - 24, 1, 6, robeHi); rect(ctx, ax + 1, y - 12, 3, 2, gold);
+      }
+      // head face
+      rect(ctx, x - 10, y - 44, 20, 17, OUTLINE); rect(ctx, x - 9, y - 43, 18, 15, skin);
+      rect(ctx, x - 9, y - 43, 4, 10, skinHi); rect(ctx, x + 6, y - 40, 3, 11, skinSh);
+      // white side hair + brows
+      rect(ctx, x - 11, y - 40, 3, 10, beard); rect(ctx, x + 8, y - 40, 3, 10, beard); rect(ctx, x - 11, y - 40, 1, 6, beardSh);
+      rect(ctx, x - 6, y - 38, 4, 1, beard); rect(ctx, x + 2, y - 38, 4, 1, beard);
+      // eyes
+      if (st.blink) { rect(ctx, x - 6, y - 36, 4, 1, '#3a241d'); rect(ctx, x + 2, y - 36, 4, 1, '#3a241d'); }
+      else {
+        rect(ctx, x - 6, y - 35, 4, 3, '#fffdf5'); rect(ctx, x + 2, y - 35, 4, 3, '#fffdf5');
+        rect(ctx, x - 5, y - 34, 2, 2, eyeCol); rect(ctx, x + 3, y - 34, 2, 2, eyeCol); rect(ctx, x - 5, y - 35, 1, 1, '#ffffff'); rect(ctx, x + 3, y - 35, 1, 1, '#ffffff');
+      }
+      rect(ctx, x, y - 33, 1, 2, skinSh);
+      // white beard + moustache
+      rect(ctx, x - 9, y - 33, 4, 8, beard); rect(ctx, x + 5, y - 33, 4, 8, beard);
+      rect(ctx, x - 8, y - 31, 16, 7, OUTLINE); rect(ctx, x - 7, y - 30, 14, 5, beard);
+      rect(ctx, x - 5, y - 25, 10, 4, OUTLINE); rect(ctx, x - 4, y - 24, 8, 3, beard);
+      rect(ctx, x - 2, y - 21, 4, 2, beardSh); rect(ctx, x - 5, y - 33, 10, 2, beard);
+      rect(ctx, x - 6, y - 29, 4, 2, '#fffdf5'); rect(ctx, x + 2, y - 28, 4, 1, beardSh);
+      rect(ctx, x - 1, y - 29, 3, 1, '#7a4036');
+      // pointed hat
+      rect(ctx, x - 15, y - 47, 30, 5, OUTLINE); rect(ctx, x - 14, y - 46, 28, 3, hat); rect(ctx, x - 13, y - 46, 24, 1, hatHi);
+      rect(ctx, x - 10, y - 53, 20, 8, OUTLINE); rect(ctx, x - 9, y - 52, 18, 7, hat); rect(ctx, x - 9, y - 52, 5, 6, hatHi);
+      rect(ctx, x - 6, y - 59, 12, 7, OUTLINE); rect(ctx, x - 5, y - 58, 10, 6, hat); rect(ctx, x - 5, y - 58, 4, 5, hatHi);
+      rect(ctx, x - 2, y - 65, 5, 7, OUTLINE); rect(ctx, x - 1, y - 64, 3, 6, hat); rect(ctx, x - 1, y - 64, 1, 4, hatHi);
+      rect(ctx, x - 9, y - 48, 18, 2, gold); rect(ctx, x - 9, y - 48, 18, 1, '#fff0a8');
+      rect(ctx, x - 2, y - 55, 3, 3, '#ffe06a'); rect(ctx, x - 4, y - 57, 1, 1, '#ffe06a'); rect(ctx, x + 4, y - 52, 1, 1, '#ffe06a');
+      // static sparkles
+      rect(ctx, x - 17, y - 53, 2, 2, '#ffe06a'); rect(ctx, x + 16, y - 58, 2, 3, '#fff0a8'); rect(ctx, x + 17, y - 37, 2, 2, '#ffe06a');
+    } else if (special === 'astronauta') {
+      const suit = '#e7edf4'; const suitHi = '#ffffff'; const suitSh = '#b3c1d4'; const visor = '#163a5c'; const visorHi = '#4f9ac4'; const orange = '#e06a4a'; const grey = '#7f8ea3';
+      // backpack
+      rect(ctx, x - 16, y - 27, 6, 15, OUTLINE); rect(ctx, x - 15, y - 26, 4, 13, grey); rect(ctx, x - 15, y - 26, 1, 10, '#a8b6c8');
+      // legs + boots
+      for (const [side, stp, lift] of [[-1, stepL, liftL], [1, stepR, liftR]]) {
+        const lx = side < 0 ? x - 9 + stp : x + 1 + stp;
+        rect(ctx, lx, y - 12 + lift, 8, 13, OUTLINE); rect(ctx, lx + 1, y - 11 + lift, 6, 8, suit);
+        rect(ctx, lx + 1, y - 11 + lift, 2, 7, suitHi); rect(ctx, lx + 5, y - 9 + lift, 2, 5, suitSh);
+        rect(ctx, lx + 1, y - 4 + lift, 6, 3, grey); rect(ctx, lx + 1, y - 2 + lift, 6, 1, '#4f5c70');
+      }
+      // arms + gloves
+      for (const side of [-1, 1]) {
+        const ax = side < 0 ? x - 16 : x + 11;
+        rect(ctx, ax, y - 25, 5, 13, OUTLINE); rect(ctx, ax + 1, y - 24, 3, 11, suit);
+        rect(ctx, ax + 1, y - 24, 1, 8, suitHi); rect(ctx, ax + 1, y - 13, 3, 3, grey); rect(ctx, ax + 1, y - 13, 3, 1, '#a8b6c8');
+      }
+      // suit torso + chest panel
+      rect(ctx, x - 12, y - 27, 24, 17, OUTLINE); rect(ctx, x - 11, y - 26, 22, 15, suit);
+      rect(ctx, x - 11, y - 26, 4, 14, suitHi); rect(ctx, x + 7, y - 26, 4, 14, suitSh);
+      rect(ctx, x - 11, y - 15, 22, 2, orange); rect(ctx, x - 11, y - 15, 10, 1, '#ff9a7a');
+      rect(ctx, x - 4, y - 22, 9, 8, OUTLINE); rect(ctx, x - 3, y - 21, 7, 6, '#4b5a70');
+      rect(ctx, x - 2, y - 20, 2, 2, '#67d17a'); rect(ctx, x + 1, y - 20, 2, 2, '#e0645a'); rect(ctx, x - 2, y - 17, 2, 2, '#f2c14e'); rect(ctx, x + 1, y - 17, 2, 2, '#5fe3ff');
+      // bubble helmet
+      rect(ctx, x - 13, y - 49, 26, 23, OUTLINE); rect(ctx, x - 12, y - 48, 24, 21, suit);
+      rect(ctx, x - 11, y - 47, 4, 18, suitHi); rect(ctx, x + 8, y - 46, 4, 18, suitSh);
+      rect(ctx, x - 10, y - 45, 20, 14, OUTLINE); rect(ctx, x - 9, y - 44, 18, 12, visor);
+      rect(ctx, x - 7, y - 42, 5, 2, visorHi); rect(ctx, x - 8, y - 39, 2, 4, visorHi); rect(ctx, x + 5, y - 36, 3, 3, '#9fe0ff');
+      rect(ctx, x - 9, y - 44, 18, 1, '#2c5a86');
+      rect(ctx, x - 7, y - 34, 14, 3, grey); rect(ctx, x - 7, y - 34, 14, 1, '#c5d0de'); rect(ctx, x - 2, y - 34, 4, 3, orange);
+      rect(ctx, x + 8, y - 55, 1, 6, grey); rect(ctx, x + 7, y - 57, 3, 2, '#e0645a');
+    } else if (special === 'detective') {
+      const coat = '#a07b54'; const coatHi = '#c49d70'; const coatSh = '#6f5338'; const hat = '#6b4d35'; const hatHi = '#8a6a4a'; const shirt = '#f2e6d0'; const tie = '#8c3c45';
+      // legs + shoes
+      for (const [side, stp, lift] of [[-1, stepL, liftL], [1, stepR, liftR]]) {
+        const lx = side < 0 ? x - 9 + stp : x + 1 + stp;
+        rect(ctx, lx, y - 11 + lift, 8, 12, OUTLINE); rect(ctx, lx + 1, y - 10 + lift, 6, 7, '#3b4252');
+        rect(ctx, lx + 1, y - 4 + lift, 6, 3, '#5a3d2b'); rect(ctx, lx + 1, y - 4 + lift, 6, 1, '#8a6549');
+      }
+      // arms
+      for (const side of [-1, 1]) {
+        const ax = side < 0 ? x - 15 : x + 11;
+        rect(ctx, ax, y - 25, 4, 13, OUTLINE); rect(ctx, ax + 1, y - 24, 2, 11, coat);
+        rect(ctx, ax + 1, y - 24, 1, 7, side < 0 ? coatHi : coatSh); rect(ctx, ax + 1, y - 13, 2, 2, skin);
+      }
+      // trench coat + skirt
+      rect(ctx, x - 11, y - 27, 22, 20, OUTLINE); rect(ctx, x - 10, y - 26, 20, 18, coat);
+      rect(ctx, x - 10, y - 26, 3, 17, coatHi); rect(ctx, x + 7, y - 26, 3, 17, coatSh);
+      rect(ctx, x - 11, y - 10, 22, 3, OUTLINE); rect(ctx, x - 10, y - 9, 20, 1, coatSh);
+      rect(ctx, x - 3, y - 26, 6, 8, shirt); rect(ctx, x - 1, y - 25, 2, 7, tie); rect(ctx, x - 2, y - 26, 4, 2, '#fff7e6');
+      rect(ctx, x - 6, y - 25, 3, 7, coatHi); rect(ctx, x + 4, y - 25, 3, 7, coatSh);
+      rect(ctx, x - 10, y - 15, 20, 2, '#4a3a2c'); rect(ctx, x - 1, y - 16, 3, 4, '#f2c14e');
+      rect(ctx, x + 2, y - 23, 2, 2, '#4a3a2c'); rect(ctx, x + 2, y - 19, 2, 2, '#4a3a2c');
+      // head + face
+      rect(ctx, x - 10, y - 44, 20, 18, OUTLINE); rect(ctx, x - 9, y - 43, 18, 16, skin);
+      rect(ctx, x - 9, y - 43, 4, 9, skinHi); rect(ctx, x + 6, y - 40, 3, 11, skinSh);
+      rect(ctx, x - 11, y - 40, 2, 7, '#5a3d2b'); rect(ctx, x + 9, y - 40, 2, 7, '#5a3d2b');
+      if (st.blink) { rect(ctx, x - 6, y - 36, 4, 1, '#3a241d'); rect(ctx, x + 2, y - 36, 4, 1, '#3a241d'); }
+      else {
+        rect(ctx, x - 6, y - 37, 4, 4, '#fffdf5'); rect(ctx, x + 2, y - 37, 4, 4, '#fffdf5');
+        rect(ctx, x - 5, y - 36, 2, 2, eyeCol); rect(ctx, x + 3, y - 36, 2, 2, eyeCol);
+        rect(ctx, x - 5, y - 37, 1, 1, '#ffffff'); rect(ctx, x + 3, y - 37, 1, 1, '#ffffff');
+      }
+      rect(ctx, x - 6, y - 39, 4, 1, '#5a3d2b'); rect(ctx, x + 2, y - 39, 4, 1, '#5a3d2b');
+      rect(ctx, x, y - 34, 1, 2, skinSh);
+      if (female) { rect(ctx, x - 2, y - 31, 5, 2, '#c45a68'); rect(ctx, x - 1, y - 31, 3, 1, '#e58a96'); }
+      else { rect(ctx, x - 2, y - 31, 4, 1, '#6b3a30'); rect(ctx, x - 1, y - 30, 3, 1, skinSh); }
+      // fedora
+      rect(ctx, x - 16, y - 47, 32, 5, OUTLINE); rect(ctx, x - 15, y - 46, 30, 3, hat); rect(ctx, x - 14, y - 46, 24, 1, hatHi);
+      rect(ctx, x - 9, y - 55, 18, 10, OUTLINE); rect(ctx, x - 8, y - 54, 16, 9, hat);
+      rect(ctx, x - 8, y - 54, 5, 8, hatHi); rect(ctx, x + 5, y - 53, 3, 8, shade(hat, -0.25));
+      rect(ctx, x - 8, y - 48, 16, 2, '#7a3038'); rect(ctx, x + 3, y - 48, 2, 2, '#f2c14e');
+      rect(ctx, x - 4, y - 55, 8, 2, shade(hat, -0.18));
+      // magnifying glass
+      const mx = x + 11; const my = y - 21;
+      rect(ctx, mx - 1, my - 1, 8, 8, OUTLINE); rect(ctx, mx, my, 6, 6, '#cfe8f5'); rect(ctx, mx + 1, my + 1, 2, 2, '#ffffff'); rect(ctx, mx + 3, my + 3, 2, 2, '#9fc2d8');
+      rect(ctx, mx + 5, my + 5, 2, 2, '#b9842c'); rect(ctx, mx + 6, my + 7, 2, 5, '#6b4d35');
     }
   }
 
@@ -2258,7 +2549,7 @@
   }
 
   global.PixelSprites = {
-    THEMES, STAFF_LABELS, BOOK_COLORS, FLOWER_COLORS, ACTION_META, HEAD_TOP, HALF_W, OUTLINE, CART_SCALE,
+    THEMES, STAFF_LABELS, BOOK_COLORS, FLOWER_COLORS, ACTION_META, HEAD_TOP, HALF_W, OUTLINE, CART_SCALE, FACE_SHAPES, SPECIALS,
     rect, clamp, rgba, shade, mix, luma, ramp, outlineFor, lightFor, ditherRect, characterFrame,
     setReducedMotion, isReducedMotion,
     drawCoatRack, drawMopBucket, drawExtinguisher, drawPendantLamp, drawPennantBanner,

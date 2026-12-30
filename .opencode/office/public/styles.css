@@ -336,6 +336,50 @@ input:focus-visible, canvas:focus-visible, a:focus-visible, [tabindex]:focus-vis
 .menu-field { display: flex; flex-direction: column; gap: 3px; padding-bottom: 2px; }
 .menu-field-label { font-size: 9px; font-weight: 700; letter-spacing: 0.1em; color: var(--muted); text-transform: uppercase; }
 .menu-field select { width: 100%; }
+.menu-pop-cast {
+  width: 320px; max-width: min(340px, calc(100vw - 16px));
+  max-height: min(72vh, 460px); overflow: hidden;
+}
+.cast-search { width: 100%; }
+.cast-list {
+  display: flex; flex-direction: column; gap: 4px;
+  overflow-y: auto; max-height: min(52vh, 330px); padding-right: 2px;
+  scrollbar-width: thin;
+}
+.cast-group { display: flex; flex-direction: column; gap: 3px; }
+.cast-group-title {
+  font-size: 8px; letter-spacing: 0.08em; color: var(--amber-2);
+  border-bottom: 1px solid var(--border-soft); padding: 2px;
+  text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.cast-item {
+  display: flex; align-items: center; gap: 5px; width: 100%; min-height: 32px;
+  padding: 4px 5px; text-align: left; background: var(--c-ink-900);
+  border: 2px solid var(--border-soft); box-shadow: 0 2px 0 #03050a;
+  color: var(--text); cursor: pointer; font: inherit;
+  transition: background-color 120ms steps(2), border-color 120ms steps(2), transform 80ms steps(2), box-shadow 80ms steps(2);
+}
+.cast-item:hover, .cast-item:focus-visible { background: var(--panel-2); border-color: var(--amber); outline: none; }
+.cast-item:active { transform: translateY(1px); box-shadow: 0 1px 0 #03050a; }
+.cast-item.selected {
+  background: #2c2717; border-color: var(--amber);
+  box-shadow: inset 3px 0 0 var(--amber), 0 2px 0 #03050a;
+}
+.cast-item-main { min-width: 0; flex: 1 1 auto; display: flex; flex-direction: column; gap: 1px; }
+.cast-item-name { font-size: 10px; font-weight: 700; color: #e8eef8; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cast-item-meta { font-size: 8px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cast-item-parent { font-size: 8px; color: var(--amber-2); flex: none; max-width: 60px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cast-subagent { margin-left: 10px; width: calc(100% - 10px); border-left-color: var(--amber); }
+.cast-empty { font-size: 10px; color: var(--muted); padding: 6px 4px; }
+.agent-row.is-subagent { margin-left: 8px; width: calc(100% - 8px); border-left-color: var(--amber); }
+.detail-team {
+  margin-top: 6px; padding: 4px 5px; border: 1px solid var(--border-soft);
+  background: var(--c-ink-900); font-size: 9px; color: #c8d2e0;
+  display: flex; flex-direction: column; gap: 3px;
+}
+.detail-team-line { display: flex; justify-content: space-between; gap: 6px; color: var(--text); }
+.detail-team-task { color: var(--muted); }
+.detail-team-task code { color: var(--amber-2); }
 
 /* ------------------------------------------------------------------ buttons */
 .btn {
@@ -807,3 +851,90 @@ body.photo-mode .stage-panel:fullscreen #officeCanvas { width: min(100vw, calc(1
 
 /* small state helpers */
 body.photo-mode { overflow: hidden; }
+body.welcome-open { overflow: hidden; }
+
+/* ------------------------------------------------------- primera vista / editor */
+.welcome-modal {
+  position: fixed; inset: 0; z-index: 55;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(4, 6, 10, 0.9);
+  background-image: repeating-linear-gradient(0deg, rgba(240, 178, 60, 0.035) 0 2px, transparent 2px 4px);
+  padding: 10px;
+}
+.welcome-modal[hidden] { display: none !important; }
+.welcome-card {
+  width: min(1080px, 97vw); max-height: 96vh; overflow: auto;
+  background: var(--panel);
+  border: 2px solid var(--amber);
+  box-shadow: 6px 6px 0 #03050a, 0 0 0 2px #05070b;
+  padding: 10px 12px;
+  display: flex; flex-direction: column; gap: 8px;
+  animation: closeup-in 180ms steps(3, end) both;
+}
+.welcome-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.welcome-head h2 { margin: 2px 0 3px; font-size: 17px; letter-spacing: 0.05em; color: var(--amber-2); line-height: 1.15; text-transform: uppercase; }
+.welcome-head .eyebrow { color: var(--amber); }
+.welcome-head p { margin: 0; max-width: 68ch; }
+.welcome-body {
+  display: grid; grid-template-columns: minmax(190px, 230px) minmax(200px, 1fr) minmax(230px, 300px);
+  gap: 9px; align-items: start;
+}
+.welcome-cast { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.custom-cast {
+  display: flex; flex-direction: column; gap: 3px;
+  max-height: min(56vh, 430px); overflow-y: auto; padding-right: 2px; scrollbar-width: thin;
+}
+.custom-item {
+  display: flex; flex-direction: column; gap: 1px; width: 100%; min-height: 32px;
+  padding: 4px 6px; text-align: left; background: var(--c-ink-900);
+  border: 2px solid var(--border-soft); box-shadow: 0 2px 0 #03050a;
+  color: var(--text); cursor: pointer; font: inherit;
+  transition: background-color 120ms steps(2), border-color 120ms steps(2), transform 80ms steps(2);
+}
+.custom-item:hover, .custom-item:focus-visible { background: var(--panel-2); border-color: var(--amber); outline: none; }
+.custom-item:active { transform: translateY(1px); }
+.custom-item.selected { background: #2c2717; border-color: var(--amber); box-shadow: inset 3px 0 0 var(--amber), 0 2px 0 #03050a; }
+.custom-item.is-builder { border-left-color: var(--amber-2); }
+.custom-item-name { font-size: 10px; font-weight: 700; color: #e8eef8; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.custom-item-meta { font-size: 8px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.custom-item.is-builder .custom-item-meta { color: var(--amber-2); }
+.welcome-preview { display: flex; flex-direction: column; gap: 6px; align-items: center; min-width: 0; }
+.custom-previews { display: flex; gap: 8px; align-items: flex-end; justify-content: center; flex-wrap: wrap; width: 100%; }
+#customPortrait, #customFaceCanvas { display: block; background: var(--c-ink-900); border: 2px solid #05070b; box-shadow: 0 0 0 2px var(--c-wood-600); image-rendering: pixelated; image-rendering: crisp-edges; }
+#customPortrait { width: 162px; height: 198px; }
+#customFaceCanvas { width: 198px; height: 198px; }
+.custom-status { min-height: 16px; text-align: center; }
+.welcome-controls { display: flex; flex-direction: column; gap: 7px; min-width: 0; }
+.custom-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px 7px; }
+.custom-field { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.custom-field-wide { grid-column: 1 / -1; }
+.custom-field select, .custom-field input {
+  width: 100%; min-height: 28px; padding: 3px 5px;
+  background: var(--c-ink-900); color: var(--text);
+  border: 2px solid var(--border-soft); font: inherit; font-size: 10px;
+}
+.custom-field select:focus-visible, .custom-field input:focus-visible { outline: 2px solid var(--amber); outline-offset: 1px; }
+.custom-field select:disabled { opacity: 0.5; cursor: not-allowed; }
+.custom-seg { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+.seg-btn { justify-content: center; font-size: 9px; }
+.seg-btn[aria-pressed="true"] { background: #2c2717; border-color: var(--amber); color: var(--amber-2); box-shadow: inset 0 0 0 1px var(--amber); }
+.welcome-actions { display: flex; gap: 5px; flex-wrap: wrap; }
+.welcome-actions .btn { flex: 1 1 120px; justify-content: center; }
+
+@media (max-width: 900px) {
+  .welcome-body { grid-template-columns: minmax(150px, 190px) 1fr; }
+  .welcome-preview { grid-column: 1 / -1; order: -1; flex-direction: row; justify-content: center; align-items: center; }
+  .custom-previews { width: auto; }
+  .welcome-controls { grid-column: 1 / -1; }
+  .custom-grid { grid-template-columns: repeat(3, 1fr); }
+}
+@media (max-width: 620px) {
+  .welcome-card { padding: 8px; }
+  .welcome-head h2 { font-size: 13px; }
+  .welcome-body { grid-template-columns: 1fr; }
+  .welcome-preview { flex-direction: column; }
+  .custom-grid { grid-template-columns: 1fr 1fr; }
+  #customPortrait { width: 126px; height: 154px; }
+  #customFaceCanvas { width: 154px; height: 154px; }
+  .custom-cast { max-height: 190px; }
+}

@@ -39,7 +39,8 @@ test('role contracts: bosses, supreme, librarian, operator', () => {
   for (let i = 0; i < 30; i++) {
     const boss = appearanceFor('boss:model-' + i, 'boss');
     assert.equal(boss.role, 'boss');
-    assert.ok(['crown', 'tophat'].includes(boss.hat));
+    // v15: bosses use the modern office pool (no old-century crown/tophat).
+    assert.ok(boss.hat === null || ['glasseshead', 'headset', 'headband'].includes(boss.hat));
     assert.equal(boss.suit, true);
     const sup = appearanceFor('supreme:' + i, 'supreme');
     assert.equal(sup.hat, 'crown');

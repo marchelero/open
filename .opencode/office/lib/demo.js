@@ -11,12 +11,13 @@ const EMPLOYEES = [
     id: 'demo-build-1', directory: 'demo/estudio-pixel', title: 'Construye la oficina pixel',
     agent: 'build', model: { id: 'deepseek-v4.1-flash', providerID: 'opencode-go' },
     prompt: 'Construye la oficina pixel art y revisa la seguridad',
+    // v13: delegate early so parent + subagent work in parallel within the first ticks.
     cycle: [
-      { tool: 'write', input: { filePath: 'src/office/scene.js' }, ticks: 4 },
+      { tool: 'write', input: { filePath: 'src/office/scene.js' }, ticks: 3 },
+      { tool: 'subagent', input: { agent: 'code-reviewer', description: 'Revisar la escena pixel' }, ticks: 3 },
       { tool: 'read', input: { filePath: 'docs/prd-oficina.md' }, ticks: 1 },
       { tool: 'skill', input: { id: 'caveman' }, ticks: 4 },
       { tool: 'shell', input: { command: 'node --test .opencode/office/test' }, ticks: 2 },
-      { tool: 'subagent', input: { agent: 'code-reviewer', description: 'Revisar la escena pixel' }, ticks: 2 },
       { tool: 'thought', ticks: 1 },
       { tool: 'write', input: { filePath: 'src/office/actions.js' }, ticks: 4 },
       { tool: 'speak', text: 'Escena lista: 3 jefes, 7 empleados y biblioteca de skills.', ticks: 2 }

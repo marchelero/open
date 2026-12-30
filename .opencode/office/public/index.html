@@ -12,6 +12,7 @@
   <script src="/js/models.js" defer></script>
   <script src="/js/office.js" defer></script>
   <script src="/js/closeup.js" defer></script>
+  <script src="/js/customize.js" defer></script>
   <script src="/js/app.js" defer></script>
 </head>
 <body>
@@ -92,6 +93,23 @@
               <div class="menu-pop" id="menuControlPop" role="group" aria-label="Control de la simulación">
                 <button id="btnPause" class="btn" type="button" aria-pressed="false" aria-label="Pausar o reanudar la simulación">PAUSA</button>
                 <button id="btnReset" class="btn" type="button" title="Reiniciar la oficina con nuevos empleados, nombres y aspecto" aria-label="Reiniciar oficina con nuevos empleados, nombres y aspecto">REINICIAR</button>
+              </div>
+            </details>
+            <details class="menu" id="menuCast">
+              <summary class="menu-btn" id="menuCastBtn" aria-haspopup="true" aria-expanded="false" aria-controls="menuCastPop">
+                <span class="menu-title">PERSONAJES</span>
+                <span class="menu-badges">
+                  <span class="menu-chip" id="badgeCast">0</span>
+                </span>
+              </summary>
+              <div class="menu-pop menu-pop-cast" id="menuCastPop" role="group" aria-label="Selector de personajes">
+                <button id="btnCustomize" class="btn" type="button">PERSONALIZAR EQUIPO</button>
+                <label class="menu-field" for="castSearch">
+                  <span class="menu-field-label">BUSCAR PERSONAJE</span>
+                  <input id="castSearch" class="search-input cast-search" type="search" placeholder="Nombre, cargo, modelo..." autocomplete="off" aria-controls="castList">
+                </label>
+                <div id="castList" class="cast-list" role="listbox" aria-label="Personajes de la oficina"></div>
+                <div id="castEmpty" class="cast-empty" hidden>Sin personajes que coincidan.</div>
               </div>
             </details>
           </div>
@@ -207,6 +225,60 @@
           <button id="closeupPause" class="btn mini" type="button" aria-pressed="false" title="Pausar o reanudar la animación">PAUSA</button>
         </span>
       </footer>
+    </div>
+  </div>
+
+  <div id="welcomeModal" class="welcome-modal" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle" aria-describedby="welcomeDesc" hidden>
+    <div class="welcome-card">
+      <header class="welcome-head">
+        <div>
+          <div class="eyebrow" id="welcomeKicker">PRIMERA VISTA</div>
+          <h2 id="welcomeTitle">PRIMERA VISTA · PERSONALIZA TU EQUIPO</h2>
+          <p id="welcomeDesc" class="muted small">Elige al Builder o a cualquier empleado y ajusta su género, cara, pelo y estilo. Los cambios se aplican en vivo y se guardan en este navegador.</p>
+        </div>
+        <button id="welcomeClose" class="btn btn-primary" type="button">ENTRAR A LA OFICINA</button>
+      </header>
+      <div class="welcome-body">
+        <aside class="welcome-cast" aria-label="Empleados personalizables">
+          <label class="menu-field-label" for="customSearch">BUSCAR EMPLEADO</label>
+          <input id="customSearch" class="search-input" type="search" placeholder="Builder, nombre, cargo..." autocomplete="off" aria-controls="customCast">
+          <div id="customCast" class="custom-cast" role="listbox" aria-label="Empleados"></div>
+          <div id="customEmpty" class="cast-empty" hidden>Sin personajes en esta oficina.</div>
+        </aside>
+        <section class="welcome-preview" aria-label="Vista previa del personaje">
+          <div class="custom-previews">
+            <canvas id="customPortrait" width="180" height="220" aria-label="Retrato pixel del personaje seleccionado"></canvas>
+            <canvas id="customFaceCanvas" width="220" height="220" aria-label="Rostro ampliado del personaje seleccionado"></canvas>
+          </div>
+          <div id="customStatus" class="muted small custom-status" role="status" aria-live="polite"></div>
+        </section>
+        <section class="welcome-controls" aria-label="Apariencia del personaje">
+          <div class="custom-grid">
+            <div class="custom-field custom-field-wide">
+              <span class="menu-field-label" id="customGenderLabel">GÉNERO</span>
+              <div class="custom-seg" role="group" aria-labelledby="customGenderLabel">
+                <button id="customMale" class="btn mini seg-btn" type="button" aria-pressed="false">MASCULINO</button>
+                <button id="customFemale" class="btn mini seg-btn" type="button" aria-pressed="false">FEMENINO</button>
+              </div>
+            </div>
+            <label class="custom-field custom-field-wide" for="customSpecial"><span class="menu-field-label">PERSONAJE ESPECIAL</span><select id="customSpecial"></select></label>
+            <label class="custom-field" for="customFace"><span class="menu-field-label">CARA</span><select id="customFace"></select></label>
+            <label class="custom-field" for="customHairStyle"><span class="menu-field-label">PEINADO</span><select id="customHairStyle"></select></label>
+            <label class="custom-field" for="customHairColor"><span class="menu-field-label">PELO</span><select id="customHairColor"></select></label>
+            <label class="custom-field" for="customSkin"><span class="menu-field-label">PIEL</span><select id="customSkin"></select></label>
+            <label class="custom-field" for="customHat"><span class="menu-field-label">SOMBRERO</span><select id="customHat"></select></label>
+            <label class="custom-field" for="customGlassesStyle"><span class="menu-field-label">GAFAS</span><select id="customGlassesStyle"></select></label>
+            <label class="custom-field" for="customFacial"><span class="menu-field-label">VELLO FACIAL</span><select id="customFacial"></select></label>
+            <label class="custom-field" for="customShirt"><span class="menu-field-label">CAMISA</span><select id="customShirt"></select></label>
+            <label class="custom-field" for="customAccessory"><span class="menu-field-label">ACCESORIO</span><select id="customAccessory"></select></label>
+            <label class="custom-field" for="customPattern"><span class="menu-field-label">PATRÓN</span><select id="customPattern"></select></label>
+          </div>
+          <div class="welcome-actions">
+            <button id="customReset" class="btn mini" type="button">RESTABLECER PERSONAJE</button>
+            <button id="customResetAll" class="btn mini" type="button">RESTABLECER TODO</button>
+          </div>
+        </section>
+      </div>
     </div>
   </div>
 </body>

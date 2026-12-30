@@ -29,8 +29,28 @@ function cargoFor(agent) {
   return CARGO_MAP[key] || String(agent || 'Agente').replace(/[-_]+/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
 }
 function internNameFor(key) { return PERSON_NAMES[hashString('intern:' + String(key)) % PERSON_NAMES.length]; }
-const FEMALE_NAMES = new Set(['Ana', 'Mia', 'Zoe', 'Eva', 'Lia', 'Noa', 'Ivy', 'Luz', 'Uma', 'Sol', 'Vera', 'Alba', 'Emma', 'Lola', 'Sara', 'Nora', 'Julia', 'Clara', 'Val', 'Rita', 'Maya', 'Celia', 'Ines', 'Ari', 'Dani', 'Kai', 'Sam']);
-function isFemaleName(name) { return FEMALE_NAMES.has(String(name || '')); }
+// v14: normalized, unambiguous female names; unisex/male-leaning names (Kai/Sam/Dani/Ari) render male.
+const FEMALE_NAMES = new Set([
+  'ana', 'mia', 'zoe', 'eva', 'lia', 'noa', 'ivy', 'luz', 'uma', 'sol', 'vera', 'alba', 'emma', 'lola',
+  'sara', 'nora', 'julia', 'clara', 'val', 'rita', 'maya', 'celia', 'ines', 'maria', 'carmen', 'laura',
+  'elena', 'sofia', 'lucia', 'marta', 'paula', 'rosa', 'isabel', 'andrea', 'beatriz', 'cristina',
+  'patricia', 'raquel', 'silvia', 'teresa', 'irene', 'natalia', 'claudia', 'alicia', 'amparo', 'pilar',
+  'lorena', 'susana', 'yolanda', 'mercedes', 'dolores', 'concepcion', 'angeles', 'rocio', 'miriam',
+  'esther', 'olga', 'violeta', 'adriana', 'daniela', 'gabriela', 'lidia', 'manuela', 'josefa'
+]);
+function normalizePersonName(name) {
+  return String(name === null || name === undefined ? '' : name).trim().toLowerCase()
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+}
+function isFemaleName(name) { return FEMALE_NAMES.has(normalizePersonName(name)); }
+
+// v15: demo showcase includes guaranteed rare special characters (live uses deterministic 5.5% roll).
+const DEMO_SPECIALS = {
+  'demo-explore-1': 'luchador',
+  'demo-arch-1': 'mago',
+  'demo-api-security': 'astronauta',
+  'demo-idle-docs': 'detective'
+};
 
 const ACTIVE_TTL_MS = 4000;
 const TRANSIENT_TTL_MS = 4500;
@@ -909,11 +929,29 @@ class OfficeModel {
       };
     });
 
+    // v13: stable identity order (root team -> parent -> subagents), never status/updatedAt/feed order.
+    const sessionById = new Map(sessions.map((s) => [s.id, s]));
+    const rootOf = (s) => {
+      let cur = s; let guard = 0;
+      while (cur && cur.parentID && sessionById.has(cur.parentID) && guard < 12) { cur = sessionById.get(cur.parentID); guard += 1; }
+      return cur || s;
+    };
+    const orderInfo = new Map();
+    for (const s of sessions) {
+      const root = rootOf(s);
+      const rootId = String(root.id || '');
+      orderInfo.set(s.id, {
+        root, rootId,
+        rootCreated: asNumber(root.createdAt, 0),
+        roleRank: rootId === String(s.id || '') ? 0 : 1,
+        created: asNumber(s.createdAt, 0)
+      });
+    }
+    const cmpStr = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
     sessionEntries.sort((a, b) => {
-      const ar = a.status === 'running' ? 1 : 0;
-      const br = b.status === 'running' ? 1 : 0;
-      if (ar !== br) return br - ar;
-      return (b.session.updatedAt || 0) - (a.session.updatedAt || 0);
+      const oa = orderInfo.get(a.session.id) || {}; const ob = orderInfo.get(b.session.id) || {};
+      return (oa.rootCreated - ob.rootCreated) || cmpStr(oa.rootId, ob.rootId) ||
+        (oa.roleRank - ob.roleRank) || (oa.created - ob.created) || cmpStr(a.session.id, b.session.id);
     });
 
     // Bosses are computed from ALL sessions in the office, including hidden ones.
@@ -927,6 +965,7 @@ class OfficeModel {
         const bossFirstName = pickPersonName('boss:' + key + ':' + directory + gen, usedNames);
         const bossAppearance = appearanceFor('boss:' + key + gen, 'boss');
         bossAppearance.female = isFemaleName(bossFirstName);
+        if (bossAppearance.female) bossAppearance.facialHair = 'none';
         boss = {
           id: key,
           name: names.name,
@@ -957,11 +996,23 @@ class OfficeModel {
       ...boss,
       status: boss.activeAgents > 0 ? 'active' : 'idle',
       cost: Math.round(boss.cost * 10000) / 10000
-    })).sort((a, b) => {
-      if (a.status !== b.status) return a.status === 'active' ? -1 : 1;
-      if (b.activeAgents !== a.activeAgents) return b.activeAgents - a.activeAgents;
-      return a.name.localeCompare(b.name);
-    });
+    })).sort((a, b) => a.name.localeCompare(b.name) || cmpStr(a.model || '', b.model || ''));
+
+    // Group metadata per root team (stable across status/updatedAt changes).
+    const teamInfo = new Map();
+    for (const entry of sessionEntries) {
+      const info = orderInfo.get(entry.session.id) || {};
+      const rootId = info.rootId || entry.session.id;
+      let team = teamInfo.get(rootId);
+      if (!team) { team = { size: 0, models: new Set(), running: 0, task: '' }; teamInfo.set(rootId, team); }
+      team.size += 1;
+      team.models.add(entry.modelID);
+      if (entry.status === 'running') team.running += 1;
+      if (entry.session.id === rootId || !team.task) {
+        const line = (entry.current && (entry.current.line || entry.current.label)) || entry.session.title || '';
+        if (line) team.task = cleanText(entry.session.id === rootId ? line : (team.task || line), 56);
+      }
+    }
 
     const visible = sessionEntries.slice(0, this.maxAgents);
     const agents = visible.map((entry) => {
@@ -969,12 +1020,17 @@ class OfficeModel {
       const firstName = pickPersonName('agent:' + s.id + ':' + directory + gen, usedNames);
       const appearance = appearanceFor('agent:' + s.id + gen, 'employee');
       appearance.female = isFemaleName(firstName);
+      if (appearance.female) appearance.facialHair = 'none';
+      if (this.source === 'demo' && DEMO_SPECIALS[s.id]) appearance.special = DEMO_SPECIALS[s.id];
       const action = entry.current ? (() => {
         const internName = internNameFor(entry.current.key + gen);
         const internAppearance = appearanceFor('intern:' + entry.current.key + gen, 'intern');
         internAppearance.female = isFemaleName(internName);
+        if (internAppearance.female) internAppearance.facialHair = 'none';
         return Object.assign(cleanAction(entry.current), { internAppearance, internName });
       })() : null;
+      const oi = orderInfo.get(s.id) || {};
+      const team = teamInfo.get(oi.rootId || s.id) || { size: 1, models: new Set([entry.modelID]), running: entry.status === 'running' ? 1 : 0, task: '' };
       return {
         id: s.id,
         sessionID: s.id,
@@ -983,6 +1039,14 @@ class OfficeModel {
         cargo: cargoFor(s.agent),
         role: s.parentID ? 'subagent' : 'primary',
         parentID: s.parentID || null,
+        parentFirstName: '',
+        rootID: oi.rootId || s.id,
+        teamKey: oi.rootId || s.id,
+        teamSize: team.size,
+        teamModels: [...team.models].slice(0, 4),
+        teamRunning: team.running,
+        teamTask: cleanText(team.task || s.title || '', 56),
+        createdAt: s.createdAt || 0,
         bossID: entry.bossID,
         bossName: entry.bossName,
         model: entry.modelID,
@@ -1000,6 +1064,11 @@ class OfficeModel {
     });
 
     const agentNames = new Map(agents.map((a) => [a.sessionID, a]));
+    for (const a of agents) {
+      if (!a.parentID) continue;
+      const parent = agentNames.get(a.parentID);
+      a.parentFirstName = parent ? parent.firstName : '';
+    }
     const staffNames = {
       librarian: pickPersonName('librarian:' + directory + gen, usedNames),
       operator: pickPersonName('operator:' + directory + gen, usedNames)
@@ -1086,6 +1155,7 @@ class OfficeModel {
       staff: (() => {
         const librarian = appearanceFor('Librarian:' + directory + gen, 'librarian');
         librarian.female = isFemaleName(staffNames.librarian);
+        if (librarian.female) librarian.facialHair = 'none';
         return {
           librarian,
           operator: appearanceFor('Operator:' + directory + gen, 'operator'),

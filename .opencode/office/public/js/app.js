@@ -51,6 +51,7 @@
   let demoRequestedByUrl = false;
   let feedFilter = 'all';
   let searchQuery = '';
+  let castQuery = '';
   let sideTab = 'team';
   let feedCollapsed = true;
   let soundOn = false;
@@ -69,6 +70,16 @@
   const pendingQuery = { office: null, agent: null };
   const sigs = {};
   const registry = new Map();
+  const CUST = window.OfficeCustomize || null;
+  let customStore = CUST ? CUST.loadStore(window.localStorage) : { version: 1, overrides: {} };
+  const baseAppearances = new Map();
+  let customTargetKey = null;
+  let customQuery = '';
+  let customOptionsReady = false;
+  let welcomeOpen = false;
+  let welcomeFirstTime = false;
+  let welcomeTrigger = null;
+  let firstViewChecked = false;
 
   const $ = (id) => document.getElementById(id);
   const els = {};
@@ -88,7 +99,7 @@
   }
   function focusKeyFor(node) {
     if (!node || !node.getAttribute) return null;
-    for (const attr of ['data-agent-id', 'data-office-id', 'data-closeup-boss', 'data-closeup-agent', 'data-closeup-supreme']) {
+    for (const attr of ['data-agent-id', 'data-office-id', 'data-closeup-boss', 'data-closeup-agent', 'data-closeup-supreme', 'data-cast-id', 'data-custom-key']) {
       if (node.hasAttribute(attr)) return '[' + attr + '="' + String(node.getAttribute(attr)).replace(/"/g, '\\"') + '"]';
     }
     if (node.id) return '#' + (window.CSS && CSS.escape ? CSS.escape(node.id) : node.id);
@@ -337,11 +348,261 @@
     return (office.agents || []).find((a) => a.id === selectedAgentId) || null;
   }
 
+  // ------------------------------------------------- customization (v14)
+  function customBaseKey(officeId, kind, id) { return String(officeId || '') + '|' + kind + ':' + String(id || ''); }
+  function cacheBaseAppearances(office) {
+    if (!office) return;
+    const put = (kind, id, app) => { if (app) baseAppearances.set(customBaseKey(office.id, kind, id), Object.assign({}, app)); };
+    for (const b of office.bosses || []) put('boss', b.id, b.appearance);
+    for (const a of office.agents || []) put('agent', a.id, a.appearance);
+    if (office.staff) for (const id of ['librarian', 'scout', 'assistant']) put('staff', id, office.staff[id]);
+  }
+  function cacheBaseFromState() {
+    if (!state || !Array.isArray(state.offices)) return;
+    baseAppearances.clear();
+    for (const office of state.offices) cacheBaseAppearances(office);
+  }
+  function applyCustomizationsToState() {
+    if (!CUST || !state || !Array.isArray(state.offices)) return;
+    for (const office of state.offices) {
+      CUST.applyToOffice(office, customStore, (officeId, kind, id) => baseAppearances.get(customBaseKey(officeId, kind, id)) || null);
+    }
+  }
+  function saveCustomStore() {
+    if (CUST) CUST.saveStore(window.localStorage, customStore);
+  }
+  function getCustomItems() {
+    const office = currentOffice();
+    return CUST && office ? CUST.listCharacters(office) : [];
+  }
+  function selectedCustomItem() {
+    const items = getCustomItems();
+    if (!items.length) { customTargetKey = null; return null; }
+    let item = items.find((x) => x.key === customTargetKey) || null;
+    if (!item) {
+      item = items.find((x) => x.builder) || items[0];
+      customTargetKey = item.key;
+    }
+    return item;
+  }
+  function fillCustomSelect(el, options) {
+    if (!el) return;
+    while (el.firstChild) el.removeChild(el.firstChild);
+    for (const opt of options) {
+      const o = document.createElement('option');
+      o.value = String(opt.value); o.textContent = String(opt.label);
+      el.appendChild(o);
+    }
+  }
+  function initCustomOptions() {
+    if (customOptionsReady || !CUST || !els.customFace) return;
+    customOptionsReady = true;
+    const opts = (values, labels, noneLabel) => {
+      const out = [];
+      if (noneLabel !== undefined) out.push({ value: 'none', label: noneLabel });
+      for (const v of values) out.push({ value: v, label: (labels && labels[v]) || String(v) });
+      return out;
+    };
+    fillCustomSelect(els.customFace, CUST.FACE_SHAPES.map((v) => ({ value: v, label: CUST.optionLabel('face', v) })));
+    fillCustomSelect(els.customSpecial, opts(['luchador', 'mago', 'astronauta', 'detective'], CUST.LABELS.special, 'Ninguno'));
+    fillCustomSelect(els.customHairStyle, CUST.HAIR_STYLES.map((v) => ({ value: v, label: CUST.optionLabel('hairStyle', v) })));
+    fillCustomSelect(els.customHairColor, CUST.HAIR.map((v) => ({ value: v, label: CUST.optionLabel('hairColor', v) })));
+    fillCustomSelect(els.customSkin, CUST.SKIN.map((v) => ({ value: v, label: CUST.optionLabel('skin', v) })));
+    fillCustomSelect(els.customHat, opts(CUST.HATS, CUST.LABELS.hat, 'Sin sombrero'));
+    fillCustomSelect(els.customGlassesStyle, opts(CUST.GLASSES_STYLES, CUST.LABELS.glassesStyle, 'Sin gafas'));
+    fillCustomSelect(els.customFacial, CUST.FACIAL_POOL.map((v) => ({ value: v, label: CUST.optionLabel('facialHair', v) })));
+    fillCustomSelect(els.customShirt, CUST.SHIRTS.map((v) => ({ value: v, label: CUST.optionLabel('shirt', v) })));
+    fillCustomSelect(els.customAccessory, CUST.ACCESSORY_POOL.map((v) => ({ value: v, label: CUST.optionLabel('accessory', v) })));
+    fillCustomSelect(els.customPattern, CUST.SHIRT_PATTERNS.map((v) => ({ value: v, label: CUST.optionLabel('shirtPattern', v) })));
+  }
+  function ensureSelectValue(el, value) {
+    if (!el) return;
+    const val = String(value === null || value === undefined ? 'none' : value);
+    if (![...el.options].some((o) => o.value === val)) {
+      const o = document.createElement('option'); o.value = val; o.textContent = val; el.appendChild(o);
+    }
+    el.value = val;
+  }
+  function renderWelcomeList() {
+    if (!els.customCast || !CUST) return;
+    const items = getCustomItems();
+    const q = castNorm(customQuery);
+    const shown = items.filter((it) => !q || castNorm(it.label + ' ' + it.sublabel + ' ' + it.group).includes(q));
+    const groupTitles = { builder: 'BUILDER', jefes: 'JEFES', agentes: 'AGENTES', apoyo: 'EQUIPO DE APOYO' };
+    let lastGroup = '';
+    const html = shown.map((it) => {
+      const selected = it.key === customTargetKey;
+      const cls = 'custom-item' + (selected ? ' selected' : '') + (it.builder ? ' is-builder' : '');
+      let head = '';
+      if (it.group !== lastGroup) { lastGroup = it.group; head = `<div class="cast-group-title" role="presentation">${esc(groupTitles[it.group] || it.group)}</div>`; }
+      return head + `<button type="button" class="${cls}" role="option" data-custom-key="${esc(it.key)}" aria-selected="${selected ? 'true' : 'false'}"${selected ? ' aria-current="true"' : ''} title="${esc(it.label + ' · ' + it.sublabel)}">
+        <span class="custom-item-name">${esc(it.label)}</span>
+        <span class="custom-item-meta">${esc(it.sublabel)}</span>
+      </button>`;
+    }).join('');
+    setHtml(els.customCast, html, 'customCast', html + '|' + (customTargetKey || ''));
+    if (els.customEmpty) {
+      els.customEmpty.hidden = shown.length !== 0;
+      els.customEmpty.textContent = items.length ? 'Sin personajes que coincidan con "' + customQuery.trim() + '".' : 'Sin personajes en esta oficina.';
+    }
+  }
+  const CUSTOM_COSTUME_IDS = ['customHairStyle', 'customHairColor', 'customHat', 'customGlassesStyle', 'customFacial', 'customShirt', 'customAccessory', 'customPattern'];
+  function setCustomControlsEnabled(enabled) {
+    const ids = ['customMale', 'customFemale', 'customFace', 'customSkin', 'customSpecial', 'customReset', 'customResetAll'].concat(CUSTOM_COSTUME_IDS);
+    for (const id of ids) { const el = els[id]; if (el) el.disabled = !enabled; }
+  }
+  function syncCustomControls() {
+    const item = selectedCustomItem();
+    if (!item) {
+      setCustomControlsEnabled(false);
+      if (els.customStatus) els.customStatus.textContent = 'Sin personajes en esta oficina.';
+      return;
+    }
+    setCustomControlsEnabled(true);
+    const app = item.appearance || {};
+    const female = Boolean(app.female);
+    if (els.customMale) els.customMale.setAttribute('aria-pressed', female ? 'false' : 'true');
+    if (els.customFemale) els.customFemale.setAttribute('aria-pressed', female ? 'true' : 'false');
+    const special = app.special && CUST.SPECIALS.includes(app.special) ? app.special : 'none';
+    ensureSelectValue(els.customSpecial, special);
+    ensureSelectValue(els.customFace, app.face || 'oval');
+    ensureSelectValue(els.customHairStyle, app.hairStyle || 'short');
+    ensureSelectValue(els.customHairColor, app.hairColor || (CUST && CUST.HAIR[1]));
+    ensureSelectValue(els.customSkin, app.skin || (CUST && CUST.SKIN_LIGHT[3]));
+    ensureSelectValue(els.customHat, app.hat || 'none');
+    ensureSelectValue(els.customGlassesStyle, app.glasses ? (app.glassesStyle || 'round') : 'none');
+    ensureSelectValue(els.customFacial, female ? 'none' : (app.facialHair || 'none'));
+    ensureSelectValue(els.customShirt, app.shirt || (CUST && CUST.SHIRTS[0]));
+    ensureSelectValue(els.customAccessory, app.accessory || 'none');
+    ensureSelectValue(els.customPattern, app.shirtPattern || 'plain');
+    const hasSpecial = special !== 'none';
+    for (const id of CUSTOM_COSTUME_IDS) { if (els[id]) els[id].disabled = hasSpecial || (id === 'customFacial' && female); }
+    if (els.customFace) els.customFace.setAttribute('aria-label', 'Cara: ' + CUST.optionLabel('face', app.face || 'oval'));
+    if (els.customSpecial) els.customSpecial.setAttribute('aria-label', 'Personaje especial: ' + CUST.optionLabel('special', special));
+  }
+  function customStatusText(item, app) {
+    const special = app.special && CUST.SPECIALS.includes(app.special) ? ' · Especial: ' + CUST.optionLabel('special', app.special) : '';
+    return `${item.label} · ${app.female ? 'Femenino' : 'Masculino'} · Cara ${CUST.optionLabel('face', app.face || 'oval')}${special}`;
+  }
+  function drawCustomPreview(app) {
+    if (!app) return;
+    if (els.customPortrait && SP.drawPortrait) SP.drawPortrait(els.customPortrait, app, themeKey);
+    if (els.customFaceCanvas && window.OfficeCloseup) {
+      const cv = els.customFaceCanvas; const ctx = cv.getContext('2d'); ctx.imageSmoothingEnabled = false;
+      const th = SP.THEMES[themeKey] || SP.THEMES.day;
+      SP.rect(ctx, 0, 0, cv.width, cv.height, SP.mix(th.wall, '#1f2a38', 0.12));
+      SP.rect(ctx, 0, 0, cv.width, 6, th.wallTop);
+      if (SP.ditherRect) SP.ditherRect(ctx, 0, 6, cv.width, 26, th.wallTop, 0.16);
+      SP.rect(ctx, 0, cv.height - 42, cv.width, 42, th.wainscot);
+      SP.rect(ctx, 0, cv.height - 42, cv.width, 2, SP.shade(th.wainscot, 0.25));
+      SP.rect(ctx, 0, cv.height - 12, cv.width, 12, th.floor);
+      window.OfficeCloseup.drawBigFace(ctx, Math.round(cv.width / 2), 126, app, { t: 0, mood: 'calm', talking: false, look: 0 });
+    }
+  }
+  function renderWelcome() {
+    if (!CUST) return;
+    initCustomOptions();
+    const item = selectedCustomItem();
+    renderWelcomeList();
+    syncCustomControls();
+    drawCustomPreview(item ? item.appearance : null);
+    if (item && !welcomeFirstTime && els.customStatus) {
+      els.customStatus.textContent = customStatusText(item, item.appearance || {});
+    } else if (item && els.customStatus && !els.customStatus.textContent) {
+      els.customStatus.textContent = customStatusText(item, item.appearance || {});
+    }
+  }
+  function refreshWelcomeAfterChange(message) {
+    const item = selectedCustomItem();
+    if (!item) return;
+    renderWelcomeList();
+    syncCustomControls();
+    drawCustomPreview(item.appearance);
+    if (els.customStatus) els.customStatus.textContent = (message ? message + ' · ' : '') + customStatusText(item, item.appearance || {});
+    if (message) announce(message);
+  }
+  function applyCustomPatch(patch, message) {
+    const office = currentOffice(); const item = selectedCustomItem();
+    if (!office || !item || !CUST) return;
+    CUST.setOverride(customStore, office.id, item.kind, item.id, patch);
+    saveCustomStore();
+    applyCustomizationsToState();
+    updateAll();
+    refreshWelcomeAfterChange(message);
+  }
+  function resetCustomTarget() {
+    const office = currentOffice(); const item = selectedCustomItem();
+    if (!office || !item || !CUST) return;
+    CUST.clearOverride(customStore, office.id, item.kind, item.id);
+    saveCustomStore();
+    applyCustomizationsToState();
+    updateAll();
+    refreshWelcomeAfterChange('Restablecido ' + item.label);
+  }
+  function resetAllCustom() {
+    if (!CUST) return;
+    CUST.clearAll(customStore);
+    saveCustomStore();
+    applyCustomizationsToState();
+    updateAll();
+    refreshWelcomeAfterChange('Apariencias restablecidas');
+  }
+  function openWelcome(opts) {
+    if (!els.welcomeModal || !CUST) return;
+    const o = opts || {};
+    if (welcomeOpen) { renderWelcome(); return; }
+    welcomeTrigger = document.activeElement;
+    welcomeOpen = true; welcomeFirstTime = Boolean(o.firstTime);
+    initCustomOptions();
+    const items = getCustomItems();
+    if (!items.some((it) => it.key === customTargetKey)) {
+      const b = items.find((it) => it.builder) || items[0];
+      customTargetKey = b ? b.key : null;
+    }
+    customQuery = '';
+    if (els.customSearch) els.customSearch.value = '';
+    if (els.customStatus) els.customStatus.textContent = '';
+    els.welcomeModal.hidden = false;
+    els.welcomeModal.setAttribute('aria-hidden', 'false');
+    if (els.welcomeClose) els.welcomeClose.textContent = welcomeFirstTime ? 'ENTRAR A LA OFICINA' : 'CERRAR';
+    const app = document.querySelector('.app'); if (app) app.inert = true;
+    document.body.classList.add('welcome-open');
+    renderWelcome();
+    announce(welcomeFirstTime ? 'Primera vista: personaliza tu equipo. Builder primero.' : 'Editor de personajes abierto.');
+    try { if (els.welcomeClose) els.welcomeClose.focus(); } catch { /* ignore */ }
+  }
+  function closeWelcome() {
+    if (!welcomeOpen) return;
+    welcomeOpen = false;
+    if (els.welcomeModal) { els.welcomeModal.hidden = true; els.welcomeModal.setAttribute('aria-hidden', 'true'); }
+    const app = document.querySelector('.app'); if (app) app.inert = false;
+    document.body.classList.remove('welcome-open');
+    saveStored(CUST ? CUST.WELCOME_KEY : 'opencode-office-welcome-v1', '1');
+    let back = welcomeTrigger && welcomeTrigger.isConnected ? welcomeTrigger : (els.menuCastBtn || els.canvas);
+    if (back && back.closest) {
+      const closedMenu = back.closest('details.menu:not([open])');
+      if (closedMenu) back = closedMenu.querySelector('summary') || els.menuCastBtn || els.canvas;
+    }
+    welcomeTrigger = null;
+    try { if (back && back.focus) back.focus({ preventScroll: true }); } catch { /* ignore */ }
+    announce(welcomeFirstTime ? 'Personalización guardada. Entrando a la oficina.' : 'Editor de personajes cerrado.');
+  }
+  function maybeShowFirstView() {
+    if (firstViewChecked) return;
+    const office = currentOffice();
+    if (!office && !state.offices.length) return;
+    firstViewChecked = true;
+    if (!CUST) return;
+    const seen = loadStored(CUST.WELCOME_KEY, '') === '1';
+    if (!seen) openWelcome({ firstTime: true });
+  }
+
   function registerOfficePortraits(office) {
     if (!office) return;
     registry.clear();
     for (const boss of office.bosses || []) if (boss.appearance) registry.set('boss|' + boss.id, boss.appearance);
     for (const agent of office.agents || []) if (agent.appearance) registry.set('agent|' + agent.id, agent.appearance);
+    if (office.staff && office.staff.librarian) registry.set('staff|librarian', office.staff.librarian);
   }
 
   function paintPortraits(root) {
@@ -350,7 +611,7 @@
       if (cv.getAttribute('data-portrait') === 'supreme') continue;
       const app = registry.get(cv.getAttribute('data-portrait'));
       if (!app) continue;
-      const ckey = [themeKey, app.role, app.seed, app.skin, app.shirt, app.accent, app.hairColor, app.hairStyle, app.hat, app.glasses, app.suit, app.capColor, app.eyeColor].join('|');
+      const ckey = [themeKey, app.role, app.seed, app.skin, app.shirt, app.accent, app.hairColor, app.hairStyle, app.hat, app.glasses, app.suit, app.capColor, app.eyeColor, app.female, app.face, app.facialHair, app.glassesStyle, app.accessory, app.accessoryColor, app.shirtPattern, app.hatColor, app.pants, app.shoes, app.tie, app.special].join('|');
       if (cv._paintedKey === ckey) continue;
       cv.width = 48; cv.height = 52;
       if (SP && SP.drawPortrait) SP.drawPortrait(cv, app, themeKey);
@@ -459,15 +720,90 @@
     const kind = running ? action.kind : 'idle';
     const person = agent.firstName || agent.name;
     const cargo = agent.cargo || agent.name;
-    return `<button class="agent-row ${selectedId === agent.id ? 'selected' : ''}" data-agent-id="${esc(agent.id)}" title="${esc(person + ' - ' + cargo + ' · ' + line)}">
+    const roleLabel = agent.role === 'subagent' ? ('subagente' + (agent.parentFirstName ? ' de ' + agent.parentFirstName : '')) : ('principal' + (agent.teamSize > 1 ? ' · equipo ' + agent.teamSize : ''));
+    return `<button class="agent-row ${selectedId === agent.id ? 'selected' : ''}${agent.role === 'subagent' ? ' is-subagent' : ''}" data-agent-id="${esc(agent.id)}" data-team="${esc(agent.teamKey || agent.id)}" title="${esc(person + ' - ' + cargo + ' · ' + line + (agent.teamTask ? ' · equipo: ' + agent.teamTask : ''))}">
       <span class="status-dot ${running ? 'on' : 'off'}"></span>
       <span class="agent-main">
         <span class="agent-name">${esc(person + ' - ' + cargo)}</span>
-        <span class="agent-role">${agent.role === 'subagent' ? 'subagente' : 'principal'}</span>
+        <span class="agent-role">${esc(roleLabel)}</span>
         <span class="agent-action">${esc(line)}</span>
       </span>
       <span class="pill kind-${esc(kind)} accent-${accent}">${esc(shortKind(kind))}</span>
     </button>`;
+  }
+
+  function castNorm(v) {
+    return String(v === null || v === undefined ? '' : v).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  }
+  function castOptionHtml(kind, id, name, meta, selected, extraClass, parentName) {
+    const cls = 'cast-item' + (selected ? ' selected' : '') + (extraClass ? ' ' + extraClass : '');
+    const current = selected ? ' aria-current="true"' : '';
+    return `<button type="button" class="${cls}" role="option" data-cast-kind="${esc(kind)}" data-cast-id="${esc(id)}" aria-selected="${selected ? 'true' : 'false'}"${current} title="${esc(name + ' · ' + meta)}">
+      <span class="cast-item-main"><span class="cast-item-name">${esc(name)}</span><span class="cast-item-meta">${esc(meta)}</span></span>
+      ${parentName ? `<span class="cast-item-parent">${esc(parentName)}</span>` : ''}
+    </button>`;
+  }
+  function renderCastMenu(office) {
+    if (!els.castList) return;
+    const q = castNorm(castQuery);
+    const match = (parts) => !q || parts.some((p) => castNorm(p).includes(q));
+    const html = [];
+    let total = 0;
+    const isSel = (a) => selectedAgentId === a.id;
+    const push = (kind, id, name, meta, selected, cls, parentName) => { html.push(castOptionHtml(kind, id, name, meta, selected, cls, parentName)); total += 1; };
+    if (!office) {
+      setHtml(els.castList, '', 'cast', '');
+      if (els.castEmpty) { els.castEmpty.hidden = false; els.castEmpty.textContent = 'Sin personajes en esta oficina.'; }
+      if (els.badgeCast) els.badgeCast.textContent = '0';
+      if (els.menuCastBtn) els.menuCastBtn.setAttribute('aria-label', 'Menú PERSONAJES. Sin personajes.');
+      return;
+    }
+    const sup = office.supreme || {};
+    if (match(['Jefe', 'Central telefónica', sup.prompt, sup.title])) {
+      html.push('<div class="cast-group" role="group" aria-label="Jefe"><div class="cast-group-title">JEFE · CENTRAL TELEFÓNICA</div>');
+      push('supreme', 'supreme', 'Jefe · Llamada del jefe', 'Orden por teléfono · sin avatar', false, 'cast-supreme');
+      html.push('</div>');
+    }
+    const bosses = office.bosses || [];
+    for (const boss of bosses) {
+      const agentsAll = (office.agents || []).filter((a) => a.bossID === boss.id);
+      const bossPerson = boss.firstName || boss.name;
+      const bossMatch = match([bossPerson, boss.name, boss.model, boss.provider, 'Jefe', 'JEFE']);
+      const agentRows = agentsAll.filter((a) => {
+        if (!q) return true;
+        if (bossMatch) return true;
+        return match([a.firstName, a.name, a.cargo, a.model, a.provider, a.role, a.parentFirstName, a.action && a.action.line, a.teamTask]);
+      });
+      if (!bossMatch && !agentRows.length) continue;
+      const groupLabel = `${bossPerson} · ${boss.name}`;
+      html.push(`<div class="cast-group" role="group" aria-label="${esc(groupLabel)}"><div class="cast-group-title">JEFE ${esc(bossPerson.toUpperCase())} · ${esc(String(boss.name || '').toUpperCase())} · ${esc(Number(boss.activeAgents) || 0)}/${esc(Number(boss.totalAgents) || 0)}</div>`);
+      if (bossMatch) push('boss', boss.id, `${bossPerson} - Jefe`, `${boss.model}${boss.provider ? ' · ' + boss.provider : ''} · ${Number(boss.totalAgents) || 0} agentes`, false, 'cast-boss');
+      for (const a of agentRows) {
+        const person = a.firstName || a.name;
+        const cargo = a.cargo || a.name;
+        const role = a.role === 'subagent' ? ('subagente' + (a.parentFirstName ? ' de ' + a.parentFirstName : '')) : 'principal';
+        const status = a.status === 'running' && a.action ? a.action.line : 'Descansando';
+        const task = a.teamTask ? ' · ' + a.teamTask : '';
+        push('agent', a.id, `${person} - ${cargo}`, `${role} · ${a.model} · ${status}${task}`, isSel(a), a.role === 'subagent' ? 'cast-subagent' : '', a.role === 'subagent' && a.parentFirstName ? '↳ ' + a.parentFirstName : '');
+      }
+      html.push('</div>');
+    }
+    const staffNames = office.staffNames || {};
+    const staffDefs = [['librarian', 'Bibliotecaria', 'Biblioteca'], ['operator', 'Operador', 'Terminal']];
+    const staffRows = staffDefs.filter(([id, cargo, place]) => match([staffNames[id] || cargo, cargo, place, 'staff', 'apoyo']));
+    if (staffRows.length) {
+      html.push('<div class="cast-group" role="group" aria-label="Equipo de apoyo"><div class="cast-group-title">EQUIPO DE APOYO</div>');
+      for (const [id, cargo, place] of staffRows) {
+        push('staff', id, `${staffNames[id] || cargo} - ${cargo}`, `${place} · personal de apoyo`, false, 'cast-staff');
+      }
+      html.push('</div>');
+    }
+    const sig = html.join('');
+    setHtml(els.castList, sig, 'cast', sig);
+    const empty = total === 0;
+    if (els.castEmpty) { els.castEmpty.hidden = !empty; els.castEmpty.textContent = q ? 'Sin personajes que coincidan con "' + castQuery.trim() + '".' : 'Sin personajes en esta oficina.'; }
+    if (els.badgeCast) els.badgeCast.textContent = String(total);
+    if (els.menuCastBtn) els.menuCastBtn.setAttribute('aria-label', `Menú PERSONAJES. ${total} personajes${selectedAgentId ? '. Seleccionado activo.' : '.'}`);
   }
 
   function renderSidePanels(office) {
@@ -583,6 +919,11 @@
       <button class="btn mini" type="button" data-closeup-agent="${esc(agent.id)}">VER CLOSE-UP</button>
       <div class="detail-action">${running ? esc(action.line) : 'Descansando o esperando la próxima orden.'}</div>
       ${action && action.target ? `<div class="detail-target">objetivo: <code>${esc(action.target)}</code></div>` : ''}
+      ${(agent.parentFirstName || (agent.teamSize || 0) > 1 || agent.teamTask) ? `<div class="detail-team">
+        <div class="detail-sub">EQUIPO</div>
+        <div class="detail-team-line"><span>${esc(agent.role === 'subagent' ? 'subagente de ' + (agent.parentFirstName || 'su equipo') : 'principal')}</span><span>${esc('equipo ' + (agent.teamSize || 1) + (agent.teamModels && agent.teamModels.length > 1 ? ' · ' + agent.teamModels.join(' + ') : ''))}</span></div>
+        ${agent.teamTask ? `<div class="detail-team-task">tarea compartida: <code>${esc(agent.teamTask)}</code></div>` : ''}
+      </div>` : ''}
       ${recent.length ? `<div class="detail-sub">ÚLTIMAS ACCIONES</div><ul class="recent-list">${recent.map((a) =>
         `<li><span class="status-dot ${a.status === 'running' ? 'on' : 'off'}"></span><span>${esc(a.line)}</span><i class="pill kind-${esc(a.kind)}">${esc(shortKind(a.kind))}</i></li>`).join('')}</ul>` : ''}
       ${(agent.skills || []).length ? `<div class="detail-sub">SKILLS USADAS</div><div class="chip-row">${agent.skills.map((s) => `<span class="chip">${esc(s)}</span>`).join('')}</div>` : ''}
@@ -690,6 +1031,7 @@
   function updateChrome(office) {
     renderStats();
     renderTabs();
+    renderCastMenu(office);
     renderSidePanels(office);
     renderFeed(office);
     renderMetrics(office);
@@ -715,6 +1057,8 @@
     renderer.setSelectedZone(selectedZone);
     renderer.setOffice(office);
     updateChrome(office);
+    if (welcomeOpen) renderWelcome();
+    maybeShowFirstView();
     if (closeup) updateCloseup();
   }
 
@@ -827,6 +1171,8 @@
     const prevFailed = new Set();
     for (const o of state.offices || []) for (const f of o.feed || []) if (f.status === 'failed') prevFailed.add(o.id + ':' + f.key);
     state = incoming;
+    cacheBaseFromState();
+    applyCustomizationsToState();
     if (pendingQuery.office && state.offices.some((o) => o.id === pendingQuery.office)) {
       selectedOfficeId = pendingQuery.office; pendingQuery.office = null; selectedAgentId = null;
     }
@@ -1067,13 +1413,17 @@
       const idleText = rt.activity ? (IDLE_LABELS[rt.activity] || rt.activity) : 'en su puesto';
       const bossPerson = boss ? (boss.firstName || boss.name) + ' - ' + (boss.cargo || 'Jefe') : a.bossName;
       const modelPart = boss && boss.model ? ' · ' + boss.model : '';
+      const partner = renderer.actorPartner(a.id, 'agent');
+      const inTeam = Boolean(rt.team && partner && partner.reason === 'team');
+      const teamTask = (rt.task && rt.task.team && rt.task.team.sharedTask) || (rt.team && rt.team.sharedTask) || (partner && partner.task) || '';
       return {
-        kind: 'agent', name: a.firstName || a.name, cargo: a.cargo || a.name, roleLabel: a.role === 'subagent' ? 'SUBAGENTE' : 'PRINCIPAL',
-        sub: `${bossPerson}${modelPart} · ${running ? 'trabajando' : 'descansando'}`,
+        kind: 'agent', name: a.firstName || a.name, cargo: a.cargo || a.name,
+        roleLabel: inTeam ? 'EN EQUIPO' : (a.role === 'subagent' ? 'SUBAGENTE' : 'PRINCIPAL'),
+        sub: `${bossPerson}${modelPart} · ${inTeam ? 'en equipo con ' + (partner.firstName || partner.name) : (running ? 'trabajando' : 'descansando')}${a.parentFirstName ? ' · subagente de ' + a.parentFirstName : ''}`,
         action: running ? a.action : null, appearance: a.appearance, runtime: rt, office,
-        partner: renderer.actorPartner(a.id, 'agent'),
-        actionLine: running ? a.action.line : idleText,
-        meta: `tokens ${fmtCompact(a.tokens)} · sesión ${String(a.sessionID).slice(-8)}`
+        partner,
+        actionLine: inTeam ? ((rt.task && rt.task.teamLine) || 'EN EQUIPO') + (teamTask ? ' · ' + teamTask : '') : (running ? a.action.line : idleText),
+        meta: `tokens ${fmtCompact(a.tokens)} · sesión ${String(a.sessionID).slice(-8)}${a.teamSize > 1 ? ' · equipo ' + a.teamSize : ''}`
       };
     }
     if (closeup.kind === 'boss') {
@@ -1421,6 +1771,64 @@
       const btn = ev.target.closest('[data-closeup-supreme]');
       if (btn) { setSideTab('detail'); openCloseup('supreme', 'supreme'); }
     });
+    if (els.castSearch) {
+      els.castSearch.addEventListener('input', () => {
+        castQuery = els.castSearch.value || '';
+        renderCastMenu(currentOffice());
+      });
+      els.castSearch.addEventListener('keydown', (ev) => {
+        if (ev.key === 'Enter') {
+          const first = els.castList && els.castList.querySelector('[data-cast-kind]');
+          if (first) { ev.preventDefault(); first.click(); }
+        }
+      });
+    }
+    if (els.castList) {
+      els.castList.addEventListener('click', (ev) => {
+        const item = ev.target.closest('[data-cast-kind]');
+        if (!item) return;
+        const kind = item.getAttribute('data-cast-kind'); const id = item.getAttribute('data-cast-id');
+        if (kind === 'agent') { selectAgent(id); focusAgentOnCanvas(id); openCloseup('agent', id); }
+        else if (kind === 'boss') { setSideTab('detail'); openCloseup('boss', id); }
+        else if (kind === 'supreme') { setSideTab('detail'); openCloseup('supreme', 'supreme'); }
+        else if (kind === 'staff') { setSideTab('detail'); openCloseup('staff', id); }
+      });
+    }
+    if (els.btnCustomize) els.btnCustomize.addEventListener('click', () => openWelcome({ firstTime: false }));
+    if (els.welcomeClose) els.welcomeClose.addEventListener('click', closeWelcome);
+    if (els.welcomeModal) els.welcomeModal.addEventListener('click', (ev) => { if (ev.target === els.welcomeModal) closeWelcome(); });
+    if (els.customSearch) {
+      els.customSearch.addEventListener('input', () => { customQuery = els.customSearch.value || ''; renderWelcomeList(); });
+    }
+    if (els.customCast) {
+      els.customCast.addEventListener('click', (ev) => {
+        const item = ev.target.closest('[data-custom-key]');
+        if (!item) return;
+        customTargetKey = item.getAttribute('data-custom-key');
+        renderWelcome();
+        const active = els.customCast.querySelector('[data-custom-key].selected');
+        if (active) { try { active.focus({ preventScroll: true }); } catch { /* ignore */ } }
+      });
+    }
+    if (els.customMale) els.customMale.addEventListener('click', () => applyCustomPatch({ female: false }, 'Género masculino aplicado'));
+    if (els.customFemale) els.customFemale.addEventListener('click', () => applyCustomPatch({ female: true, facialHair: 'none' }, 'Género femenino aplicado'));
+    const bindCustomSelect = (el, buildPatch, message) => {
+      if (!el) return;
+      el.addEventListener('change', () => { const patch = buildPatch(el.value); if (patch) applyCustomPatch(patch, message); });
+    };
+    bindCustomSelect(els.customSpecial, (v) => ({ special: v === 'none' ? null : v }), 'Personaje especial actualizado');
+    bindCustomSelect(els.customFace, (v) => ({ face: v }), 'Cara actualizada');
+    bindCustomSelect(els.customHairStyle, (v) => ({ hairStyle: v }), 'Peinado actualizado');
+    bindCustomSelect(els.customHairColor, (v) => ({ hairColor: v }), 'Color de pelo actualizado');
+    bindCustomSelect(els.customSkin, (v) => ({ skin: v }), 'Tono de piel actualizado');
+    bindCustomSelect(els.customHat, (v) => ({ hat: v === 'none' ? null : v }), 'Sombrero actualizado');
+    bindCustomSelect(els.customGlassesStyle, (v) => (v === 'none' ? { glasses: false } : { glasses: true, glassesStyle: v }), 'Gafas actualizadas');
+    bindCustomSelect(els.customFacial, (v) => ({ facialHair: v }), 'Vello facial actualizado');
+    bindCustomSelect(els.customShirt, (v) => ({ shirt: v }), 'Camisa actualizada');
+    bindCustomSelect(els.customAccessory, (v) => ({ accessory: v }), 'Accesorio actualizado');
+    bindCustomSelect(els.customPattern, (v) => ({ shirtPattern: v }), 'Patrón actualizado');
+    if (els.customReset) els.customReset.addEventListener('click', resetCustomTarget);
+    if (els.customResetAll) els.customResetAll.addEventListener('click', resetAllCustom);
     els.detail.addEventListener('click', (ev) => {
       const btn = ev.target.closest('[data-closeup-agent]');
       if (btn) openCloseup('agent', btn.getAttribute('data-closeup-agent'));
@@ -1506,6 +1914,20 @@
     els.btnEmptyRetry.addEventListener('click', () => { loadState(); els.connectionText.textContent = 'Reintentando conexión con OpenCode…'; });
     window.addEventListener('keydown', (ev) => {
       const target = ev.target;
+      if (welcomeOpen) {
+        if (ev.key === 'Escape') { ev.preventDefault(); closeWelcome(); return; }
+        if (ev.key === 'Tab') {
+          ev.preventDefault();
+          const focusables = [...els.welcomeModal.querySelectorAll('button, select, input, [href]')]
+            .filter((el) => !el.disabled && !el.hidden && el.getClientRects().length > 0);
+          if (focusables.length) {
+            const idx = focusables.indexOf(document.activeElement);
+            const next = ev.shiftKey ? (idx <= 0 ? focusables.length - 1 : idx - 1) : (idx + 1) % focusables.length;
+            try { focusables[next].focus({ preventScroll: true }); } catch { /* ignore */ }
+          }
+        }
+        return;
+      }
       if (closeup) {
         if (ev.key === 'Escape') { ev.preventDefault(); closeCloseup(); }
         else if (ev.key === 'Tab') {
@@ -1586,7 +2008,12 @@
       'closeupTitle', 'closeupSub', 'closeupKicker', 'closeupAction', 'closeupMeta', 'closeupClose',
       'btnZoomOut', 'btnZoomReset', 'btnZoomIn', 'btnExport', 'btnPhoto', 'btnPhotoExit', 'btnSound', 'btnDebug', 'agentSearch',
       'feedFilter', 'metricsCard', 'hintRow', 'btnReset', 'closeupPause', 'searchStatus', 'a11yStatus',
-      'feedBar', 'btnFeedToggle']) {
+      'feedBar', 'btnFeedToggle', 'menuCastBtn', 'badgeCast', 'castSearch', 'castList', 'castEmpty',
+      'btnCustomize', 'welcomeModal', 'welcomeClose', 'welcomeKicker', 'welcomeDesc', 'customSearch',
+      'customCast', 'customEmpty', 'customPortrait', 'customFaceCanvas', 'customStatus',
+      'customMale', 'customFemale', 'customSpecial', 'customFace', 'customHairStyle', 'customHairColor', 'customSkin',
+      'customHat', 'customGlassesStyle', 'customFacial', 'customShirt', 'customAccessory', 'customPattern',
+      'customReset', 'customResetAll']) {
       els[id] = $(id);
     }
     els.canvas = els.officeCanvas;
@@ -1614,6 +2041,7 @@
     applyFeedState(false);
     updateMenuStates();
     els.closeupModal.setAttribute('aria-hidden', 'true');
+    if (els.welcomeModal) els.welcomeModal.setAttribute('aria-hidden', 'true');
     bindUi();
     renderer.start();
     applyView(false);
@@ -1647,6 +2075,8 @@
       renderer,
       selectOffice, selectAgent, selectZone, setTheme, applyTheme, setPaused, switchMode, loadState, setModel,
       openCloseup, closeCloseup, setSound, exportPng, focusAgentOnCanvas, resetView, togglePhotoMode, resetOffice,
+      openWelcome, openCustomizer() { openWelcome({ firstTime: false }); }, closeWelcome, dismissWelcome: closeWelcome,
+      getCustomStore() { return customStore; },
       snapshot() {
         const office = currentOffice();
         return {

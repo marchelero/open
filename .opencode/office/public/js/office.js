@@ -14,7 +14,7 @@
   const CART_FLUSH_AT = 5;
   const CART_MAX = 24;
   const INTERN_NAMES = ['Paco', 'Luz', 'Teo', 'Mia', 'Bruno', 'Sol', 'Nora', 'Dani', 'Rita', 'Gael', 'Hugo', 'Alba', 'Val', 'Ines'];
-  const FEMALE_INTERN_NAMES = new Set(['Luz', 'Mia', 'Sol', 'Nora', 'Rita', 'Alba', 'Val', 'Ines']);
+  const FEMALE_INTERN_NAMES = new Set(['Ana', 'Mia', 'Zoe', 'Eva', 'Lia', 'Noa', 'Ivy', 'Luz', 'Uma', 'Sol', 'Vera', 'Alba', 'Emma', 'Lola', 'Sara', 'Nora', 'Julia', 'Clara', 'Val', 'Rita', 'Maya', 'Celia', 'Ines']);
   const CHAT_LINES = [
     'JAJA', '¿CAFE?', 'DALE', '¿Y AHORA?', 'QUE LIO', 'OK', 'DESCANSO',
     'BUEN TRABAJO', '¿LO VISTE?', 'OTRA VEZ EL BUG', 'VOY AL BAÑO', '¿JUGAMOS?',
@@ -180,6 +180,8 @@
       this._lastPrompt = undefined; this._orderCallAt = null; this._orderCallPrompt = '';
       this._staticLayer = null; this._staticKey = ''; this._cartModelKey = ''; this._gradCache = new Map();
       this._closeupFn = null; this._started = false; this._labelBusy = []; this._hoverKey = null; this.selectedZone = null; this._lastRafAt = 0;
+      this._labelQueue = []; this._labelSprites = []; this._labelDefer = false; this._labelOrder = 0; this.lastLabelDebug = { labels: [], rejected: 0 };
+      this.enterSeq = 0; this.collabSeq = 0; this.collabTurn = 0; this.nextCollabAt = 1.0; this.lastCollab = null; this.collabHistory = [];
       this._onVis = this._onVis.bind(this);
       this._resetDirector(null);
       this.loop = this.loop.bind(this);
@@ -192,6 +194,7 @@
       const appearance = SP.staffFallbackAppearance('intern');
       appearance.role = 'intern';
       appearance.female = FEMALE_INTERN_NAMES.has(name);
+      if (appearance.female) appearance.facialHair = 'none';
       appearance.hat = 'cap';
       appearance.capColor = '#2f8f8a';
       appearance.shirt = '#2f8f8a';
@@ -236,6 +239,8 @@
       this.spotsOcc = new Map(); this.libSlots = [null, null];
       this.handledDispatch = new Set(); this.spawnedInterns = new Set(); this._pairMap = new Map();
       this._lastCloseup = 0; this._robotAckUntil = 0; this._librarianAckUntil = 0;
+      this.enterSeq = 0; this.collabSeq = 0; this.collabTurn = 0; this.nextCollabAt = 1.0; this.lastCollab = null; this.collabHistory = [];
+      this._labelQueue = []; this._labelSprites = []; this._labelDefer = false;
     }
 
     resetOfficeRuntime() {
@@ -253,6 +258,8 @@
       this.modelKey = model.key;
       this._originalOfficeId = null;
       this._bossRank = new Map(); this._agentRank = new Map();
+      this._cancelCollabs();
+      this.nextCollabAt = Math.max(this.nextCollabAt, this.t / 1000 + 0.8);
       if (this._rawOffice) this.setOffice(this._rawOffice); else this.layout = computeLayout(null, model);
       this.dirty = true;
     }
@@ -404,25 +411,36 @@
         activity: actor.activity,
         task: task ? {
           type: task.type, phase: task.phase, target: task.target, skill: task.skill,
-          label: task.label || '', targetShort: task.targetShort || '', dispatch: Boolean(task.dispatch)
+          label: task.label || '', targetShort: task.targetShort || '', dispatch: Boolean(task.dispatch),
+          team: task.type === 'collab' ? { kind: task.kind, pairKey: task.pairKey, partnerKey: task.partnerKey, sharedTask: task.sharedTask || '' } : undefined
         } : null,
+        team: task && task.type === 'collab' ? { kind: task.kind, partnerKey: task.partnerKey, sharedTask: task.sharedTask || '' } : null,
         pos: { x: Math.round(actor.pos.x), y: Math.round(actor.pos.y) }, walking,
         facing: actor.facing, activeKey: actor.activeKey
       };
     }
 
-    _partnerInfo(other, reason) {
-      return {
+    _partnerInfo(other, reason, extra) {
+      return Object.assign({
         id: other.id, name: other.name, firstName: other.firstName || other.name, cargo: other.cargo || '',
         appearance: other.appearance, seed: other.seed, activity: other.activity, mode: other.mode,
         line: (this._pairMap && this._pairMap.get(other.key)) || '', reason
-      };
+      }, extra || {});
     }
 
     /** Companion for the close-up: the person this character is talking to (chat/meet/visit). */
     actorPartner(id, type) {
       const actor = this.actors.get((type === 'boss' ? 'boss:' : 'agent:') + id);
       if (!actor) return null;
+      if (actor.task && actor.task.type === 'collab' && actor.task.partnerKey) {
+        const partner = this.actors.get(actor.task.partnerKey);
+        if (partner) {
+          const sharedTask = actor.task.sharedTask || (partner.def && partner.def.agent && partner.def.agent.teamTask) || '';
+          return this._partnerInfo(partner, 'team', {
+            line: actor.task.teamLine || 'EN EQUIPO', task: sharedTask, teamKind: actor.task.kind || 'sync', team: true
+          });
+        }
+      }
       if (actor.type === 'boss' && actor.task && actor.task.type === 'visit') {
         const tgt = this.actors.get(actor.task.targetKey);
         if (tgt && (actor.task.phase === 'talk' || actor.task.phase === 'go' || actor.mode === 'bossVisit')) return this._partnerInfo(tgt, 'visit');
@@ -462,9 +480,22 @@
         spot: null, activity: null, activityStart: 0, activityTimer: 0,
         idleTimer: 1.4 + r * 3.2, activeKey: null, task: null, def: null, seenActionKey: null,
         nextTaskAt: type === 'boss' ? 4.0 + (desk.x / W) * 4.2 + r * 2.2 : 2.4 + r * 3.0,
-        lastSpot: null, ackUntil: 0,
+        lastSpot: null, ackUntil: 0, order: 0, parentKey: null, teamKey: '', teamTask: '', teamKind: '',
+        enterAt: 0, enterDur: 320,
         deskPapers: 0, archiveQueued: false, paperActionKey: null, paperMeta: null, archivedKey: null
       };
+    }
+
+    _markEnter(actor) {
+      if (!actor || actor.enterAt) return;
+      const seq = this.enterSeq++;
+      actor.enterAt = this.t + (seq % 8) * 55;
+      actor.enterDur = 320;
+    }
+    _actorAppear(actor) {
+      if (!actor || this.reducedMotion || !actor.enterAt) return 1;
+      const p = (this.t - actor.enterAt) / (actor.enterDur || 320);
+      return p <= 0 ? 0 : p >= 1 ? 1 : p;
     }
 
     _isOrderCall() {
@@ -481,6 +512,8 @@
         let bossActor = this.actors.get(bkey);
         if (!bossActor) {
           bossActor = this._newActor(bkey, 'boss', boss.id, boss.name, bossShort, boss.appearance, { x: pod.bossPos.x, y: pod.bossPos.y, laneY: pod.bossPos.laneY }, 8, bossFirst, bossCargo);
+          bossActor.order = pod.index * 1000;
+          this._markEnter(bossActor);
           this.actors.set(bkey, bossActor);
         }
         bossActor.appearance = boss.appearance; bossActor.name = boss.name;
@@ -495,11 +528,18 @@
           let actor = this.actors.get(akey);
           if (!actor) {
             actor = this._newActor(akey, 'agent', a.id, a.name, shortName, a.appearance, { x: pos.x, y: pos.y, laneY: pos.laneY }, layout.nameChars, first, cargo);
+            actor.order = pod.index * 1000 + 10 + pos.index;
+            this._markEnter(actor);
             this.actors.set(akey, actor);
           }
+          actor.order = pod.index * 1000 + 10 + pos.index;
           actor.appearance = a.appearance; actor.name = a.name; actor.firstName = first; actor.cargo = cargo; actor.shortName = shortName; actor.maxChars = layout.nameChars;
           actor.desk = { seat: { x: pos.x, y: pos.y - 6 }, front: { x: pos.x, y: pos.laneY } };
-          actor.def = { type: 'agent', key: akey, id: a.id, agent: a, boss: pod.boss, pod, pos, firstName: first, cargo, shortName, action: a.action && a.action.status === 'running' ? a.action : null, status: a.status };
+          actor.parentKey = a.parentID ? 'agent:' + a.parentID : null;
+          actor.teamKey = a.teamKey || a.rootID || a.id;
+          actor.teamTask = a.teamTask || '';
+          actor.teamKind = a.role === 'subagent' ? 'delegate' : 'team';
+          actor.def = { type: 'agent', key: akey, id: a.id, agent: a, boss: pod.boss, pod, pos, firstName: first, cargo, shortName, action: a.action && a.action.status === 'running' ? a.action : null, status: a.status, team: { key: actor.teamKey, task: actor.teamTask, kind: actor.teamKind } };
           present.add(akey);
         }
       }
@@ -1109,6 +1149,7 @@
       }
       if (!running && actor.deskPapers > 0) this._queueDeskArchive(actor);
 
+      if (actor.task && actor.task.type === 'collab') { this._updateCollabTask(actor, dt, nowSec, layout); return; }
       if (actor.task && actor.task.type === 'archive') { actor.task = null; }
 
       if (actor.task && actor.task.type === 'summon' && !(running && action.kind === 'skill')) {
@@ -1244,8 +1285,152 @@
       }
     }
 
+    _cancelCollabs() {
+      for (const actor of this.actors.values()) {
+        if (actor.task && actor.task.type === 'collab') {
+          if (actor.spot) { if (this.spotsOcc.get(actor.spot.id) === actor.key) this.spotsOcc.delete(actor.spot.id); actor.spot = null; }
+          actor.task = null; actor.activity = null; actor.activityTimer = 0;
+          if (actor.desk) this._syncActorToDesk(actor);
+        }
+      }
+    }
+
+    _collabBusy(actor) {
+      if (!actor || actor.type !== 'agent' || !actor.def || !actor.desk) return true;
+      if (actor.task) return true;
+      if (actor.mode === 'library' || actor.mode === 'bossVisit') return true;
+      return false;
+    }
+
+    _collabCandidates() {
+      const agents = [...this.actors.values()].filter((a) => a.type === 'agent' && a.def && !this._collabBusy(a));
+      const pairs = []; const seen = new Set();
+      const running = (a) => a.def && a.def.action ? 1 : 0;
+      const add = (kind, a, b) => {
+        if (!a || !b || a === b) return;
+        // v13: collaboration needs at least one session actively working (keeps idle offices calm).
+        if (!running(a) && !running(b)) return;
+        const key = a.key < b.key ? a.key + '|' + b.key : b.key + '|' + a.key;
+        if (seen.has(key)) return;
+        seen.add(key);
+        pairs.push({ kind, a, b, key, score: (running(a) + running(b)) * 10 + (kind === 'delegate' ? 4 : 2) });
+      };
+      for (const child of agents) {
+        if (!child.parentKey) continue;
+        const parent = this.actors.get(child.parentKey);
+        if (parent && parent.type === 'agent' && !this._collabBusy(parent)) add('delegate', parent, child);
+      }
+      for (let i = 0; i < agents.length; i++) {
+        for (let j = i + 1; j < agents.length; j++) {
+          const a = agents[i]; const b = agents[j];
+          const aa = a.def.agent || {}; const bb = b.def.agent || {};
+          const differentModel = (aa.model || '') !== (bb.model || '') || (aa.provider || '') !== (bb.provider || '') || (aa.bossID || '') !== (bb.bossID || '');
+          if (!differentModel) continue;
+          const sameRoot = (aa.rootID && bb.rootID && aa.rootID === bb.rootID);
+          if (sameRoot && a.parentKey === b.key || sameRoot && b.parentKey === a.key) continue;
+          add('sync', a, b);
+        }
+      }
+      pairs.sort((x, y) => (y.score - x.score) || (x.key < y.key ? -1 : x.key > y.key ? 1 : 0));
+      return pairs;
+    }
+
+    _startCollabPair(pair, nowSec, layout) {
+      const spots = (layout.zoneData && layout.zoneData.spots ? layout.zoneData.spots : [])
+        .filter((s) => s.zone === 'meeting' && s.pose === 'sit').slice(0, 2);
+      if (spots.length < 2) return false;
+      for (const spot of spots) {
+        const occKey = this.spotsOcc.get(spot.id);
+        if (!occKey) continue;
+        const occ = this.actors.get(occKey);
+        if (occ && occ.task && occ.task.type === 'collab') return false;
+        if (occ) {
+          if (occ.task) return false;
+          this._releaseSpot(occ);
+          if (occ.type === 'agent') { if (!this._sendToDeskWalk(occ, layout, 140)) this._syncActorToDesk(occ); }
+          else { occ.mode = 'toDesk'; this._walkTo(occ, occ.desk.front, layout, 118, true); }
+        }
+      }
+      const a = pair.a; const b = pair.b;
+      const sharedTask = (a.teamTask || b.teamTask || '').slice(0, 56);
+      const task = { type: 'collab', pairKey: pair.key, kind: pair.kind, teamLine: 'EN EQUIPO', label: 'EN EQUIPO', sharedTask, phase: 'go', timer: 0, endAt: nowSec + 5.4 };
+      this._setupCollabActor(a, spots[0], b, task, nowSec, layout);
+      this._setupCollabActor(b, spots[1], a, task, nowSec, layout);
+      this.lastCollab = { key: pair.key, kind: pair.kind, ids: [a.id, b.id], names: [a.firstName, b.firstName], at: nowSec, task: sharedTask };
+      this.collabHistory.push(this.lastCollab);
+      if (this.collabHistory.length > 12) this.collabHistory.shift();
+      return true;
+    }
+
+    _setupCollabActor(actor, spot, partner, baseTask, nowSec, layout) {
+      if (actor.spot) this._releaseSpot(actor);
+      actor.path = [];
+      actor.spot = spot; this.spotsOcc.set(spot.id, actor.key);
+      actor.activity = 'meet'; actor.activityStart = nowSec; actor.activityTimer = 9;
+      actor.facing = 0;
+      actor.task = Object.assign({}, baseTask, { partnerKey: partner.key });
+      const wasDesk = actor.mode === 'desk';
+      actor.mode = 'toSpot';
+      this._walkTo(actor, { x: spot.x, y: spot.y }, layout, 118, wasDesk ? undefined : true);
+    }
+
+    _updateCollabTask(actor, dt, nowSec, layout) {
+      const task = actor.task; if (!task || task.type !== 'collab') return;
+      const partner = this.actors.get(task.partnerKey);
+      if (task.phase === 'go') {
+        if (this._advanceWalk(actor, dt)) {
+          actor.mode = 'atSpot'; actor.pos = { x: actor.spot.x, y: actor.spot.y };
+          actor.facing = partner ? (partner.pos.x >= actor.pos.x ? 1 : -1) : 0;
+          task.phase = 'talk'; task.timer = Math.max(0.6, task.endAt - nowSec);
+          actor.activity = 'meet'; actor.activityStart = nowSec;
+        }
+        return;
+      }
+      if (task.phase === 'talk') {
+        actor.mode = 'atSpot'; actor.activity = 'meet';
+        if (partner && partner.mode === 'atSpot') actor.facing = partner.pos.x >= actor.pos.x ? 1 : -1;
+        if (nowSec >= task.endAt) {
+          if (actor.spot) { if (this.spotsOcc.get(actor.spot.id) === actor.key) this.spotsOcc.delete(actor.spot.id); }
+          actor.spot = null; actor.activity = null;
+          task.phase = 'back';
+          actor.mode = 'toDesk';
+          this._walkTo(actor, actor.desk.front, layout, 112, true);
+        }
+        return;
+      }
+      if (task.phase === 'back') {
+        actor.mode = 'toDesk';
+        if (this._advanceWalk(actor, dt)) {
+          actor.task = null; actor.activity = null; actor.idleTimer = 0.7 + this._rand(actor.key, nowSec + 2.7) * 1.5;
+          this._syncActorToDesk(actor);
+          actor.activeKey = actor.def && actor.def.action ? actor.def.action.key : null;
+        }
+      }
+    }
+
+    _updateCollaboration(dt, nowSec, layout) {
+      if (!this.office) return;
+      if (nowSec < this.nextCollabAt) return;
+      const candidates = this._collabCandidates();
+      if (!candidates.length) { this.nextCollabAt = nowSec + 1.4; return; }
+      const prefer = this.collabTurn % 2 === 0 ? 'delegate' : 'sync';
+      const preferred = candidates.filter((p) => p.kind === prefer);
+      const pool = preferred.length ? preferred : candidates;
+      // top score with deterministic rotation among equals
+      const topScore = pool[0].score;
+      const top = pool.filter((p) => p.score === topScore);
+      const pick = top[Math.floor(this._rand('collab:' + this.collabSeq, this.collabSeq * 1.37) * top.length) % top.length];
+      if (this._startCollabPair(pick, nowSec, layout)) {
+        this.collabSeq += 1; this.collabTurn += 1;
+        this.nextCollabAt = nowSec + 5.4;
+      } else {
+        this.nextCollabAt = nowSec + 1.4;
+      }
+    }
+
     _updateDirector(dt, nowSec, tMs, layout) {
       this._detectDelegations(nowSec, layout);
+      this._updateCollaboration(dt, nowSec, layout);
       for (const actor of [...this.actors.values()]) {
         if (!actor.def) continue;
         if (actor.type === 'agent') this._updateAgent(actor, dt, nowSec, tMs, layout);
@@ -1289,8 +1474,11 @@
       this._drawAmbient(ctx, th, t, office, layout);
       this._drawSkillOverlay(ctx, th, t, office, layout);
       this._resetLabels(model, layout);
+      this._labelDefer = true;
       this._drawPods(ctx, th, t, office, layout, model);
       this._drawOverlayLayer(ctx, th, t, office, layout, office.id ? this.t / 1000 : 0);
+      this._flushLabels(ctx);
+      this._labelDefer = false;
       this._drawTint(ctx, th, office, layout, model);
       ctx.restore();
     }
@@ -1647,6 +1835,7 @@
 
     _resetLabels(model, layout) {
       this._labelBusy = [];
+      this._labelQueue = []; this._labelSprites = []; this._labelDefer = false; this._labelOrder = 0;
       const signs = [];
       if (model && model.zones && OM.ZONE_LABELS) {
         for (const [key, r] of Object.entries(model.zones)) {
@@ -1668,6 +1857,45 @@
       }
       return true;
     }
+    _rectsOverlap(a, b) { return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y; }
+    _trackSprite(owner, x, baseline) {
+      if (!this._labelDefer || !owner) return;
+      const bx = Math.round(x); const by = Math.round(baseline);
+      this._labelSprites.push({ x: bx - 17, y: by - 60, w: 34, h: 68, key: owner });
+    }
+    _labelPriority(o, fallback) { return o && o.priority !== undefined ? o.priority : (o && o.force ? Math.max(4, fallback) : fallback); }
+    _flushLabels(ctx) {
+      const queue = this._labelQueue.slice(); this._labelQueue = [];
+      const placed = this._labelBusy; const debug = []; let rejected = 0;
+      queue.sort((a, b) => (b.priority - a.priority) || (a.order - b.order));
+      const fits = (r, req) => {
+        const allowOverlap = req.force && req.kind === 'badge';
+        if (allowOverlap) return true;
+        for (const b of placed) { if (this._rectsOverlap(r, b)) return false; }
+        for (const sp of this._labelSprites) {
+          if (sp.key && sp.key === req.owner) continue;
+          if (this._rectsOverlap(r, sp)) return false;
+        }
+        return true;
+      };
+      for (const req of queue) {
+        let chosen = req;
+        if (req.kind === 'bubble' && req.tries && req.tries.length) {
+          chosen = null;
+          for (const tr of req.tries) {
+            if (fits(tr.rect, req)) { chosen = Object.assign({}, req, { rect: tr.rect, bx: tr.bx, bottomY: tr.bottomY }); break; }
+          }
+          if (!chosen) { rejected += 1; continue; }
+        } else if (!fits(req.rect, req)) { rejected += 1; continue; }
+        const r = chosen.rect;
+        if (chosen.kind === 'name') SP.drawNameTagClamped(ctx, chosen.x, chosen.y, chosen.str, chosen.drawOpts);
+        else if (chosen.kind === 'bubble') SP.drawBubble(ctx, chosen.lines, chosen.bx + chosen.w / 2, chosen.bottomY, chosen.drawOpts);
+        else SP.drawBadge(ctx, chosen.str, chosen.bx, chosen.by, Object.assign({}, chosen.drawOpts, { align: 'left', width: chosen.w, height: chosen.h }));
+        placed.push(r);
+        debug.push({ text: chosen.text, x: r.x, y: r.y, w: r.w, h: r.h, priority: chosen.priority, owner: chosen.owner || '', kind: chosen.kind, forced: Boolean(chosen.force) });
+      }
+      this.lastLabelDebug = { labels: debug, rejected, sprites: this._labelSprites.slice() };
+    }
     _drawNameSmart(ctx, x, y, text, opts) {
       const o = opts || {}; const scale = o.scale || 2; const maxChars = o.maxChars || 9;
       const str = PF.truncate(text, maxChars);
@@ -1676,7 +1904,13 @@
       const minX = o.minX === undefined ? 14 : o.minX; const maxX = o.maxX === undefined ? W - 14 : o.maxX;
       const bx = Math.max(minX, Math.min(maxX - w, Math.round(x - w / 2))); const by = Math.round(y);
       const rect = { x: bx, y: by, w, h };
-      if (!o.force && !this._labelFits(rect.x, rect.y, rect.w, rect.h)) return false;
+      const priority = this._labelPriority(o, 1); const force = Boolean(o.force); const owner = o.owner || '';
+      if (this._labelDefer) {
+        const drawOpts = Object.assign({}, o); delete drawOpts.force; delete drawOpts.priority; delete drawOpts.owner;
+        this._labelQueue.push({ kind: 'name', text: str, x, y, str, drawOpts, rect, priority, force, owner, order: this._labelOrder++ });
+        return true;
+      }
+      if (!force && !this._labelFits(rect.x, rect.y, rect.w, rect.h)) return false;
       this._labelBusy.push(rect);
       SP.drawNameTagClamped(ctx, x, y, str, o);
       return true;
@@ -1688,14 +1922,27 @@
       const padX = o.padX === undefined ? 4 * scale : o.padX; const padY = o.padY === undefined ? 3 * scale : o.padY;
       const w = Math.max(maxW + padX * 2 + (o.accent ? 2 * scale : 0), o.minWidth || 18 * scale);
       const h = lines.length * 9 * scale + padY * 2 - scale;
-      const bx = Math.max(10, Math.min(W - 10 - w, Math.round(cx - w / 2)));
-      const by = Math.round(bottomY) - h;
-      const rect = { x: bx, y: by, w, h };
-      const force = Boolean(o.force);
-      const drawOpts = Object.assign({}, o); delete drawOpts.force;
+      const makeTry = (tr) => {
+        let bx;
+        if (tr.right !== undefined) bx = Math.round(tr.right - w);
+        else if (tr.x !== undefined) bx = Math.round(tr.x);
+        else bx = Math.round((tr.cx !== undefined ? tr.cx : cx) - w / 2);
+        bx = Math.max(10, Math.min(W - 10 - w, bx));
+        const by = Math.round(tr.bottomY !== undefined ? tr.bottomY : bottomY) - h;
+        return { bx, bottomY: by + h, rect: { x: bx, y: by, w, h } };
+      };
+      const tries = (Array.isArray(o.tries) && o.tries.length ? o.tries : [{ cx, bottomY }]).map(makeTry);
+      const first = tries[0];
+      const rect = first.rect;
+      const force = Boolean(o.force); const priority = this._labelPriority(o, 2); const owner = o.owner || '';
+      const drawOpts = Object.assign({}, o); delete drawOpts.force; delete drawOpts.priority; delete drawOpts.owner; delete drawOpts.tries;
+      if (this._labelDefer) {
+        this._labelQueue.push({ kind: 'bubble', text: lines.join(' '), lines, bx: first.bx, bottomY: first.bottomY, w, drawOpts, rect, tries, priority, force, owner, order: this._labelOrder++ });
+        return true;
+      }
       if (!force && !this._labelFits(rect.x, rect.y, rect.w, rect.h)) return false;
       this._labelBusy.push(rect);
-      SP.drawBubble(ctx, lines, bx + w / 2, bottomY, drawOpts);
+      SP.drawBubble(ctx, lines, first.bx + w / 2, first.bottomY, drawOpts);
       return true;
     }
     _drawBadgeSmart(ctx, text, x, y, opts) {
@@ -1708,8 +1955,12 @@
       if (o.align === 'center') bx = Math.round(x - w / 2); else if (o.align === 'right') bx = Math.round(x - w);
       bx = Math.max(10, Math.min(W - 10 - w, bx)); const by = Math.max(10, Math.round(y));
       const rect = { x: bx, y: by, w, h };
-      const force = Boolean(o.force);
-      const drawOpts = Object.assign({}, o); delete drawOpts.force;
+      const force = Boolean(o.force); const priority = this._labelPriority(o, 2); const owner = o.owner || '';
+      const drawOpts = Object.assign({}, o); delete drawOpts.force; delete drawOpts.priority; delete drawOpts.owner;
+      if (this._labelDefer) {
+        this._labelQueue.push({ kind: 'badge', text: str, str, bx, by, w, h, drawOpts, rect, priority, force, owner, order: this._labelOrder++ });
+        return true;
+      }
       if (!force && !this._labelFits(rect.x, rect.y, rect.w, rect.h)) return false;
       this._labelBusy.push(rect);
       SP.drawBadge(ctx, str, bx, by, Object.assign(drawOpts, { align: 'left', width: w, height: h }));
@@ -1790,10 +2041,12 @@
       const pushY = Math.round(y + 1);
       c.pusherPos = { x: pushX, y: pushY };
       SP.drawPaperCart(ctx, x, y, th, count, { t, flip: dir > 0 });
+      this._trackSprite('cart', x, y);
       SP.drawCharacter(ctx, pushX, pushY, attendant.appearance, {
         t, seed: 2.3, walking: moving, facing: dir,
         pose: 'point', talking: c.phase === 'unload'
       });
+      this._trackSprite('cart-attendant', pushX, pushY);
       const filing = c.phase === 'unload';
       if (filing) {
         const a = layout.zoneData.archive;
@@ -1806,16 +2059,16 @@
       }
       if (this.labels) {
         this._drawNameSmart(ctx, pushX, pushY + 2, PF.truncate(String(attendant.name || 'PASANTE').toUpperCase(), 8), {
-          accent: '#3f8fb0', bg: '#e9f2ff', maxChars: 8, minX: 14, maxX: W - 14
+          accent: '#3f8fb0', bg: '#e9f2ff', maxChars: 8, minX: 14, maxX: W - 14, priority: 2, owner: 'cart-attendant'
         });
         // Only show payload / filing state (cart itself is a visual pasante resource).
         if (filing) {
           this._drawBadgeSmart(ctx, 'ARCHIVANDO', x, y - 58, {
-            align: 'center', bg: '#2a3444', border: '#5f7590', color: '#e6f0fa', accent: '#e0b25c', scale: 2, maxChars: 12, padX: 3, padY: 1
+            align: 'center', bg: '#2a3444', border: '#5f7590', color: '#e6f0fa', accent: '#e0b25c', scale: 2, maxChars: 12, padX: 3, padY: 1, priority: 3, owner: 'cart'
           });
         } else if (count > 0) {
           this._drawBadgeSmart(ctx, 'PAPELES ' + count, x, y - 58, {
-            align: 'center', bg: '#fff7e0', border: '#6b5b4a', color: '#2b1c14', accent: '#e0b25c', scale: 2, maxChars: 12, padX: 3, padY: 1
+            align: 'center', bg: '#fff7e0', border: '#6b5b4a', color: '#2b1c14', accent: '#e0b25c', scale: 2, maxChars: 12, padX: 3, padY: 1, priority: 3, owner: 'cart'
           });
         }
       }
@@ -1844,14 +2097,20 @@
         SP.drawPodRug(ctx, pod.rugX0 !== undefined ? pod.rugX0 : pod.x0 + 2, pod.y0, pod.rugX1 !== undefined ? pod.rugX1 : pod.x1 - 2, pod.rugBottom || pod.y1, accent, th);
         this._drawPodDecor(ctx, th, t, pod);
         const bp = pod.bossPos;
-        const bossActor = this.actors.get('boss:' + pod.boss.id);
+        const bkey = 'boss:' + pod.boss.id;
+        const bossActor = this.actors.get(bkey);
         const bossAtDesk = bossActor && bossActor.mode === 'desk';
         const bossHalf = (pod.x1 - pod.x0) >= 190 ? 68 : 62;
         SP.drawChairBack(ctx, bp.x, bp.y - 6, accent, true);
         if (bossAtDesk && bossHover) this._drawRing(ctx, bp.x, bp.y + 2, t, accent);
-        if (bossAtDesk && pod.boss.appearance) {
+        const bossAp = bossActor ? this._actorAppear(bossActor) : 1;
+        if (bossAtDesk && pod.boss.appearance && bossAp > 0) {
           const phoneTask = bossActor.task && bossActor.task.type === 'phone' && bossActor.task.phase === 'talk';
-          SP.drawCharacter(ctx, bp.x, bp.y - 6, pod.boss.appearance, { t, seed: pod.index * 0.3 + 0.2, pose: phoneTask ? 'phone' : '', talking: Boolean(phoneTask), selected: bossHover });
+          ctx.save();
+          if (bossAp < 1) ctx.globalAlpha = 0.25 + 0.75 * bossAp;
+          SP.drawCharacter(ctx, bp.x, bp.y - 6 + Math.round((1 - bossAp) * 6), pod.boss.appearance, { t, seed: pod.index * 0.3 + 0.2, pose: phoneTask ? 'phone' : '', talking: Boolean(phoneTask), selected: bossHover });
+          ctx.restore();
+          this._trackSprite(bkey, bp.x, bp.y - 6);
           if (!phoneTask && pod.boss.activeAgents > 0 && !this.reducedMotion) SP.drawSparkle(ctx, bp.x + 16, bp.y - 48, t, pod.index, ['#ffe06a', '#fff3c4']);
         }
         SP.drawBossDesk(ctx, bp.x, bp.y, th, accent, { model: pod.boss.name, t, seed: pod.index + 2, half: bossHalf });
@@ -1859,12 +2118,12 @@
         if (phoneTask) {
           SP.drawPhone(ctx, bp.x + 34, bp.y - 8, t, { ringing: true });
           SP.drawRingWaves(ctx, bp.x + 34, bp.y - 15, t);
-          if (this.labels) this._drawBubbleSmart(ctx, [bossActor.task.label], bp.x, bp.y - 52, { border: th.bubbleBorder, bg: th.bubbleBg, ink: th.bubbleInk, scale: 2, accent });
+          if (this.labels) this._drawBubbleSmart(ctx, [bossActor.task.label], bp.x, bp.y - 52, { border: th.bubbleBorder, bg: th.bubbleBg, ink: th.bubbleInk, scale: 2, accent, priority: 5, owner: bkey });
         } else if (bossAtDesk && orderCall) {
           SP.drawPhone(ctx, bp.x + 34, bp.y - 8, t, { ringing: true });
           SP.drawRingWaves(ctx, bp.x + 34, bp.y - 15, t);
         }
-        if (this.labels && bossAtDesk) this._drawNameSmart(ctx, bp.x, bp.y + 20, PF.truncate(String(bossFirst).toUpperCase(), 8), { accent, bg: '#fff3d6', maxChars: 8, force: bossHover });
+        if (this.labels && bossAtDesk && bossAp >= 0.6) this._drawNameSmart(ctx, bp.x, bp.y + 20, PF.truncate(String(bossFirst).toUpperCase(), 8), { accent, bg: '#fff3d6', maxChars: 8, force: bossHover, priority: 5, owner: bkey });
         if (bossAtDesk && pod.boss.totalAgents > 0) {
           const bw = 60; const bx = bp.x - bw / 2; const by = bp.y + (this.labels ? 40 : 20);
           SP.rect(ctx, bx - 1, by - 1, bw + 2, 6, '#2a201a'); SP.rect(ctx, bx, by, bw, 4, '#4b3a30');
@@ -1883,23 +2142,30 @@
           const shortName = PF.truncate(String(first).toUpperCase(), layout.nameChars);
           SP.drawChairBack(ctx, pos.x, pos.y - 6, accent, false);
           if (atDesk && selected) this._drawRing(ctx, pos.x, pos.y + 2, t, accent);
-          if (atDesk && a.appearance) {
+          const ap = actor ? this._actorAppear(actor) : 1;
+          const akey = 'agent:' + a.id;
+          if (atDesk && a.appearance && ap > 0) {
             const kind = a.action && a.action.status === 'running' ? a.action.kind : null;
-            SP.drawCharacter(ctx, pos.x, pos.y - 6, a.appearance, {
+            ctx.save();
+            if (ap < 1) ctx.globalAlpha = 0.25 + 0.75 * ap;
+            SP.drawCharacter(ctx, pos.x, pos.y - 6 + Math.round((1 - ap) * 6), a.appearance, {
               t, seed: (pos.index + 1) * 0.37 + pod.index * 0.11, selected,
               talking: kind === 'speak', handUp: kind === 'write' && actor && actor.task && actor.task.type === 'archive' ? 'right' : null
             });
+            ctx.restore();
+            this._trackSprite(akey, pos.x, pos.y - 6);
           }
           SP.drawDesk(ctx, pos.x, pos.y, th, { type: 'agent', accent, seed: (a.appearance && a.appearance.seed) || pos.index, t });
           const paperCount = actor ? (actor.deskPapers || 0) : 0;
           if (paperCount > 0) {
             const sx = pos.x + 38; const sy = pos.y + 2;
             SP.drawPaperStack(ctx, sx, sy, th, paperCount, { t });
-            if (this.labels) this._drawBadgeSmart(ctx, 'x' + paperCount, sx, sy - 8, { align: 'center', bg: '#fff7e0', border: '#6b5b4a', color: '#2b1c14', scale: 1, maxChars: 4, padX: 2, padY: 1 });
+            if (this.labels) this._drawBadgeSmart(ctx, 'x' + paperCount, sx, sy - 8, { align: 'center', bg: '#fff7e0', border: '#6b5b4a', color: '#2b1c14', scale: 1, maxChars: 4, padX: 2, padY: 1, priority: 2, owner: akey });
           }
-          if (this.labels && atDesk) {
+          if (this.labels && atDesk && ap >= 0.6) {
             const isSel = this.selectedId === a.id;
-            this._drawNameSmart(ctx, pos.x, pos.y + 13, shortName, { accent, maxChars: layout.nameChars, bg: isSel ? '#ffe9a8' : '#f8ead0', force: isSel || hovered });
+            const running = a.action && a.action.status === 'running';
+            this._drawNameSmart(ctx, pos.x, pos.y + 13, shortName, { accent, maxChars: layout.nameChars, bg: isSel ? '#ffe9a8' : '#f8ead0', force: isSel || hovered, priority: isSel || hovered ? 4 : (running ? 3 : 1), owner: akey });
           }
           if (atDesk && a.action && a.action.status === 'running') {
             const action = a.action;
@@ -1908,17 +2174,17 @@
             }
             if (action.kind === 'think') {
               const dots = '.'.repeat(1 + (Math.floor(t / 420) % 3));
-              if (this.labels) this._drawBubbleSmart(ctx, [dots], pos.x, pos.y - 52, { border: th.bubbleBorder, bg: th.bubbleBg, ink: th.bubbleInk, scale: 2, minWidth: 60 });
+              if (this.labels) this._drawBubbleSmart(ctx, [dots], pos.x, pos.y - 52, { border: th.bubbleBorder, bg: th.bubbleBg, ink: th.bubbleInk, scale: 2, minWidth: 60, priority: 2, owner: akey });
             } else if (action.kind === 'speak' && this.labels) {
-              this._drawBubbleSmart(ctx, [PF.truncate(action.line || 'RESPONDE', 12)], pos.x, pos.y - 52, { border: th.bubbleBorder, bg: th.bubbleBg, ink: th.bubbleInk, scale: 2, accent });
+              this._drawBubbleSmart(ctx, [PF.truncate(action.line || 'RESPONDE', 12)], pos.x, pos.y - 52, { border: th.bubbleBorder, bg: th.bubbleBg, ink: th.bubbleInk, scale: 2, accent, priority: 3, owner: akey });
             } else if (action.kind === 'error') {
-              this._drawBadgeSmart(ctx, 'ERROR', pos.x, pos.y - 50, { align: 'center', bg: '#e0645a', border: '#3a1b18', color: '#fff7e6', scale: 2, maxChars: 5 });
+              this._drawBadgeSmart(ctx, 'ERROR', pos.x, pos.y - 50, { align: 'center', bg: '#e0645a', border: '#3a1b18', color: '#fff7e6', scale: 2, maxChars: 5, priority: 3, owner: akey });
             }
           }
           const sub = `${a.model}${a.provider ? ' · ' + a.provider : ''} · tokens ${fmtTok(a.tokens)} · sesión ${String(a.sessionID).slice(-8)}`;
           this.hitboxes.push({ type: 'agent', id: a.id, x: pos.x - 36, y: pos.y - 58, w: 72, h: 90, label: first + ' - ' + cargo, detail: a.action && a.action.status === 'running' ? a.action.line : 'Descansando', sub });
         }
-        if (pod.hidden > 0) this._drawBadgeSmart(ctx, '+' + pod.hidden + ' AGENTES', pod.cx, (pod.rugBottom || pod.y1) - 22, { align: 'center', bg: th.rugDark, border: '#2a201a', color: '#ffe9b0', accent, scale: 2, maxChars: 11, padX: 4, padY: 2 });
+        if (pod.hidden > 0) this._drawBadgeSmart(ctx, '+' + pod.hidden + ' AGENTES', pod.cx, (pod.rugBottom || pod.y1) - 22, { align: 'center', bg: th.rugDark, border: '#2a201a', color: '#ffe9b0', accent, scale: 2, maxChars: 11, padX: 4, padY: 2, priority: 3, owner: 'pod:' + pod.index });
       }
       // operator robot at its own terminal desk (outside the archive)
       const op = layout.zoneData.operator;
@@ -1929,10 +2195,11 @@
         if (opHover) this._drawRing(ctx, op.x, op.y + 2, t, '#5fe3ff');
         SP.drawCharacter(ctx, op.x, op.y - 6, (office.staff && office.staff.operator) || { role: 'operator', accent: '#3fa7d6' }, { t, seed: 0.9, selected: opHover, talking: this.t / 1000 < (this._robotAckUntil || 0) });
         SP.drawDesk(ctx, op.x, op.y, th, { type: 'operator', accent: '#3fa7d6', seed: 9, t });
-        if (this.labels) this._drawNameSmart(ctx, op.x, op.y + 13, PF.truncate(String(opName).toUpperCase(), 7), { accent: '#5fe3ff', bg: '#dff5ff', maxChars: 7 });
+        this._trackSprite('operator', op.x, op.y - 6);
+        if (this.labels) this._drawNameSmart(ctx, op.x, op.y + 13, PF.truncate(String(opName).toUpperCase(), 7), { accent: '#5fe3ff', bg: '#dff5ff', maxChars: 7, priority: 2, owner: 'operator' });
         this.hitboxes.push({ type: 'operator', id: 'operator', x: op.x - 38, y: op.y - 62, w: 76, h: 92, label: opName + ' - Operador', detail: 'Atiende el terminal en su escritorio', sub: 'Operador robot · escritorio terminal' });
       }
-      if (layout.hiddenAgents > 0) this._drawBadgeSmart(ctx, '+' + layout.hiddenAgents + ' EN OTRA SALA', 600, H - 16, { align: 'center', bg: '#2b211c', border: '#f2c14e', color: '#ffe9b0', scale: 2, maxChars: 17, padX: 5, padY: 2, force: true });
+      if (layout.hiddenAgents > 0) this._drawBadgeSmart(ctx, '+' + layout.hiddenAgents + ' EN OTRA SALA', 600, H - 16, { align: 'center', bg: '#2b211c', border: '#f2c14e', color: '#ffe9b0', scale: 2, maxChars: 17, padX: 5, padY: 2, force: true, priority: 5, owner: 'layout' });
     }
 
     _actionProgress(action) {
@@ -1978,16 +2245,72 @@
       return map;
     }
 
+    _drawTeamLinks(ctx, th, t) {
+      const drawn = new Set();
+      for (const actor of this.actors.values()) {
+        const task = actor.task;
+        if (!task || task.type !== 'collab') continue;
+        if (drawn.has(task.pairKey)) continue;
+        const partner = this.actors.get(task.partnerKey);
+        if (!partner || partner.mode === 'desk') continue;
+        drawn.add(task.pairKey);
+        const x1 = Math.round(actor.pos.x); const y1 = Math.round(actor.pos.y) - 30;
+        const x2 = Math.round(partner.pos.x); const y2 = Math.round(partner.pos.y) - 30;
+        const dx = x2 - x1; const dy = y2 - y1; const len = Math.hypot(dx, dy);
+        if (len < 8) continue;
+        const steps = Math.max(1, Math.floor(len / 8));
+        const shift = this.reducedMotion ? 0 : Math.floor(t / 110) % 2;
+        for (let i = 1; i < steps; i++) {
+          const k = i / steps;
+          const px = Math.round(x1 + dx * k); const py = Math.round(y1 + dy * k);
+          const col = (i + shift) % 2 === 0 ? '#63b3ed' : '#ffe06a';
+          SP.rect(ctx, px - 1, py - 1, 3, 3, SP.rgba(col, 0.85));
+          SP.rect(ctx, px, py, 1, 1, '#fff7e2');
+        }
+        const mx = Math.round((x1 + x2) / 2); const my = Math.round((y1 + y2) / 2) - 2;
+        SP.rect(ctx, mx - 5, my - 4, 10, 8, SP.OUTLINE);
+        SP.rect(ctx, mx - 4, my - 3, 8, 6, task.kind === 'delegate' ? '#f2c14e' : '#63b3ed');
+        SP.rect(ctx, mx - 2, my - 1, 4, 2, '#fff7e2');
+      }
+    }
+
+    _drawTeamBubbles(ctx, th, t) {
+      const done = new Set();
+      for (const actor of this.actors.values()) {
+        const task = actor.task;
+        if (!task || task.type !== 'collab' || task.phase !== 'talk' || done.has(task.pairKey)) continue;
+        const partner = this.actors.get(task.partnerKey);
+        if (!partner || partner.mode !== 'atSpot') continue;
+        done.add(task.pairKey);
+        const mx = Math.round((actor.pos.x + partner.pos.x) / 2);
+        const baseY = Math.min(actor.pos.y, partner.pos.y);
+        const zone = this.layout && this.layout.model && this.layout.model.zones ? this.layout.model.zones.meeting : null;
+        const tries = [
+          { cx: mx, bottomY: baseY - 66 },
+          zone ? { right: zone.x + zone.w - 12, bottomY: baseY - 66 } : { cx: mx + 64, bottomY: baseY - 66 },
+          zone ? { cx: mx + 48, bottomY: baseY - 66 } : { cx: mx, bottomY: baseY - 92 },
+          { cx: mx, bottomY: baseY + 54 }
+        ];
+        if (zone && zone.y > 132) tries.push({ cx: zone.x + zone.w / 2, bottomY: zone.y - 4 });
+        this._drawBubbleSmart(ctx, [task.teamLine || 'EN EQUIPO'], mx, baseY - 66, {
+          border: th.bubbleBorder, bg: th.bubbleBg, ink: th.bubbleInk, scale: 2, maxChars: 14,
+          accent: '#63b3ed', priority: 4, owner: 'team:' + task.pairKey, minWidth: 0, tries
+        });
+      }
+    }
+
     _drawOverlayLayer(ctx, th, t, office, layout, nowSec) {
       const entries = [];
-      for (const actor of this.actors.values()) if (actor.mode !== 'desk') entries.push({ y: actor.pos.y, kind: 'actor', actor });
+      for (const actor of this.actors.values()) if (actor.mode !== 'desk') entries.push({ y: actor.pos.y, order: actor.order || 0, kind: 'actor', key: actor.key, actor });
       const lib = this._librarianView(layout);
-      if (lib) entries.push({ y: lib.y + 2, kind: 'librarian', lib });
-      for (const it of this.interns) entries.push({ y: it.pos.y, kind: 'intern', intern: it });
-      if (this.paperCart) entries.push({ y: this.paperCart.pos ? this.paperCart.pos.y : this.paperCart.y, kind: 'cart' });
-      entries.sort((a, b) => a.y - b.y);
+      if (lib) entries.push({ y: lib.y + 2, order: 500000, kind: 'librarian', key: 'librarian', lib });
+      for (let i = 0; i < this.interns.length; i++) entries.push({ y: this.interns[i].pos.y, order: 600000 + i, kind: 'intern', key: 'intern:' + i, intern: this.interns[i] });
+      if (this.paperCart) entries.push({ y: this.paperCart.pos ? this.paperCart.pos.y : this.paperCart.y, order: 590000, kind: 'cart', key: 'cart', cart: this.paperCart });
+      entries.sort((a, b) => (a.y - b.y) || (a.order - b.order) || (a.key < b.key ? -1 : a.key > b.key ? 1 : 0));
       const pairLines = this._pairDialogues(nowSec);
       this._pairMap = pairLines;
+      this._drawTeamLinks(ctx, th, t);
+      this._drawTeamBubbles(ctx, th, t);
       for (const e of entries) {
         if (e.kind === 'actor') this._drawWanderActor(ctx, th, t, e.actor, nowSec, layout, lib, pairLines.get(e.actor.key) || null);
         else if (e.kind === 'librarian') this._drawLibrarian(ctx, th, t, office, lib);
@@ -2009,6 +2332,7 @@
       if (lib.reader) {
         const reader = lib.reader; const task = reader.task;
         SP.drawCharacter(ctx, lib.x, lib.y, app, { t, seed: 0.6, pose: 'hold', talking: lib.handoff, facing: lib.facing || -1 });
+        this._trackSprite('librarian', lib.x, lib.y);
         if (lib.handoff) {
           const mx = (reader.pos.x + lib.x) / 2;
           SP.drawSkillBook(ctx, mx, reader.pos.y - 24, t, ['#3f7cac', '#c2911f', '#4f9d69'][(task.slot ? task.slot.slot : 0) % 3]);
@@ -2017,7 +2341,8 @@
       } else {
         const bob = Math.sin(t / 800 + 0.6) > 0.86 ? -1 : 0;
         SP.drawCharacter(ctx, lib.x, lib.y + bob, app, { t, seed: 0.6, selected: this._hoverKey === 'librarian' });
-        if (this.labels) this._drawNameSmart(ctx, lib.x, lib.y + 2, PF.truncate(String(libName).toUpperCase(), 8), { accent: '#f2c14e', bg: '#fff3d6', maxChars: 8 });
+        this._trackSprite('librarian', lib.x, lib.y + bob);
+        if (this.labels) this._drawNameSmart(ctx, lib.x, lib.y + 2, PF.truncate(String(libName).toUpperCase(), 8), { accent: '#f2c14e', bg: '#fff3d6', maxChars: 8, priority: 2, owner: 'librarian' });
       }
       this.hitboxes.push({ type: 'librarian', id: 'librarian', x: lib.x - 20, y: lib.y - 54, w: 40, h: 66, label: libName + ' - Bibliotecaria', detail: 'Guarda las skills que usa el equipo', sub: 'Biblioteca · skills recientes' });
     }
@@ -2033,7 +2358,15 @@
       const task = actor.task;
       const baseY = y + 2 + ((actor.spot && actor.spot.tagDy) || 0);
 
-      if (actor.task && actor.task.type === 'archive') {
+      const collab = actor.task && actor.task.type === 'collab' ? actor.task : null;
+      if (collab) {
+        if (collab.phase === 'go' || collab.phase === 'back') opts.walking = true;
+        else {
+          opts.sitting = Boolean(actor.spot && actor.spot.pose === 'sit');
+          opts.talking = true; opts.pose = '';
+        }
+        if (collab.phase === 'talk') { opts.walking = false; }
+      } else if (actor.task && actor.task.type === 'archive') {
         if (task.phase === 'go' || task.phase === 'back') opts.walking = true;
         else if (task.phase === 'file') { opts.pose = 'hold'; opts.facing = 0; showPaper = true; bubbleText = 'GUARDANDO'; bubbleAccent = '#7d5fd6'; }
         else opts.walking = true;
@@ -2063,7 +2396,7 @@
         else if (act === 'stretch') { const el = nowSec - actor.activityStart; opts.pose = el < 1.3 ? 'stretch' : ''; if (el < 1.3) opts.talking = true; if (el < 1.6) bubbleText = 'AAAH'; }
         else if (act === 'phone') { opts.pose = 'phone'; showPhone = true; drawX = x + Math.sin(t / 480 + actor.seed) * 5; }
         else if (act === 'game') { opts.pose = Math.floor(t / 280 + actor.seed) % 2 === 0 ? 'wave' : 'point'; opts.talking = true; showGame = true; bubbleText = Math.floor(t / 1400 + actor.seed) % 3 === 0 ? 'GOL!' : 'GG'; }
-        else if (act === 'meet') { opts.talking = true; opts.pose = 'point'; bubbleText = pairLine || CHAT_LINES[Math.floor(this._rand(actor.key, Math.floor(nowSec / 2.5) + 5) * CHAT_LINES.length) % CHAT_LINES.length]; bubbleAccent = '#4a6fc2'; }
+        else if (act === 'meet' && !collab) { opts.talking = true; opts.pose = 'point'; bubbleText = pairLine || CHAT_LINES[Math.floor(this._rand(actor.key, Math.floor(nowSec / 2.5) + 5) * CHAT_LINES.length) % CHAT_LINES.length]; bubbleAccent = '#4a6fc2'; }
         else if (act === 'gaze') { opts.pose = 'gaze'; bubbleText = '.'.repeat(1 + (Math.floor(t / 500) % 3)); }
         if (!bubbleText && pairLine && !showZzz) { opts.talking = true; bubbleText = pairLine; }
       }
@@ -2071,6 +2404,7 @@
 
       if (selected || (actor.type === 'boss' && hovered)) this._drawRing(ctx, Math.round(drawX), Math.round(y) + 2, t, actor.type === 'boss' ? bossAccent(def.boss) : (actor.appearance && (actor.appearance.accent || actor.appearance.shirt)) || '#ffe06a');
       SP.drawCharacter(ctx, Math.round(drawX), Math.round(y), actor.appearance, opts);
+      this._trackSprite(actor.key, Math.round(drawX), Math.round(y));
       if (showBook) SP.drawOpenBook(ctx, Math.round(drawX), y - 23, t, bubbleAccent || '#c0504d');
       if (showMug) SP.drawMug(ctx, Math.round(drawX) + 10, y - 18, '#e8e1d1', t);
       if (showCan) { const dir = (actor.facing || 0) < 0 ? -1 : 1; SP.drawWateringCan(ctx, Math.round(drawX) + dir * 22, y - 14, t); }
@@ -2091,15 +2425,19 @@
         if (bubbleText) {
           const lift = (actor.spot && actor.spot.pose === 'sit') ? 2 : 0;
           const force = selected || bossTalk || Boolean(actor.ackUntil && nowSec < actor.ackUntil);
+          const bubblePriority = (bossTalk || actor.type === 'boss') ? 5 : (selected ? 4 : (collab ? 4 : (actor.def && actor.def.action ? 3 : 2)));
           this._drawBubbleSmart(ctx, PF.truncate(bubbleText, 14), Math.round(drawX), y - (bossTalk ? 46 : (actor.ackUntil && nowSec < actor.ackUntil ? 46 : 44)) - lift, {
             border: th.bubbleBorder, bg: th.bubbleBg, ink: th.bubbleInk, scale: 2, maxChars: 14, force,
-            accent: bubbleAccent || (actor.type === 'boss' ? bossAccent(def.boss) : null)
+            accent: bubbleAccent || (actor.type === 'boss' ? bossAccent(def.boss) : null),
+            priority: bubblePriority, owner: actor.key
           });
         }
         const tagY = bossTalk ? y - 86 : baseY;
+        const namePriority = actor.type === 'boss' ? 5 : (selected ? 4 : (collab ? 4 : (actor.def && actor.def.action ? 3 : 1)));
         this._drawNameSmart(ctx, Math.round(drawX), tagY, actor.shortName, {
           accent: actor.type === 'boss' ? bossAccent(def.boss) : (actor.appearance && (actor.appearance.accent || actor.appearance.shirt)),
-          bg: selected ? '#ffe9a8' : '#fff3d6', maxChars: Math.max(actor.maxChars || 8, 6), minX: 14, maxX: W - 14, force: selected || actor.type === 'boss'
+          bg: selected ? '#ffe9a8' : '#fff3d6', maxChars: Math.max(actor.maxChars || 8, 6), minX: 14, maxX: W - 14, force: selected || actor.type === 'boss',
+          priority: namePriority, owner: actor.key
         });
       }
       if (actor.type === 'agent' || actor.type === 'boss') {
@@ -2129,6 +2467,7 @@
         t, seed: it.seed, walking, facing: it.facing || 1,
         pose: walking ? 'carry' : (filing ? 'hold' : 'point'), talking: handoff
       });
+      this._trackSprite('intern:' + it.key, Math.round(it.pos.x), Math.round(it.pos.y));
       if (it.hasCart) {
         SP.drawPaperCart(ctx, Math.round(it.pos.x - (it.facing || 1) * 16), Math.round(it.pos.y), th, Math.max(0, remaining), { t, flip: (it.facing || 1) < 0 });
       }
@@ -2146,12 +2485,14 @@
         }
       }
       if (this.labels && it.phase !== 'leave') {
-        this._drawNameSmart(ctx, Math.round(it.pos.x), Math.round(it.pos.y) + 2, PF.truncate(String(it.name || 'PASANTE').toUpperCase(), 8), { accent: item ? item.color : '#63b3ed', bg: '#e9f2ff', maxChars: 8, minX: 14, maxX: W - 14 });
+        const iowner = 'intern:' + it.key;
+        this._drawNameSmart(ctx, Math.round(it.pos.x), Math.round(it.pos.y) + 2, PF.truncate(String(it.name || 'PASANTE').toUpperCase(), 8), { accent: item ? item.color : '#63b3ed', bg: '#e9f2ff', maxChars: 8, minX: 14, maxX: W - 14, priority: 2, owner: iowner });
         if ((it.phase === 'to' || handoff || filing) && item) {
           const atArchive = stop && stop.kind === 'archive';
           const badge = filing || (atArchive && handoff) ? 'ARCHIVANDO' : (item.label + (remaining > 1 ? ' +' + (remaining - 1) : ''));
           this._drawBadgeSmart(ctx, badge, it.pos.x, it.pos.y - 66 - (it.labelLayer || 0) * 18, {
-            align: 'center', bg: '#1b2330', border: item.color, color: '#fff7e6', accent: item.color, scale: 2, maxChars: 16, padX: 4, padY: 2
+            align: 'center', bg: '#1b2330', border: item.color, color: '#fff7e6', accent: item.color, scale: 2, maxChars: 16, padX: 4, padY: 2,
+            priority: 3, owner: iowner
           });
         }
       }

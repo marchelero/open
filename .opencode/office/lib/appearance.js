@@ -34,7 +34,8 @@ function mulberry32(seed) {
 }
 
 const SKIN_LIGHT = ['#f6d2ae', '#f3cfae', '#f1c7a2', '#eab88f', '#e6b48a', '#f0c9a5', '#f7d7b8'];
-const SKIN_TAN = ['#d79a6c', '#b97a4f', '#96603d', '#70472c', '#4f3222'];
+// v13: solo tonos claros + canela suave (sin tonos casi negros; luma percibida > 0.45).
+const SKIN_TAN = ['#d79a6c', '#c98f63'];
 const SKIN = [...SKIN_LIGHT, ...SKIN_TAN];
 const HAIR = [
   '#221711', '#3b2416', '#5a351c', '#8a5524', '#c18a45', '#e0c27a',
@@ -50,16 +51,25 @@ const SHIRTS = [
 ];
 const PANTS = ['#2f3542', '#3b4252', '#4a3b2f', '#2e4a62', '#3f3a52', '#353535', '#2b3a34', '#3a3550', '#4b3a2e', '#2e3f52'];
 const SHOES = ['#1d1d22', '#3a2a1e', '#2a2f3a', '#5a3d2b', '#4a4a52', '#6b4a35', '#263244'];
+const FACE_SHAPES = ['oval', 'round', 'square', 'soft', 'heart', 'long'];
 const HAIR_STYLES = [
   'short', 'side', 'long', 'bun', 'spiky', 'curly', 'ponytail', 'braids',
   'buzz', 'afro', 'wavy', 'mohawk', 'pixie', 'bob', 'topknot', 'cap', 'bald',
   'short', 'side', 'curly', 'wavy', 'ponytail', 'bob'
 ];
-const BOSS_HATS = ['crown', 'tophat', 'crown'];
+// v15: modern office headwear for regular staff; old/extravagant hats stay drawable as overrides.
+const OFFICE_HATS = [
+  'cap', 'capback', 'beanie', 'visor', 'bandana', 'beret', 'headphones', 'headset', 'glasseshead', 'headband'
+];
+const LEGACY_HATS = ['cowboy', 'strawhat', 'bucket', 'flower'];
 const EMPLOYEE_HATS = [
-  'cap', 'beanie', 'visor', 'beret', 'bandana', 'strawhat', 'bucket', 'cowboy', 'flower', 'headphones',
+  ...OFFICE_HATS,
   'none', 'none', 'none', 'none'
 ];
+// v15: bosses wear modern office looks (no crown/tophat in the regular boss pool).
+const BOSS_HATS = ['none', 'none', 'none', 'glasseshead'];
+// v15: rare/extravagant archetypes; costume replaces regular outfit and can be chosen in the editor.
+const SPECIALS = ['luchador', 'mago', 'astronauta', 'detective'];
 const GLASSES_STYLES = ['round', 'square', 'shades', 'halfmoon', 'cateye', 'rimless'];
 const FACIAL_POOL = [
   'none', 'none', 'none', 'none', 'none', 'none',
@@ -76,9 +86,10 @@ const ACCESSORY_POOL = [
   'none', 'none', 'none', 'none', 'none', 'none', 'none', 'none',
   'scarf', 'scarf', 'scarf', 'vest', 'vest', 'vest',
   'badge', 'badge', 'collar', 'collar', 'hoodie', 'hoodie',
-  'apron', 'apron', 'suspenders', 'suspenders', 'bowtie', 'bowtie'
+  'apron', 'apron', 'suspenders', 'suspenders', 'bowtie', 'bowtie',
+  'lanyard', 'lanyard', 'lanyard', 'cardigan', 'cardigan', 'bomber', 'bomber'
 ];
-const SHIRT_PATTERNS = ['plain', 'plain', 'stripe', 'pocket', 'dots', 'placket'];
+const SHIRT_PATTERNS = ['plain', 'plain', 'stripe', 'pocket', 'dots', 'placket', 'plaid', 'vstripe'];
 const CAP_COLORS = ['#b33a3a', '#2f6f9f', '#3d7d4f', '#6a4c93', '#b3732f', '#4f6f8f', '#8a4f6a', '#2f7f6a', '#c28a2f', '#3a3a4a', '#d9c27a', '#6b7f4f', '#9c4f4f']; // eslint-disable-line
 
 const ROLE_DEFAULTS = {
@@ -105,7 +116,7 @@ function appearanceFor(seed, role = 'employee') {
   const defs = ROLE_DEFAULTS[roleKey];
 
   const skinRoll = rng();
-  const skin = skinRoll < 0.84
+  const skin = skinRoll < 0.94
     ? SKIN_LIGHT[Math.floor(rng() * SKIN_LIGHT.length) % SKIN_LIGHT.length]
     : SKIN_TAN[Math.floor(rng() * SKIN_TAN.length) % SKIN_TAN.length];
   const hairColor = pick(rng, HAIR);
@@ -114,12 +125,13 @@ function appearanceFor(seed, role = 'employee') {
   if (hat === 'none') hat = null;
   if (roleKey === 'boss') {
     hat = pick(rng, BOSS_HATS);
+    if (hat === 'none') hat = null;
     hairStyle = pick(rng, SAFE_HAIR_HATS);
   } else if (roleKey === 'supreme') {
     hat = 'crown';
     hairStyle = pick(rng, ['short', 'side', 'long', 'buzz', 'wavy', 'bald']);
   } else if (roleKey === 'librarian') {
-    hat = pick(rng, ['none', 'none', 'beret', 'flower']);
+    hat = pick(rng, ['none', 'none', 'glasseshead', 'headband']);
     if (hat === 'none') hat = null;
     hairStyle = pick(rng, hat ? SAFE_HAIR_HATS : ['bun', 'long', 'short', 'side', 'ponytail', 'braids', 'bob', 'pixie', 'wavy', 'topknot']);
   } else if (roleKey === 'operator') {
@@ -133,7 +145,8 @@ function appearanceFor(seed, role = 'employee') {
     hairStyle = pick(rng, SAFE_HAIR_HATS);
   } else if (hat) {
     // Covering hats keep hair inside a safe silhouette (no tall spikes poking through).
-    hairStyle = pick(rng, hat === 'headphones' || hat === 'flower' ? SAFE_HAIR_LOW_HATS : SAFE_HAIR_HATS);
+    const lowHat = hat === 'headphones' || hat === 'glasseshead' || hat === 'headband' || hat === 'flower';
+    hairStyle = pick(rng, lowHat ? SAFE_HAIR_LOW_HATS : SAFE_HAIR_HATS);
   } else {
     hairStyle = pick(rng, ALL_HAIR);
   }
@@ -156,8 +169,14 @@ function appearanceFor(seed, role = 'employee') {
   let facialHair = pick(rng, FACIAL_POOL);
   if (roleKey === 'librarian' || roleKey === 'operator' || roleKey === 'supreme') facialHair = 'none';
   const shirtPattern = pick(rng, SHIRT_PATTERNS);
+  const face = pick(rng, FACE_SHAPES);
   const accessoryColor = pick(rng, ['#c0504d', '#3f7cac', '#4f9d69', '#d08a2e', '#7a5ca8', '#2f8f8a', '#e8e1d1', '#333a4a', '#c96b8e']);
   const accent = suit && tie ? tie : shirt;
+  // v15: independent deterministic hash keeps the legacy RNG sequence and all prior fields stable.
+  const specialRoll = roleKey === 'employee' ? hashString('v15:special0:' + seed) : 0;
+  const special = (roleKey === 'employee' && (specialRoll % 1000) < 55)
+    ? SPECIALS[(specialRoll >>> 16) % SPECIALS.length]
+    : null;
 
   return {
     role: roleKey,
@@ -183,11 +202,14 @@ function appearanceFor(seed, role = 'employee') {
     accessoryColor,
     facialHair,
     shirtPattern,
+    face,
+    special,
     seed: hashString(seed)
   };
 }
 
 module.exports = {
   hashString, mulberry32, appearanceFor, SKIN, SKIN_LIGHT, SKIN_TAN, HAIR, SHIRTS, PANTS, SHOES,
-  HAIR_STYLES, EMPLOYEE_HATS, BOSS_HATS, GLASSES_STYLES, FACIAL_POOL, ACCESSORY_POOL, SHIRT_PATTERNS
+  HAIR_STYLES, EMPLOYEE_HATS, OFFICE_HATS, LEGACY_HATS, BOSS_HATS, GLASSES_STYLES, FACIAL_POOL,
+  ACCESSORY_POOL, SHIRT_PATTERNS, FACE_SHAPES, SPECIALS
 };

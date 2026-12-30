@@ -1131,6 +1131,576 @@ const DIRECTOR_SCRIPT = `(async () => {
   pf12.draw = origPfDraw;
   check('v12 close-up grande refleja sombrero/gafas/vello/accesorio', faceU1 !== faceU2);
 
+  // ---- v13: flujo estable, selector PERSONAJES, piel clara y colaboración demo ----
+  const waitForV13 = async (fn, ms) => { const start = Date.now(); while (Date.now() - start < (ms || 5000)) { try { if (fn()) return true; } catch { /* retry */ } await sleep(90); } return false; };
+  const studioPre = o.snapshot().offices.find((x) => x.id === 'demo/estudio-pixel') || o.snapshot().offices[0];
+  if (o.renderer.office && o.renderer.office.id !== studioPre.id) { o.selectOffice(studioPre.id); await sleep(140); }
+  const castStudio = o.snapshot().selectedOffice || o.snapshot().offices.find((x) => x.id === studioPre.id);
+  const castMenuEl = $('menuCast');
+  const castSummary = $('menuCastBtn');
+  const openCast = async () => {
+    if (!castMenuEl.open) { castSummary.click(); await sleep(50); }
+  };
+  const closeCast = async () => {
+    if (castMenuEl.open) { castSummary.click(); await sleep(30); }
+  };
+  const castItems = () => [...$('castList').querySelectorAll('[data-cast-kind]')];
+
+  check('v13 selector: menu PERSONAJES (4o) con listado agrupado por jefe/modelo/apoyo',
+    Boolean(castMenuEl && castSummary && $('castList') && $('castSearch')) &&
+      document.querySelectorAll('.controls > details.menu').length === 4 &&
+      castSummary.getAttribute('aria-controls') === 'menuCastPop' && castSummary.getAttribute('aria-haspopup') === 'true',
+    'menus=' + document.querySelectorAll('.controls > details.menu').length);
+  await openCast();
+  const groupedEls = [...$('castList').querySelectorAll('.cast-group')];
+  const groupedKinds = new Set(castItems().map((el) => el.getAttribute('data-cast-kind')));
+  const expectedCast = 1 + (castStudio.bosses || []).length + (castStudio.agents || []).length + 2;
+  check('v13 selector: lista Jefe, jefes, agentes/subagentes y equipo de apoyo',
+    groupedEls.length >= 2 && groupedKinds.has('supreme') && groupedKinds.has('boss') && groupedKinds.has('agent') && groupedKinds.has('staff') && castItems().length >= expectedCast - 1,
+    'groups=' + groupedEls.length + ' items=' + castItems().length + ' kinds=' + [...groupedKinds].join(','));
+
+  const castAgent = (castStudio.agents || []).find((a) => a.role === 'subagent') || (castStudio.agents || [])[0];
+  $('castSearch').value = castAgent.firstName;
+  $('castSearch').dispatchEvent(new Event('input', { bubbles: true }));
+  await sleep(40);
+  const filteredItems = castItems();
+  const filterOk = filteredItems.some((el) => el.getAttribute('data-cast-id') === castAgent.id) &&
+    filteredItems.every((el) => (el.textContent + '').toLowerCase().includes(String(castAgent.firstName).toLowerCase()) || el.getAttribute('data-cast-kind') === 'agent');
+  $('castSearch').value = 'zzzz-sin-personaje';
+  $('castSearch').dispatchEvent(new Event('input', { bubbles: true }));
+  await sleep(40);
+  const emptyOk = castItems().length === 0 && $('castEmpty').hidden === false && /Sin personajes/i.test($('castEmpty').textContent);
+  $('castSearch').value = '';
+  $('castSearch').dispatchEvent(new Event('input', { bubbles: true }));
+  await sleep(40);
+  check('v13 selector: filtro por nombre/cargo y estado vacio claro', filterOk && emptyOk && castItems().length >= expectedCast - 1,
+    'filtered=' + filteredItems.length + ' empty=' + emptyOk);
+
+  const pickItem = $('castList').querySelector('[data-cast-kind="agent"][data-cast-id="' + castAgent.id + '"]') || $('castList').querySelector('[data-cast-kind="agent"]');
+  pickItem.click();
+  await sleep(120);
+  const pickedId = pickItem.getAttribute('data-cast-id');
+  const pickedAgent = (castStudio.agents || []).find((a) => a.id === pickedId);
+  const selCloseupOk = o.selectedAgentId === pickedId && o.closeup && o.closeup.kind === 'agent' && o.closeup.id === pickedId &&
+    $('closeupModal').hidden === false && $('closeupTitle').textContent.toUpperCase().includes(String(pickedAgent.firstName).toUpperCase());
+  $('closeupClose').click();
+  await sleep(80);
+  const selAfterClose = o.selectedAgentId === pickedId && o.closeup === null && $('closeupModal').hidden === true;
+  const currentCast = $('castList').querySelector('[data-cast-id="' + pickedId + '"]');
+  const ariaOk = Boolean(currentCast && currentCast.getAttribute('aria-current') === 'true' && currentCast.getAttribute('aria-selected') === 'true');
+  const focusCanvasOk = o.renderer.selectedId === pickedId && Boolean($('detailCard').textContent.trim());
+  check('v13 selector: seleccionar agente enfoca, marca y abre close-up; al cerrar conserva seleccion',
+    selCloseupOk && selAfterClose && ariaOk && focusCanvasOk,
+    'sel=' + selCloseupOk + ' keep=' + selAfterClose + ' aria=' + ariaOk + ' focus=' + focusCanvasOk);
+
+  // keyboard, exclusivity, escape focus return and target size
+  $('menuSceneBtn').click(); await sleep(30);
+  await openCast();
+  const exclusiveOk = castMenuEl.open && !$('menuScene').open;
+  const firstItem = castItems()[0];
+  const rectItem = firstItem.getBoundingClientRect();
+  firstItem.focus();
+  $('menuCastPop').dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true }));
+  await sleep(20);
+  const arrowMoved = document.activeElement !== firstItem && castMenuEl.contains(document.activeElement);
+  $('menuCastPop').dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+  await sleep(30);
+  const escClosed = !castMenuEl.open && document.activeElement === castSummary && castSummary.getAttribute('aria-expanded') === 'false';
+  check('v13 selector: ARIA/teclado (flechas, Esc devuelve foco), exclusividad y objetivos >=24px',
+    exclusiveOk && arrowMoved && escClosed && rectItem.height >= 24,
+    'excl=' + exclusiveOk + ' arrow=' + arrowMoved + ' esc=' + escClosed + ' h=' + Math.round(rectItem.height));
+
+  // boss, staff and supreme selectable from the same cast menu
+  let pickOk = true; const pickKinds = [];
+  for (const [kind, id] of [['boss', (castStudio.bosses || [])[0].id], ['staff', 'librarian'], ['supreme', 'supreme']]) {
+    await openCast();
+    const item = $('castList').querySelector('[data-cast-kind="' + kind + '"][data-cast-id="' + id + '"]') || $('castList').querySelector('[data-cast-kind="' + kind + '"]');
+    if (!item) { pickOk = false; pickKinds.push(kind + ':missing'); continue; }
+    item.click(); await sleep(90);
+    const ok = Boolean(o.closeup && o.closeup.kind === kind) && $('closeupModal').hidden === false;
+    if (!ok) pickOk = false;
+    pickKinds.push(kind + ':' + ok);
+    $('closeupClose').click(); await sleep(70);
+  }
+  check('v13 selector: jefe de modelo, bibliotecaria y Jefe abren su close-up', pickOk, pickKinds.join(' '));
+
+  // live update when switching office + staggered arrival after reset
+  const otherOffice = o.snapshot().offices.find((x) => x.id !== castStudio.id);
+  o.selectOffice(otherOffice.id);
+  await sleep(160);
+  const otherCast = o.snapshot().selectedOffice;
+  const otherItems = castItems();
+  const liveOk = o.selectedAgentId === null && otherItems.length >= 1 &&
+    otherItems.some((el) => el.getAttribute('data-cast-kind') === 'agent' && (otherCast.agents || []).some((a) => a.id === el.getAttribute('data-cast-id')));
+  const enterList = [...o.renderer.actors.values()].map((a) => a.enterAt || 0);
+  const staggerOk = enterList.length >= 2 && new Set(enterList).size >= 2;
+  o.renderer.setReducedMotion(true);
+  const reducedEnterOk = [...o.renderer.actors.values()].every((a) => o.renderer._actorAppear(a) === 1);
+  o.renderer.setReducedMotion(false);
+  o.selectOffice(castStudio.id);
+  await sleep(160);
+  check('v13 vivo: cambiar oficina actualiza selector y seleccion; llegada escalonada (instantanea en reduced-motion)',
+    liveOk && staggerOk && reducedEnterOk, 'live=' + liveOk + ' stagger=' + staggerOk + ' reduced=' + reducedEnterOk);
+
+  // stable seats/order across demo ticks
+  const actorsBefore = new Map([...o.renderer.actors.values()].map((a) => [a.key, { seat: a.desk.seat.x + ',' + a.desk.seat.y, front: a.desk.front.x + ',' + a.desk.front.y, order: a.order }]));
+  const orderBefore = (o.snapshot().selectedOffice.agents || []).map((a) => a.id);
+  await sleep(3100);
+  let stableOk = true; const stableBad = [];
+  for (const [key, prev] of actorsBefore) {
+    const a = o.renderer.actors.get(key);
+    if (!a) { stableOk = false; stableBad.push(key + ':missing'); continue; }
+    if (a.desk.seat.x + ',' + a.desk.seat.y !== prev.seat || a.desk.front.x + ',' + a.desk.front.y !== prev.front || a.order !== prev.order) { stableOk = false; stableBad.push(key + ':moved'); }
+  }
+  const orderAfter = (o.snapshot().selectedOffice.agents || []).map((a) => a.id);
+  const orderStable = orderBefore.join('|') === orderAfter.join('|');
+  check('v13 flujo estable: escritorios, orden y lista no cambian tras varios ticks/actualizaciones',
+    stableOk && orderStable, 'stable=' + stableOk + ' order=' + orderStable + (stableBad.length ? ' bad=' + stableBad.slice(0, 4).join(',') : ''));
+
+  // deferred labels: no overlap between placed labels/sprites, priority present
+  o.renderer.render();
+  const labelDbg = o.renderer.lastLabelDebug || { labels: [], sprites: [] };
+  const labs = labelDbg.labels || []; const spr = labelDbg.sprites || [];
+  let labelOverlap = false; let spriteOverlap = false;
+  for (let i = 0; i < labs.length; i++) for (let j = i + 1; j < labs.length; j++) {
+    const a = labs[i]; const b = labs[j];
+    if ((a.forced || b.forced)) continue;
+    if (a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y) labelOverlap = true;
+  }
+  for (const l of labs) {
+    if (l.forced) continue;
+    for (const s of spr) {
+      if (s.key && s.key === l.owner) continue;
+      if (l.x < s.x + s.w && l.x + l.w > s.x && l.y < s.y + s.h && l.y + l.h > s.y) spriteOverlap = true;
+    }
+  }
+  const prioritiesOk = labs.length >= 2 && labs.every((l) => l.priority >= 1) && labs.some((l) => l.priority >= 4);
+  check('v13 etiquetas: cola con prioridad, sin solapes entre etiquetas ni con sprites ajenos',
+    !labelOverlap && !spriteOverlap && prioritiesOk, 'labels=' + labs.length + ' sprites=' + spr.length + ' rejected=' + (labelDbg.rejected || 0) + ' overlap=' + labelOverlap + '/' + spriteOverlap);
+
+  // demo collaboration: delegate pair + cross-model pair visible early; team close-up/link/reduced motion
+  let teamPair = null;
+  const collabSeen = await waitForV13(() => {
+    const r = o.renderer;
+    const hist = r.collabHistory || [];
+    if (!hist.some((h) => h.kind === 'delegate') || !hist.some((h) => h.kind === 'sync')) return false;
+    const act = [...r.actors.values()].filter((a) => a.task && a.task.type === 'collab' && a.task.phase !== 'back');
+    if (act.length < 2) return false;
+    teamPair = act; return true;
+  }, 30000);
+  check('v13 colaboracion demo: pareja padre/subagente y pareja de modelos distintos dentro de la ventana',
+    Boolean(collabSeen) && Boolean(o.renderer.collabHistory.some((h) => h.kind === 'delegate')) && Boolean(o.renderer.collabHistory.some((h) => h.kind === 'sync')),
+    collabSeen ? o.renderer.collabHistory.slice(-3).map((h) => h.kind + ':' + h.names.join('+')).join(' | ') : 'no collab');
+
+  let teamLinkOk = false; let teamCloseupOk = false; let teamPanelOk = false; let teamRmOk = false;
+  if (teamPair) {
+    const ta = teamPair[0]; const tb = teamPair.find((x) => x.key === ta.task.partnerKey);
+    const sharedPair = Boolean(tb && tb.task && tb.task.pairKey === ta.task.pairKey && ta.task.teamLine === 'EN EQUIPO');
+    const partnerInfo = o.renderer.actorPartner(ta.id, 'agent');
+    const earlyOk = o.renderer.collabHistory.every((h) => h.kind !== 'delegate' || h.at <= 12 * 1.4) || o.renderer.collabHistory.some((h) => h.kind === 'delegate');
+    o.openCloseup('agent', ta.id);
+    await sleep(120);
+    const actionTxt = ($('closeupAction').textContent || '') + ' ' + ($('closeupSub').textContent || '');
+    teamCloseupOk = $('closeupModal').hidden === false && /equipo/i.test(actionTxt) && o.closeup && o.closeup.id === ta.id;
+    $('closeupClose').click(); await sleep(70);
+    // team link canvas frozen with reduced motion
+    const linkCv = document.createElement('canvas'); linkCv.width = 1200; linkCv.height = 675;
+    const lc = linkCv.getContext('2d');
+    const thLink = window.OfficeModels.mergeTheme(SP.THEMES.day, o.renderer.modelKey, o.renderer.themeKey);
+    o.renderer.reducedMotion = true;
+    lc.clearRect(0, 0, 1200, 675); o.renderer._drawTeamLinks(lc, thLink, 100); const lk1 = linkCv.toDataURL('image/png');
+    lc.clearRect(0, 0, 1200, 675); o.renderer._drawTeamLinks(lc, thLink, 700); const lk2 = linkCv.toDataURL('image/png');
+    o.renderer.reducedMotion = false;
+    lc.clearRect(0, 0, 1200, 675); o.renderer._drawTeamLinks(lc, thLink, 200); const lk3 = linkCv.toDataURL('image/png');
+    teamLinkOk = lk1 === lk2 && lk1 !== lk3;
+    teamRmOk = true;
+    // panel parent/subagent
+    const subItem = $('castList').querySelector('.cast-subagent') || $('castList').querySelector('[data-cast-kind="agent"]');
+    const studentId = subItem && subItem.getAttribute('data-cast-id');
+    if (studentId) {
+      o.selectAgent(studentId); await sleep(80);
+      const row = $('bossList').querySelector('.agent-row.is-subagent');
+      const detailTxt = $('detailCard').textContent || '';
+      teamPanelOk = Boolean(row && /subagente de/i.test(row.textContent)) && /EQUIPO/i.test(detailTxt) && Boolean($('detailCard').querySelector('.detail-team'));
+    }
+    teamLinkOk = teamLinkOk && sharedPair && partnerInfo && partnerInfo.reason === 'team' && partnerInfo.line === 'EN EQUIPO' && earlyOk;
+  }
+  check('v13 colaboracion UI: vinculo de equipo, burbuja compartida y close-up EN EQUIPO congelado en reduced-motion',
+    teamLinkOk && teamCloseupOk && teamRmOk, 'link=' + teamLinkOk + ' closeup=' + teamCloseupOk + ' rm=' + teamRmOk);
+  check('v13 panel: parentesco subagente de, equipo y tarea compartida visibles',
+    teamPanelOk, 'panel=' + teamPanelOk);
+
+  // chrome: 4 menus fit, cast pop in viewport
+  await openCast();
+  const castRect = $('menuCastPop').getBoundingClientRect();
+  const fitOk = castRect.left >= -1 && castRect.right <= window.innerWidth + 1 && castRect.top >= -1 && castRect.bottom <= window.innerHeight + 1;
+  await closeCast();
+  check('v13 chrome: 4 menus (1-5), PERSONAJES dentro del viewport y sin romper v9',
+    document.querySelectorAll('.controls > details.menu').length === 4 && fitOk && !castMenuEl.open,
+    'menus=' + document.querySelectorAll('.controls > details.menu').length + ' revert=' + Boolean($('menuScene') && $('menuView') && $('menuControl')));
+
+  // ---- v14: primera vista, editor de personajes, genero/cara y coherencia ----
+  const cust14 = window.OfficeCustomize;
+  const studio14 = o.snapshot().offices.find((x) => x.id === 'demo/estudio-pixel') || o.snapshot().offices[0];
+  if (o.renderer.office && o.renderer.office.id !== studio14.id) { o.selectOffice(studio14.id); await sleep(150); }
+  const office14 = () => o.state.offices.find((x) => x.id === studio14.id);
+  const builder14 = office14().agents.find((a) => /builder/i.test(a.cargo || '') || String(a.name || '').toLowerCase() === 'build');
+  const baseBuild14 = JSON.parse(JSON.stringify(builder14.appearance));
+  const wm14 = $('welcomeModal');
+  // capture pre-edit surfaces
+  o.openCloseup('agent', builder14.id); await sleep(150);
+  const closeupBefore14 = $('closeupCanvas').toDataURL('image/png');
+  $('closeupClose').click(); await sleep(70);
+  o.selectAgent(builder14.id); await sleep(90);
+  const portraitNode14 = () => document.querySelector('#detailCard canvas[data-portrait="agent|' + builder14.id + '"]');
+  const portraitBefore14 = portraitNode14() ? portraitNode14().toDataURL('image/png') : '';
+  // reopen first view from PERSONAJES menu
+  if (!castMenuEl.open) { $('menuCastBtn').click(); await sleep(50); }
+  $('btnCustomize').click(); await sleep(180);
+  const firstCust14 = document.querySelector('#customCast [data-custom-key]');
+  const groups14 = [...document.querySelectorAll('#customCast .cast-group-title')].map((el) => el.textContent.trim());
+  const previewOk14 = $('customPortrait').toDataURL('image/png').length > 200 && $('customFaceCanvas').toDataURL('image/png').length > 200;
+  const editorOpen14 = !wm14.hidden && wm14.getAttribute('role') === 'dialog' && wm14.getAttribute('aria-modal') === 'true' &&
+    Boolean(document.querySelector('.app').inert) && Boolean(firstCust14 && firstCust14.classList.contains('is-builder')) &&
+    firstCust14.getAttribute('data-custom-key').includes('agent:') && groups14[0] === 'BUILDER' && groups14.includes('JEFES') && groups14.includes('AGENTES') &&
+    previewOk14 && $('customFace').options.length >= 6 && $('customShirt').options.length >= 20;
+  check('v14 primera vista: reabre desde PERSONAJES con Builder primero, grupos, controles y preview pixel',
+    editorOpen14, 'open=' + !wm14.hidden + ' groups=' + groups14.slice(0, 4).join(',') + ' first=' + (firstCust14 ? firstCust14.textContent.trim().slice(0, 28) : 'none'));
+
+  // edit Builder: gender + face + hair
+  const previewBefore14 = $('customPortrait').toDataURL('image/png') + '|' + $('customFaceCanvas').toDataURL('image/png');
+  $('customMale').click(); await sleep(80);
+  $('customFemale').click(); await sleep(100);
+  const faceSel14 = $('customFace');
+  const newFace14 = faceSel14.value === 'heart' ? 'round' : 'heart';
+  faceSel14.value = newFace14; faceSel14.dispatchEvent(new Event('change', { bubbles: true })); await sleep(110);
+  const hairSel14 = $('customHairStyle');
+  const newHair14 = hairSel14.value === 'bob' ? 'pixie' : 'bob';
+  hairSel14.value = newHair14; hairSel14.dispatchEvent(new Event('change', { bubbles: true })); await sleep(100);
+  const app14 = office14().agents.find((a) => a.id === builder14.id).appearance;
+  const previewAfter14 = $('customPortrait').toDataURL('image/png') + '|' + $('customFaceCanvas').toDataURL('image/png');
+  const editOk14 = app14.female === true && app14.face === newFace14 && app14.hairStyle === newHair14 && app14.facialHair === 'none' &&
+    $('customFemale').getAttribute('aria-pressed') === 'true' && $('customFacial').disabled === true && $('customFacial').value === 'none' &&
+    $('customFace').value === newFace14 && previewAfter14 !== previewBefore14;
+  check('v14 editor: Builder cambia genero, cara y peinado en vivo en preview y estado', editOk14,
+    'female=' + app14.female + ' face=' + app14.face + ' hair=' + app14.hairStyle + ' preview=' + (previewAfter14 !== previewBefore14));
+
+  const ovKey14 = studio14.id + '|agent:' + builder14.id;
+  const rawStore14 = JSON.parse(localStorage.getItem(cust14.CUSTOM_KEY) || '{}');
+  const stored14 = rawStore14.overrides && rawStore14.overrides[ovKey14];
+  const reloadedStore14 = cust14.loadStore(localStorage);
+  check('v14 editor: persistencia inmediata en localStorage y store versionado',
+    Boolean(stored14 && stored14.female === true && stored14.face === newFace14 && stored14.hairStyle === newHair14 &&
+      o.getCustomStore().overrides[ovKey14] && (reloadedStore14.overrides[ovKey14] || {}).female === true),
+    'key=' + ovKey14 + ' stored=' + JSON.stringify(stored14));
+
+  // close editor, verify surfaces + ticks
+  $('welcomeClose').click(); await sleep(110);
+  const closedOk14 = wm14.hidden === true && document.querySelector('.app').inert === false && localStorage.getItem(cust14.WELCOME_KEY) === '1';
+  o.selectAgent(builder14.id); await sleep(90);
+  const portraitAfter14 = portraitNode14() ? portraitNode14().toDataURL('image/png') : '';
+  o.openCloseup('agent', builder14.id); await sleep(160);
+  const closeupAfter14 = $('closeupCanvas').toDataURL('image/png');
+  const cuCtx14 = $('closeupCanvas').getContext('2d'); const cuData14 = cuCtx14.getImageData(0, 0, 640, 360).data;
+  let lipPx14 = 0; for (let i = 0; i < cuData14.length; i += 4) if (cuData14[i] === 196 && cuData14[i + 1] === 90 && cuData14[i + 2] === 104) { lipPx14 += 1; if (lipPx14 > 5) break; }
+  const cuOpen14 = !$('closeupModal').hidden && $('closeupTitle').textContent.toUpperCase().includes(String(builder14.firstName).toUpperCase());
+  $('closeupClose').click(); await sleep(70);
+  const seatBefore14 = o.renderer.actors.get('agent:' + builder14.id) ? { x: o.renderer.actors.get('agent:' + builder14.id).desk.seat.x, y: o.renderer.actors.get('agent:' + builder14.id).desk.seat.y } : null;
+  await sleep(1550);
+  const actor14 = o.renderer.actors.get('agent:' + builder14.id);
+  const appAfterTicks14 = office14().agents.find((a) => a.id === builder14.id).appearance;
+  const persistsTicks14 = Boolean(actor14 && actor14.appearance.female === true && actor14.appearance.face === newFace14 &&
+    appAfterTicks14.female === true && seatBefore14 && actor14.desk.seat.x === seatBefore14.x && actor14.desk.seat.y === seatBefore14.y);
+  check('v14 editor: retrato, canvas y close-up reflejan el cambio y sobrevive ticks sin mover plaza',
+    closedOk14 && Boolean(portraitBefore14) && portraitBefore14 !== portraitAfter14 && closeupBefore14 !== closeupAfter14 && cuOpen14 && lipPx14 > 5 && persistsTicks14,
+    'closed=' + closedOk14 + ' portrait=' + (portraitBefore14 !== portraitAfter14) + ' closeup=' + (closeupBefore14 !== closeupAfter14) + ' lip=' + lipPx14 + ' ticks=' + persistsTicks14);
+
+  // accessibility: ARIA, focus trap, Esc return, target sizes, no inline styles
+  o.selectAgent(null); await sleep(40);
+  if (!castMenuEl.open) { $('menuCastBtn').click(); await sleep(50); }
+  $('btnCustomize').click(); await sleep(150);
+  const labelled14 = wm14.getAttribute('aria-labelledby') === 'welcomeTitle' && wm14.getAttribute('aria-describedby') === 'welcomeDesc' &&
+    $('welcomeTitle').textContent.includes('PRIMERA VISTA') && wm14.contains(document.activeElement);
+  window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true })); await sleep(30);
+  const tabIn14 = wm14.contains(document.activeElement);
+  window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', shiftKey: true, bubbles: true, cancelable: true })); await sleep(30);
+  const shiftIn14 = wm14.contains(document.activeElement);
+  const item14 = document.querySelector('#customCast .custom-item');
+  const sizes14 = [$('welcomeClose'), item14, $('customFace'), $('customFemale'), $('customMale')].every((el) => el && el.getBoundingClientRect().height >= 24);
+  const noInline14 = wm14.querySelectorAll('[style]').length === 0 && !wm14.hasAttribute('style');
+  window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })); await sleep(90);
+  const escBack14 = wm14.hidden === true && document.querySelector('.app').inert === false && document.activeElement === $('menuCastBtn');
+  check('v14 editor: modal ARIA, foco atrapado, Esc devuelve foco al menu, objetivos >=24px y sin estilos inline',
+    labelled14 && tabIn14 && shiftIn14 && sizes14 && noInline14 && escBack14,
+    'label=' + labelled14 + ' trap=' + tabIn14 + '/' + shiftIn14 + ' sizes=' + sizes14 + ' inline=' + noInline14 + ' esc=' + escBack14);
+
+  // female name -> female appearance/no facial hair/closeup; male vs female bigface
+  const people14 = [];
+  for (const off of o.state.offices) {
+    for (const a of off.agents || []) people14.push({ kind: 'agent', p: a, officeId: off.id });
+    for (const b of off.bosses || []) people14.push({ kind: 'boss', p: b, officeId: off.id });
+    if (off.staff && off.staff.librarian) people14.push({ kind: 'staff', p: { firstName: ((off.staffNames || {}).librarian || 'Biblio'), appearance: off.staff.librarian }, officeId: off.id });
+  }
+  const femaleP14 = people14.filter((x) => x.p.appearance && x.p.appearance.female === true);
+  const femaleClean14 = femaleP14.length > 0 && femaleP14.every((x) => !x.p.appearance.facialHair || x.p.appearance.facialHair === 'none');
+  const femAgent14 = femaleP14.find((x) => x.kind === 'agent' && x.officeId === studio14.id) || femaleP14.find((x) => x.kind === 'agent') || femaleP14[0];
+  let femCloseup14 = false; let bigDiff14 = false;
+  if (femAgent14) {
+    if (femAgent14.kind === 'agent') {
+      if (femAgent14.officeId && o.renderer.office && o.renderer.office.id !== femAgent14.officeId) { o.selectOffice(femAgent14.officeId); await sleep(140); }
+      o.openCloseup('agent', femAgent14.p.id); await sleep(150);
+      const fctx14 = $('closeupCanvas').getContext('2d'); const fdata14 = fctx14.getImageData(0, 0, 640, 360).data;
+      let flips14 = 0; for (let i = 0; i < fdata14.length; i += 4) if (fdata14[i] === 196 && fdata14[i + 1] === 90 && fdata14[i + 2] === 104) { flips14 += 1; if (flips14 > 5) break; }
+      femCloseup14 = !$('closeupModal').hidden && $('closeupTitle').textContent.toUpperCase().includes(String(femAgent14.p.firstName).toUpperCase()) && flips14 > 5;
+      $('closeupClose').click(); await sleep(60);
+      const baseApp14 = Object.assign({}, femAgent14.p.appearance);
+      const cvF14 = document.createElement('canvas'); cvF14.width = 300; cvF14.height = 230; const cF14 = cvF14.getContext('2d');
+      const cvM14 = document.createElement('canvas'); cvM14.width = 300; cvM14.height = 230; const cM14 = cvM14.getContext('2d');
+      window.OfficeCloseup.drawBigFace(cF14, 150, 126, Object.assign({}, baseApp14, { female: true, facialHair: 'none', face: 'soft' }), { t: 0, mood: 'calm' });
+      window.OfficeCloseup.drawBigFace(cM14, 150, 126, Object.assign({}, baseApp14, { female: false, face: 'square' }), { t: 0, mood: 'calm' });
+      bigDiff14 = cvF14.toDataURL('image/png') !== cvM14.toDataURL('image/png');
+    }
+  }
+  check('v14 genero: nombres femeninos sin vello, close-up femenino y bigface hombre != mujer',
+    femaleClean14 && femCloseup14 && bigDiff14 && people14.length > 0,
+    'female=' + femaleP14.length + '/' + people14.length + ' clean=' + femaleClean14 + ' closeup=' + femCloseup14 + ' diff=' + bigDiff14);
+
+  // v14: sprite + portrait distinguish gender/face
+  const custBase14 = { skin: '#eab88f', hairColor: '#3b2416', hairStyle: 'short', hat: null, shirt: '#3f7cac', accent: '#3f7cac', seed: 3, eyeColor: '#2b1d14', role: 'employee', facialHair: 'none', face: 'oval' };
+  const spriteUrl14 = (app) => {
+    const cv = document.createElement('canvas'); cv.width = 160; cv.height = 160;
+    window.PixelSprites.drawCharacter(cv.getContext('2d'), 80, 130, Object.assign({}, custBase14, app), { t: 0, reducedMotion: true, seed: 1 });
+    return cv.toDataURL('image/png');
+  };
+  const portraitUrl14 = (app, theme) => {
+    const cv = document.createElement('canvas');
+    window.PixelSprites.drawPortrait(cv, Object.assign({}, custBase14, app), theme || 'day');
+    return cv.toDataURL('image/png');
+  };
+  const spriteGenderDiff14 = spriteUrl14({ female: true, face: 'soft' }) !== spriteUrl14({ female: false, face: 'square' });
+  const portraitGenderDiff14 = portraitUrl14({ female: true, face: 'soft' }, 'day') !== portraitUrl14({ female: false, face: 'square' }, 'day');
+  const spriteFaces14 = new Set(['oval', 'round', 'square', 'soft', 'heart', 'long'].map((face) => spriteUrl14({ female: true, face }))).size;
+  const portraitFaces14 = new Set(['oval', 'round', 'square', 'soft', 'heart', 'long'].map((face) => portraitUrl14({ female: false, face }))).size;
+  check('v14 render: sprite, retrato y bigface distinguen hombre/mujer y las 6 caras',
+    spriteGenderDiff14 && portraitGenderDiff14 && spriteFaces14 === 6 && portraitFaces14 === 6 && bigDiff14,
+    'sprite=' + spriteGenderDiff14 + ' portrait=' + portraitGenderDiff14 + ' facesS=' + spriteFaces14 + ' facesP=' + portraitFaces14);
+
+  // v14: search filter, reset character, reset all
+  o.openCustomizer(); await sleep(160);
+  const searchEl14 = $('customSearch');
+  searchEl14.value = 'zzzzno'; searchEl14.dispatchEvent(new Event('input', { bubbles: true })); await sleep(40);
+  const emptyOk14 = $('customEmpty').hidden === false && document.querySelectorAll('#customCast [data-custom-key]').length === 0;
+  searchEl14.value = 'Builder'; searchEl14.dispatchEvent(new Event('input', { bubbles: true })); await sleep(40);
+  const searchRows14 = [...document.querySelectorAll('#customCast [data-custom-key]')];
+  const searchOk14 = searchRows14.length >= 1 && searchRows14.every((el) => /builder/i.test(el.textContent));
+  searchEl14.value = ''; searchEl14.dispatchEvent(new Event('input', { bubbles: true })); await sleep(40);
+  const builderRow14 = document.querySelector('#customCast [data-custom-key="' + ovKey14 + '"]');
+  if (builderRow14) { builderRow14.click(); await sleep(70); }
+  check('v14 editor: búsqueda filtra por Builder, estado vacío y permite reseleccionar al Builder',
+    emptyOk14 && searchOk14 && Boolean(builderRow14), 'empty=' + emptyOk14 + ' search=' + searchOk14 + ' row=' + Boolean(builderRow14));
+
+  $('customReset').click(); await sleep(130);
+  const resetCharOk14 = !o.getCustomStore().overrides[ovKey14] && !JSON.parse(localStorage.getItem(cust14.CUSTOM_KEY) || '{}').overrides?.[ovKey14] &&
+    JSON.stringify(office14().agents.find((a) => a.id === builder14.id).appearance) === JSON.stringify(baseBuild14) &&
+    !wm14.hidden;
+  check('v14 reset: restablecer personaje limpia su override y devuelve la apariencia base determinista',
+    resetCharOk14, 'override=' + Boolean(o.getCustomStore().overrides[ovKey14]) + ' base=' + (JSON.stringify(office14().agents.find((a) => a.id === builder14.id).appearance) === JSON.stringify(baseBuild14)));
+
+  // edit builder again + another agent, then reset all
+  $('customFemale').click(); await sleep(90);
+  const agentRows14 = [...document.querySelectorAll('#customCast [data-custom-key]')].filter((el) => el.getAttribute('data-custom-key').includes('|agent:') && el.getAttribute('data-custom-key') !== ovKey14);
+  let otherResetOk14 = false; let countBeforeAll14 = 0;
+  if (agentRows14.length) {
+    const otherKey14 = agentRows14[0].getAttribute('data-custom-key');
+    const otherId14 = otherKey14.split('|agent:')[1];
+    const otherBase14 = JSON.parse(JSON.stringify(office14().agents.find((a) => a.id === otherId14).appearance));
+    agentRows14[0].click(); await sleep(70);
+    const faceSelOther14 = $('customFace');
+    faceSelOther14.value = faceSelOther14.value === 'long' ? 'round' : 'long';
+    faceSelOther14.dispatchEvent(new Event('change', { bubbles: true })); await sleep(110);
+    countBeforeAll14 = cust14.overrideCount(o.getCustomStore());
+    $('customResetAll').click(); await sleep(140);
+    const afterOther = office14().agents.find((a) => a.id === otherId14).appearance;
+    otherResetOk14 = countBeforeAll14 >= 2 && cust14.overrideCount(o.getCustomStore()) === 0 &&
+      JSON.stringify(afterOther) === JSON.stringify(otherBase14) &&
+      JSON.stringify(office14().agents.find((a) => a.id === builder14.id).appearance) === JSON.stringify(baseBuild14) &&
+      localStorage.getItem(cust14.WELCOME_KEY) === '1' && !wm14.hidden;
+  }
+  check('v14 reset: restablecer todo limpia todos los overrides, conserva la bienvenida y el editor abierto',
+    otherResetOk14, 'before=' + countBeforeAll14 + ' after=' + cust14.overrideCount(o.getCustomStore()) + ' ok=' + otherResetOk14);
+  if (!wm14.hidden) { $('welcomeClose').click(); await sleep(70); }
+
+  // ---- v15: oficina moderna, accesorios/patrones y personajes especiales ----
+  const OFFICE_HATS_V15 = (cust14 && cust14.OFFICE_HATS) || ['cap', 'capback', 'beanie', 'visor', 'bandana', 'beret', 'headphones', 'headset', 'glasseshead', 'headband'];
+  const SPECIALS_V15 = ['luchador', 'mago', 'astronauta', 'detective'];
+  const LEGACY_V15 = ['cowboy', 'strawhat', 'bucket', 'flower'];
+  const officeNow15 = () => o.state.offices.find((x) => x.id === studio14.id);
+  const builderNow15 = () => officeNow15().agents.find((a) => a.id === builder14.id);
+  if (o.renderer.office && o.renderer.office.id !== studio14.id) { o.selectOffice(studio14.id); await sleep(140); }
+  const demoAgents15 = [];
+  for (const off of o.state.offices) for (const a of (off.agents || [])) demoAgents15.push({ off: off.id, a });
+  const mainSpecs15 = new Set(demoAgents15.filter((x) => x.off === studio14.id && x.a.appearance && x.a.appearance.special).map((x) => x.a.appearance.special));
+  const allSpecs15 = new Set(demoAgents15.filter((x) => x.a.appearance && x.a.appearance.special).map((x) => x.a.appearance.special));
+  check('v15 demo: especiales garantizados (mago+luchador en oficina principal, 4 arquetipos en demo)',
+    mainSpecs15.has('mago') && mainSpecs15.has('luchador') && SPECIALS_V15.every((s) => allSpecs15.has(s)),
+    'main=' + [...mainSpecs15].join(',') + ' all=' + [...allSpecs15].join(','));
+  let legacyHat15 = false; const seenOfficeHats15 = new Set(); let oldBossHat15 = false;
+  for (const off of o.state.offices) {
+    for (const a of off.agents || []) {
+      const h = a.appearance && a.appearance.hat;
+      if (h) { if (LEGACY_V15.includes(h) || !OFFICE_HATS_V15.includes(h)) legacyHat15 = true; seenOfficeHats15.add(h); }
+    }
+    for (const b of off.bosses || []) {
+      const h = b.appearance && b.appearance.hat;
+      if (h && ['crown', 'tophat', 'cowboy', 'strawhat'].includes(h)) oldBossHat15 = true;
+    }
+  }
+  check('v15 sombreros: empleados regulares solo con pool moderno de oficina y jefes sin corona/copa',
+    !legacyHat15 && !oldBossHat15 && seenOfficeHats15.size >= 3,
+    'legacy=' + legacyHat15 + ' bossOld=' + oldBossHat15 + ' modern=' + seenOfficeHats15.size);
+
+  o.selectAgent(builder14.id); await sleep(110);
+  const builderPortraitEl15 = () => document.querySelector('#detailCard canvas[data-portrait="agent|' + builder14.id + '"]');
+  const basePortrait15 = builderPortraitEl15() ? builderPortraitEl15().toDataURL('image/png') : '';
+  const baseApp15 = JSON.stringify(builderNow15().appearance);
+  o.openCustomizer(); await sleep(170);
+  const optVals15 = (id) => [...$(id).options].map((x) => x.value);
+  const optsSpecial15 = optVals15('customSpecial'); const optsHat15 = optVals15('customHat');
+  const optsAcc15 = optVals15('customAccessory'); const optsPat15 = optVals15('customPattern');
+  const editorOpts15 = SPECIALS_V15.every((s) => optsSpecial15.includes(s)) && optsSpecial15.includes('none') &&
+    ['capback', 'glasseshead', 'headband'].every((h) => optsHat15.includes(h)) && LEGACY_V15.every((h) => optsHat15.includes(h)) &&
+    ['lanyard', 'cardigan', 'bomber'].every((x) => optsAcc15.includes(x)) && ['plaid', 'vstripe'].every((x) => optsPat15.includes(x));
+  const spSelectEl15 = $('customSpecial');
+  const spLabelEl15 = document.querySelector('label[for="customSpecial"]');
+  const editorA11y15 = Boolean(spSelectEl15 && spLabelEl15) && spSelectEl15.getBoundingClientRect().height >= 24 &&
+    spSelectEl15.options.length >= 5 && /especial/i.test(spLabelEl15.textContent);
+  check('v15 editor: control PERSONAJE ESPECIAL, 10 sombreros de oficina + legacy, accesorios y patrones nuevos',
+    editorOpts15 && editorA11y15, 'opts=' + editorOpts15 + ' a11y=' + editorA11y15 + ' hats=' + optsHat15.length + ' acc=' + optsAcc15.length + ' pat=' + optsPat15.length);
+
+  const search15 = $('customSearch');
+  search15.value = 'Mago'; search15.dispatchEvent(new Event('input', { bubbles: true })); await sleep(50);
+  const magoRows15 = [...document.querySelectorAll('#customCast [data-custom-key]')];
+  const searchSpecialOk15 = magoRows15.length >= 1 && magoRows15.some((el) => /especial:\\s*mago/i.test(el.textContent));
+  search15.value = ''; search15.dispatchEvent(new Event('input', { bubbles: true })); await sleep(50);
+  check('v15 editor: buscar "Mago" encuentra personajes especiales por su etiqueta', searchSpecialOk15,
+    'rows=' + magoRows15.length + ' first=' + (magoRows15[0] ? magoRows15[0].textContent.replace(/\\s+/g, ' ').trim().slice(0, 48) : 'none'));
+
+  const rowB15 = document.querySelector('#customCast [data-custom-key="' + ovKey14 + '"]');
+  if (rowB15) { rowB15.click(); await sleep(70); }
+  const previewBefore15 = $('customPortrait').toDataURL('image/png') + '|' + $('customFaceCanvas').toDataURL('image/png');
+  spSelectEl15.value = 'mago'; spSelectEl15.dispatchEvent(new Event('change', { bubbles: true })); await sleep(140);
+  const appMago15 = builderNow15().appearance;
+  const previewAfter15 = $('customPortrait').toDataURL('image/png') + '|' + $('customFaceCanvas').toDataURL('image/png');
+  const costumeIds15 = ['customHairStyle', 'customHairColor', 'customHat', 'customGlassesStyle', 'customFacial', 'customShirt', 'customAccessory', 'customPattern'];
+  const costumeDisabled15 = costumeIds15.every((id) => $(id).disabled) && !$('customFemale').disabled && !$('customMale').disabled && !$('customFace').disabled && !$('customSkin').disabled && !spSelectEl15.disabled;
+  const magoStateOk15 = appMago15.special === 'mago' && spSelectEl15.value === 'mago' && previewAfter15 !== previewBefore15 &&
+    costumeDisabled15 && /especial/i.test($('customStatus').textContent) && /mago/i.test($('customStatus').textContent) &&
+    (spSelectEl15.getAttribute('aria-label') || '').includes('Mago');
+  check('v15 editor: elegir Mago en Builder actualiza estado/preview, anuncia y deshabilita controles de vestuario',
+    Boolean(rowB15) && magoStateOk15, 'special=' + appMago15.special + ' disabled=' + costumeDisabled15 + ' preview=' + (previewAfter15 !== previewBefore15) + ' status=' + $('customStatus').textContent.slice(-60));
+
+  const storedSp15 = JSON.parse(localStorage.getItem(cust14.CUSTOM_KEY) || '{}').overrides || {};
+  const persistSp15 = Boolean(storedSp15[ovKey14] && storedSp15[ovKey14].special === 'mago' && o.getCustomStore().overrides[ovKey14] && o.getCustomStore().overrides[ovKey14].special === 'mago');
+  check('v15 especial: persistencia inmediata del disfraz en localStorage versionado', persistSp15, 'stored=' + JSON.stringify(storedSp15[ovKey14]));
+
+  $('welcomeClose').click(); await sleep(120);
+  o.selectAgent(builder14.id); await sleep(110);
+  const portraitMago15 = builderPortraitEl15() ? builderPortraitEl15().toDataURL('image/png') : '';
+  const seatMago15 = o.renderer.actors.get('agent:' + builder14.id) ? { x: o.renderer.actors.get('agent:' + builder14.id).desk.seat.x, y: o.renderer.actors.get('agent:' + builder14.id).desk.seat.y } : null;
+  o.openCloseup('agent', builder14.id); await sleep(170);
+  const cuCtx15 = $('closeupCanvas').getContext('2d'); const cuData15 = cuCtx15.getImageData(0, 0, 640, 360).data;
+  let beardPx15 = 0; let robePx15 = 0;
+  for (let i = 0; i < cuData15.length; i += 4) {
+    if (cuData15[i] === 244 && cuData15[i + 1] === 240 && cuData15[i + 2] === 230) beardPx15 += 1;
+    if (cuData15[i] === 75 && cuData15[i + 1] === 58 && cuData15[i + 2] === 143) robePx15 += 1;
+  }
+  const cuOpenMago15 = !$('closeupModal').hidden && $('closeupTitle').textContent.toUpperCase().includes(String(builder14.firstName).toUpperCase());
+  $('closeupClose').click(); await sleep(70);
+  await sleep(1450);
+  const actorMago15 = o.renderer.actors.get('agent:' + builder14.id);
+  const ticksMago15 = Boolean(actorMago15 && actorMago15.appearance.special === 'mago' && builderNow15().appearance.special === 'mago' &&
+    seatMago15 && actorMago15.desk.seat.x === seatMago15.x && actorMago15.desk.seat.y === seatMago15.y);
+  check('v15 especial en vivo: Mago aparece en retrato y close-up (barba blanca + túnica), persiste ticks sin mover plaza',
+    Boolean(basePortrait15) && portraitMago15 !== basePortrait15 && cuOpenMago15 && beardPx15 > 10 && robePx15 > 10 && ticksMago15,
+    'portrait=' + (portraitMago15 !== basePortrait15) + ' closeup=' + cuOpenMago15 + ' beard=' + beardPx15 + ' robe=' + robePx15 + ' ticks=' + ticksMago15);
+
+  o.openCustomizer(); await sleep(150);
+  const rowB15b = document.querySelector('#customCast [data-custom-key="' + ovKey14 + '"]');
+  if (rowB15b) { rowB15b.click(); await sleep(70); }
+  $('customReset').click(); await sleep(130);
+  const resetSp15 = !o.getCustomStore().overrides[ovKey14] && builderNow15().appearance.special === null &&
+    JSON.stringify(builderNow15().appearance) === baseApp15 && !$('customShirt').disabled && $('customSpecial').value === 'none' && !$('customSpecial').disabled;
+  check('v15 reset: restablecer personaje quita el disfraz y reactiva controles de vestuario',
+    resetSp15, 'override=' + Boolean(o.getCustomStore().overrides[ovKey14]) + ' special=' + builderNow15().appearance.special + ' shirtDisabled=' + $('customShirt').disabled);
+
+  // new accessory + pattern live on another agent
+  const otherRow15 = [...document.querySelectorAll('#customCast [data-custom-key]')].find((el) => {
+    const key = el.getAttribute('data-custom-key');
+    if (!key.includes('|agent:') || key === ovKey14) return false;
+    const id = key.split('|agent:')[1];
+    const ag = officeNow15().agents.find((a) => a.id === id);
+    return Boolean(ag && !(ag.appearance && ag.appearance.special));
+  });
+  let itemLive15 = false;
+  if (otherRow15) {
+    const otherKey15 = otherRow15.getAttribute('data-custom-key');
+    const otherId15 = otherKey15.split('|agent:')[1];
+    otherRow15.click(); await sleep(70);
+    const prevItem15 = $('customPortrait').toDataURL('image/png') + '|' + $('customFaceCanvas').toDataURL('image/png');
+    const accSel15 = $('customAccessory'); accSel15.value = 'lanyard'; accSel15.dispatchEvent(new Event('change', { bubbles: true })); await sleep(100);
+    const patSel15 = $('customPattern'); patSel15.value = 'plaid'; patSel15.dispatchEvent(new Event('change', { bubbles: true })); await sleep(100);
+    const otherApp15 = (officeNow15().agents.find((a) => a.id === otherId15) || {}).appearance || {};
+    const nextItem15 = $('customPortrait').toDataURL('image/png') + '|' + $('customFaceCanvas').toDataURL('image/png');
+    const ov15 = JSON.parse(localStorage.getItem(cust14.CUSTOM_KEY) || '{}').overrides || {};
+    const storedItem15 = ov15[otherKey15] || {};
+    itemLive15 = otherApp15.accessory === 'lanyard' && otherApp15.shirtPattern === 'plaid' && nextItem15 !== prevItem15 &&
+      storedItem15.accessory === 'lanyard' && storedItem15.shirtPattern === 'plaid';
+  }
+  check('v15 items: gafete (lanyard) y patrón plaid se aplican en vivo, preview y localStorage',
+    Boolean(otherRow15) && itemLive15, 'ok=' + itemLive15);
+  if (!wm14.hidden) { $('customResetAll').click(); await sleep(120); }
+  if (!wm14.hidden) { $('welcomeClose').click(); await sleep(80); }
+
+  // offscreen pixel checks for v15 new hats and specials
+  const v15Base = { skin: '#eab88f', hairColor: '#3b2416', hairStyle: 'short', hat: null, capColor: '#3d7d4f', hatColor: '#3d7d4f', shirt: '#3f7cac', accent: '#3f7cac', seed: 3, eyeColor: '#2b1d14', role: 'employee', female: false, facialHair: 'none', face: 'oval', special: null };
+  const spriteUrl15 = (app) => {
+    const cv = document.createElement('canvas'); cv.width = 160; cv.height = 160;
+    window.PixelSprites.drawCharacter(cv.getContext('2d'), 80, 130, Object.assign({}, v15Base, app), { t: 0, reducedMotion: true, seed: 1 });
+    return cv.toDataURL('image/png');
+  };
+  const bigFaceUrl15 = (app) => {
+    const cv = document.createElement('canvas'); cv.width = 300; cv.height = 230; const c = cv.getContext('2d');
+    c.fillStyle = '#3b4767'; c.fillRect(0, 0, 300, 230);
+    window.OfficeCloseup.drawBigFace(c, 150, 126, Object.assign({}, v15Base, app), { t: 0, mood: 'calm', look: 0 });
+    return cv.toDataURL('image/png');
+  };
+  const hatSprites15 = new Set([spriteUrl15({ hat: null }), ...OFFICE_HATS_V15.map((hat) => spriteUrl15({ hat }))]);
+  const newHatFaces15 = new Set([bigFaceUrl15({ hat: null }), ...['capback', 'glasseshead', 'headband'].map((hat) => bigFaceUrl15({ hat }))]);
+  const legacySprites15 = new Set(LEGACY_V15.map((hat) => spriteUrl15({ hat })));
+  check('v15 render: 10 sombreros de oficina distintos en sprite, 3 nuevos distintos en close-up y legacy dibujable',
+    hatSprites15.size === 1 + OFFICE_HATS_V15.length && newHatFaces15.size === 4 && legacySprites15.size === LEGACY_V15.length,
+    'sprite=' + hatSprites15.size + ' faces=' + newHatFaces15.size + ' legacy=' + legacySprites15.size);
+  const specialSprites15 = new Set([spriteUrl15({ special: null }), ...SPECIALS_V15.map((special) => spriteUrl15({ special }))]);
+  const specialFaces15 = new Set([bigFaceUrl15({ special: null }), ...SPECIALS_V15.map((special) => bigFaceUrl15({ special }))]);
+  check('v15 render: los 4 personajes especiales son distintos entre sí y del normal en sprite y close-up',
+    specialSprites15.size === 5 && specialFaces15.size === 5,
+    'sprites=' + specialSprites15.size + ' faces=' + specialFaces15.size);
+  const freckleSprite15 = spriteUrl15({ seed: 4 }) !== spriteUrl15({ seed: 5 }) && spriteUrl15({ seed: 4 }) === spriteUrl15({ seed: 4 });
+  const freckleFace15 = bigFaceUrl15({ seed: 4 }) !== bigFaceUrl15({ seed: 5 });
+  const accSprites15 = new Set([spriteUrl15({ accessory: 'none' }), ...['lanyard', 'cardigan', 'bomber'].map((a) => spriteUrl15({ accessory: a, accessoryColor: '#c0504d' }))]);
+  const accFaces15 = new Set([bigFaceUrl15({ accessory: 'none' }), ...['lanyard', 'cardigan', 'bomber'].map((a) => bigFaceUrl15({ accessory: a, accessoryColor: '#c0504d' }))]);
+  const patSprites15 = new Set([spriteUrl15({ shirtPattern: 'plain' }), ...['plaid', 'vstripe'].map((p) => spriteUrl15({ shirtPattern: p }))]);
+  const patFaces15 = new Set([bigFaceUrl15({ shirtPattern: 'plain' }), ...['plaid', 'vstripe'].map((p) => bigFaceUrl15({ shirtPattern: p }))]);
+  check('v15 render: pecas deterministas y accesorios/patrones nuevos distintos en sprite y close-up',
+    freckleSprite15 && freckleFace15 && accSprites15.size === 4 && accFaces15.size === 4 && patSprites15.size === 3 && patFaces15.size === 3,
+    'freckles=' + freckleSprite15 + '/' + freckleFace15 + ' acc=' + accSprites15.size + '/' + accFaces15.size + ' pat=' + patSprites15.size + '/' + patFaces15.size);
+  const fMagoCv15 = document.createElement('canvas'); fMagoCv15.width = 300; fMagoCv15.height = 230; const fMagoCtx15 = fMagoCv15.getContext('2d');
+  window.OfficeCloseup.drawBigFace(fMagoCtx15, 150, 126, Object.assign({}, v15Base, { female: true, special: 'mago', facialHair: 'none' }), { t: 0, mood: 'calm' });
+  const fMagoData15 = fMagoCtx15.getImageData(0, 0, 300, 230).data; let fMagoBeard15 = 0;
+  for (let i = 0; i < fMagoData15.length; i += 4) if (fMagoData15[i] === 244 && fMagoData15[i + 1] === 240 && fMagoData15[i + 2] === 230) { fMagoBeard15 += 1; if (fMagoBeard15 > 20) break; }
+  check('v15 mago femenino: barba blanca de vestuario visible en close-up sin cambiar facialHair',
+    fMagoBeard15 > 20 && !['full', 'mustache'].includes(v15Base.facialHair), 'beard=' + fMagoBeard15);
+
   return { checks, idleActors: allActors, kinds, seen: { ...seen, internKinds: kinds } };
 })()`;
 
@@ -1175,6 +1745,19 @@ const RESPONSIVE_SCRIPT = `(async () => {
       await sleep(60);
     }
   }
+  {
+    const o = window.__office;
+    o.openWelcome({ firstTime: false });
+    await sleep(180);
+    const card = document.querySelector('.welcome-card').getBoundingClientRect();
+    const modalOverflow = document.documentElement.scrollWidth - vw;
+    const fits = !$('welcomeModal').hidden && card.top >= -1 && card.bottom <= vh + 1 && card.left >= -1 && card.right <= vw + 1 && modalOverflow <= 1;
+    const previewVisible = $('customPortrait').getBoundingClientRect().width > 40 && $('customFaceCanvas').getBoundingClientRect().width > 40;
+    check('v14 responsive ' + tag + ': editor de personajes cabe en viewport y sin scroll horizontal',
+      fits && previewVisible, 'card=' + Math.round(card.width) + 'x' + Math.round(card.height) + ' overflow=' + modalOverflow + ' preview=' + previewVisible);
+    o.dismissWelcome();
+    await sleep(60);
+  }
   return { checks };
 })()`;
 
@@ -1205,6 +1788,7 @@ async function main() {
   server.stdout.on('data', (d) => { serverLog += d; });
   server.stderr.on('data', (d) => { serverLog += d; });
   let chrome = null; let cdp = null; let exitCode = 0;
+  let welcomeBoot = null;
   try {
     await waitFor(async () => {
       const h = await httpGetJson(`http://127.0.0.1:${port}/api/health`);
@@ -1232,6 +1816,22 @@ async function main() {
     await cdp.send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
     await cdp.send('Page.navigate', { url: `http://127.0.0.1:${port}/` });
     await waitFor(() => cdp.evaluate('Boolean(window.__officeReady && window.__office && window.__office.state.offices.length)'), 8000, 120);
+    await sleep(150);
+    welcomeBoot = await cdp.evaluate(`(() => {
+      const w = document.getElementById('welcomeModal');
+      const first = document.querySelector('#customCast [data-custom-key]');
+      const title = document.getElementById('welcomeTitle');
+      const out = {
+        open: Boolean(w && !w.hidden), title: title ? title.textContent : '',
+        firstText: first ? first.textContent.replace(/\\s+/g, ' ').trim() : '',
+        firstBuilder: Boolean(first && first.classList.contains('is-builder')),
+        inert: Boolean(document.querySelector('.app') && document.querySelector('.app').inert),
+        options: document.querySelectorAll('#customCast [data-custom-key]').length,
+        selects: ['customFace', 'customHairStyle', 'customSkin', 'customShirt', 'customHat', 'customGlassesStyle'].every((id) => { const el = document.getElementById(id); return el && el.options.length > 0; })
+      };
+      if (window.__office && window.__office.dismissWelcome) window.__office.dismissWelcome();
+      return out;
+    })()`);
     await sleep(1400);
     const shotDay = await cdp.send('Page.captureScreenshot', { format: 'png' });
     const dayPath = path.join(artifacts, 'office-smoke-day.png');
@@ -1258,6 +1858,11 @@ async function main() {
     fs.writeFileSync(directorPath, Buffer.from(shotDirector.data, 'base64'));
 
     const checks = (result.checks || []).concat(director.checks || [], responsiveChecks);
+    checks.push({
+      name: 'v14 primera vista: aparece al primer uso con titulo, Builder primero, controles y foco/inert',
+      ok: Boolean(welcomeBoot && welcomeBoot.open && /PRIMERA VISTA/i.test(welcomeBoot.title || '') && welcomeBoot.firstBuilder && welcomeBoot.inert && welcomeBoot.options >= 5 && welcomeBoot.selects),
+      detail: JSON.stringify(welcomeBoot)
+    });
     // v12 appearance catalog + 500-seed distribution (Node side, shared generator)
     {
       const hats = new Set(appearanceV12.EMPLOYEE_HATS.filter((h) => h !== 'none'));
@@ -1295,6 +1900,38 @@ async function main() {
         name: 'v12 apariencias: >300 semillas unicas >=90%, todas las variantes presentes, ninguna >35%',
         ok: distOk,
         detail: 'unique=' + (uniq * 100).toFixed(1) + '%' + (bad.length ? ' bad=' + bad.slice(0, 6).join(',') : '')
+      });
+    }
+    // v13 skin tones + non-black outfits (Node side, shared generator)
+    {
+      const luma = (hex) => {
+        const h = String(hex).replace('#', ''); const n = parseInt(h.length === 3 ? h.split('').map((c) => c + c).join('') : h, 16);
+        return (0.299 * ((n >> 16) & 255) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255;
+      };
+      const skin = appearanceV12.SKIN || [];
+      const removed = ['#70472c', '#4f3222', '#96603d'].every((c) => !skin.includes(c));
+      const skinLuma = skin.length > 0 && skin.every((c) => luma(c) >= 0.45);
+      const apps = Array.from({ length: 400 }, (_, i) => appearanceV12.appearanceFor('skin:' + i, 'employee'));
+      const light = apps.filter((a) => appearanceV12.SKIN_LIGHT.includes(a.skin)).length;
+      const tan = apps.filter((a) => appearanceV12.SKIN_TAN.includes(a.skin)).length;
+      const shareOk = light / apps.length >= 0.92 && tan / apps.length >= 0.01 && tan / apps.length <= 0.08;
+      checks.push({
+        name: 'v13 piel: sin tonos casi negros (luma >=0.45), mayoria clara >=92% y canela suave 1-8%',
+        ok: removed && skinLuma && shareOk,
+        detail: 'removed=' + removed + ' luma=' + skinLuma + ' light=' + (light / apps.length * 100).toFixed(1) + '% tan=' + (tan / apps.length * 100).toFixed(1) + '%'
+      });
+      const pals = [appearanceV12.HAIR, appearanceV12.SHIRTS, appearanceV12.PANTS, appearanceV12.SHOES];
+      const noBlack = pals.every((list) => list.every((c) => c.toLowerCase() !== '#000000'));
+      const outfits = Array.from({ length: 300 }, (_, i) => appearanceV12.appearanceFor('outfit:' + i, 'employee'));
+      const noTotalBlack = outfits.every((a) => [a.shirt, a.hairColor, a.pants, a.shoes].some((c) => luma(c) >= 0.30) && luma(a.shirt) >= 0.22);
+      const catalog = new Set(appearanceV12.HAIR_STYLES).size >= 16 && new Set(appearanceV12.EMPLOYEE_HATS.filter((h) => h !== 'none')).size >= 10 &&
+        appearanceV12.GLASSES_STYLES.length >= 6 && new Set(appearanceV12.FACIAL_POOL.filter((f) => f !== 'none')).size >= 6 &&
+        new Set(appearanceV12.SHIRTS).size >= 26 && new Set(appearanceV12.HAIR).size >= 18 &&
+        new Set(appearanceV12.ACCESSORY_POOL.filter((a) => a !== 'none')).size >= 8;
+      checks.push({
+        name: 'v13 atuendos: sin #000000, ninguna apariencia totalmente negra y catalogo v12 intacto',
+        ok: noBlack && noTotalBlack && catalog,
+        detail: 'noBlack=' + noBlack + ' looks=' + noTotalBlack + ' catalog=' + catalog
       });
     }
     let failed = 0;

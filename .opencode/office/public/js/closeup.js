@@ -8,13 +8,248 @@
 
   function rect(ctx, x, y, w, h, c) { ctx.fillStyle = c; ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); }
 
+  /** v15: big close-up portrait for the rare/extravagant special archetypes. */
+  function drawSpecialBigFace(ctx, cx, cy, a, o, special) {
+    const olive = SP.OUTLINE;
+    const skin = a.skin || '#eab88f'; const skinHi = SP.shade(skin, 0.18); const skinSh = SP.shade(skin, -0.2); const skinDeep = SP.shade(skin, -0.34);
+    const female = Boolean(a.female);
+    const eyeCol = a.eyeColor || '#2b1d14';
+    const look = o.look || 0;
+    const mouth = o.mood || 'calm';
+    const drawEye = (ex, ey, ew, eh) => {
+      if (o.blink) { rect(ctx, ex, ey + Math.floor(eh * 0.35), ew, 4, '#3a241d'); return; }
+      rect(ctx, ex, ey, ew, eh, '#fffdf5');
+      rect(ctx, ex + Math.floor(ew * 0.25) + look, ey + 4, Math.floor(ew * 0.5), eh - 6, SP.shade(eyeCol, 0.2));
+      rect(ctx, ex + Math.floor(ew * 0.32) + look, ey + 6, Math.floor(ew * 0.34), eh - 10, eyeCol);
+      rect(ctx, ex + Math.floor(ew * 0.36) + look, ey + 8, 5, 5, '#ffffff');
+      rect(ctx, ex + Math.floor(ew * 0.25), ey, ew, 4, SP.shade(skin, -0.16));
+      rect(ctx, ex, ey + eh - 3, ew, 3, SP.shade(skin, -0.1));
+    };
+    const drawLips = (lx, ly, w, h) => {
+      if (female) {
+        rect(ctx, lx - w / 2, ly, w, h + 4, '#b84556');
+        rect(ctx, lx - w / 2 + 3, ly, w - 6, 3, '#d97886');
+        rect(ctx, lx - w / 2 + 5, ly + Math.ceil(h / 2), w - 10, 4, '#c45a68');
+        rect(ctx, lx - w / 2 - 5, ly - 2, 6, 6, '#b84556'); rect(ctx, lx + w / 2 - 1, ly - 2, 6, 6, '#b84556');
+      } else {
+        rect(ctx, lx - w / 2, ly + 2, w, Math.max(4, h), '#6b3a30');
+        rect(ctx, lx - w / 2 + 4, ly + 3, w - 8, 2, '#8b5a4c');
+        rect(ctx, lx - w / 2, ly - 2, w, 2, SP.shade(skin, -0.24));
+      }
+    };
+    if (special === 'luchador') {
+      const mask = '#1b8a94'; const maskHi = '#45c4c6'; const maskSh = '#0f5c6a'; const gold = '#f2c14e'; const goldD = '#b9842c';
+      // cape behind shoulders
+      rect(ctx, cx - 86, cy + 48, 172, 90, olive); rect(ctx, cx - 80, cy + 52, 160, 84, '#b83a4a');
+      rect(ctx, cx - 80, cy + 52, 18, 82, '#e0606a'); rect(ctx, cx + 62, cy + 52, 18, 82, '#7e2534');
+      rect(ctx, cx - 60, cy + 128, 26, 10, '#b83a4a'); rect(ctx, cx + 34, cy + 128, 26, 10, '#b83a4a');
+      // shoulders/singlet
+      rect(ctx, cx - 72, cy + 66, 144, 70, olive); rect(ctx, cx - 69, cy + 68, 138, 66, '#243a52');
+      rect(ctx, cx - 69, cy + 68, 18, 66, '#385a7a'); rect(ctx, cx + 53, cy + 68, 16, 66, '#172a3e');
+      rect(ctx, cx - 52, cy + 66, 34, 68, olive); rect(ctx, cx + 22, cy + 66, 34, 68, olive);
+      rect(ctx, cx - 48, cy + 68, 28, 64, skin); rect(ctx, cx + 24, cy + 68, 28, 64, skin);
+      rect(ctx, cx - 48, cy + 68, 8, 60, skinHi); rect(ctx, cx + 46, cy + 68, 6, 60, skinSh);
+      rect(ctx, cx - 24, cy + 68, 48, 64, olive); rect(ctx, cx - 21, cy + 70, 42, 60, '#1f6f8f');
+      rect(ctx, cx - 21, cy + 70, 8, 60, maskHi); rect(ctx, cx + 14, cy + 70, 7, 60, maskSh);
+      rect(ctx, cx - 24, cy + 100, 48, 16, gold); rect(ctx, cx - 24, cy + 100, 48, 4, '#fff0a8');
+      rect(ctx, cx - 14, cy + 98, 28, 20, olive); rect(ctx, cx - 10, cy + 102, 20, 12, '#fff0a8');
+      // mask bands
+      const bands = [[-58, 64, 58], [6, 26, 56], [32, 14, 52], [46, 8, 44], [54, 4, 34]];
+      for (const [by, bh, half] of bands) rect(ctx, cx - half - 3, cy + by - 3, (half + 3) * 2, bh + 6, olive);
+      for (const [by, bh, half] of bands) rect(ctx, cx - half, cy + by, half * 2, bh, mask);
+      rect(ctx, cx - 46, cy - 54, 72, 12, maskHi); rect(ctx, cx + 34, cy - 42, 20, 70, maskSh); rect(ctx, cx - 52, cy - 40, 8, 60, maskSh);
+      // mask design: gold diamond + stitch lines
+      rect(ctx, cx - 8, cy - 52, 16, 10, gold); rect(ctx, cx - 16, cy - 44, 32, 10, gold); rect(ctx, cx - 8, cy - 36, 16, 8, gold);
+      rect(ctx, cx - 2, cy - 50, 4, 18, '#fff0a8');
+      rect(ctx, cx - 54, cy - 10, 108, 3, maskSh); rect(ctx, cx - 50, cy + 20, 100, 3, maskSh);
+      rect(ctx, cx - 58, cy - 22, 8, 40, gold); rect(ctx, cx + 50, cy - 22, 8, 40, goldD);
+      for (const sx of [-56, -52, 50, 54]) for (const sy of [12, 26, 40]) rect(ctx, cx + sx, cy + sy, 3, 4, '#fff0a8');
+      // eye openings + eyes
+      for (const side of [-1, 1]) {
+        const ex = side < 0 ? cx - 44 : cx + 8;
+        rect(ctx, ex, cy - 24, 36, 34, olive); rect(ctx, ex + 3, cy - 21, 30, 28, skin);
+        rect(ctx, ex + 5, cy - 18, 26, 22, '#fffdf5');
+        if (!o.blink) {
+          rect(ctx, ex + 12 + look, cy - 15, 12, 16, SP.shade(eyeCol, 0.2)); rect(ctx, ex + 14 + look, cy - 13, 8, 12, eyeCol);
+          rect(ctx, ex + 15 + look, cy - 11, 4, 4, '#ffffff');
+        } else rect(ctx, ex + 5, cy - 9, 26, 4, '#3a241d');
+        if (female) { rect(ctx, ex, cy - 26, 12, 4, '#2b1d14'); rect(ctx, ex + 26, cy - 26, 12, 4, '#2b1d14'); }
+      }
+      // mouth opening
+      rect(ctx, cx - 28, cy + 26, 56, 20, olive); rect(ctx, cx - 24, cy + 28, 48, 16, skin);
+      if (female) {
+        rect(ctx, cx - 20, cy + 31, 40, 11, '#b84556'); rect(ctx, cx - 16, cy + 33, 32, 5, '#c45a68'); rect(ctx, cx - 14, cy + 32, 28, 3, '#d97886'); rect(ctx, cx - 8, cy + 39, 16, 2, '#ef9aa4');
+      } else {
+        rect(ctx, cx - 20, cy + 32, 40, 6, '#6b3a30'); rect(ctx, cx - 14, cy + 33, 28, 2, '#8b5a4c');
+      }
+      rect(ctx, cx - 8, cy + 48, 16, 5, skinHi);
+      // tiny sparkles on gold trim
+      rect(ctx, cx - 60, cy + 78, 4, 4, '#fff0a8'); rect(ctx, cx + 56, cy + 94, 4, 4, '#fff0a8');
+    } else if (special === 'mago') {
+      const robe = '#4b3a8f'; const robeHi = '#7a63c7'; const robeSh = '#2f2560'; const gold = '#f2c14e'; const goldD = '#b9842c';
+      const hat = '#3a2d78'; const hatHi = '#6552b8'; const beard = '#f4f0e6'; const beardSh = '#cfc8bd'; const beardHi = '#ffffff';
+      // robe shoulders
+      rect(ctx, cx - 72, cy + 66, 144, 70, olive); rect(ctx, cx - 69, cy + 68, 138, 66, robe);
+      rect(ctx, cx - 69, cy + 68, 18, 66, robeHi); rect(ctx, cx + 53, cy + 68, 16, 66, robeSh);
+      rect(ctx, cx - 30, cy + 66, 60, 70, olive); rect(ctx, cx - 27, cy + 68, 54, 68, robe);
+      rect(ctx, cx - 27, cy + 68, 10, 68, robeHi);
+      for (const [sx, sy] of [[-52, 86], [-38, 116], [44, 90], [54, 118], [34, 72], [-54, 126], [22, 128]]) {
+        rect(ctx, cx + sx, cy + sy, 8, 3, '#ffe06a'); rect(ctx, cx + sx + 2, cy + sy - 2, 4, 7, '#ffe06a');
+      }
+      rect(ctx, cx - 30, cy + 128, 60, 4, gold); rect(ctx, cx - 26, cy + 132, 52, 2, goldD);
+      // white side hair
+      rect(ctx, cx - 66, cy - 40, 18, 86, olive); rect(ctx, cx + 48, cy - 40, 18, 86, olive);
+      rect(ctx, cx - 62, cy - 38, 12, 82, beard); rect(ctx, cx + 50, cy - 38, 12, 82, beard);
+      rect(ctx, cx - 62, cy - 36, 4, 50, beardHi); rect(ctx, cx + 58, cy - 30, 4, 52, beardSh);
+      // face bands
+      const bands = [[-58, 64, 56], [6, 26, 54], [32, 12, 48], [44, 8, 42], [52, 4, 32]];
+      for (const [by, bh, half] of bands) rect(ctx, cx - half - 2, cy + by - 2, (half + 2) * 2, bh + 4, olive);
+      for (const [by, bh, half] of bands) rect(ctx, cx - half, cy + by, half * 2, bh, skin);
+      rect(ctx, cx - 42, cy - 54, 84, 8, skinHi); rect(ctx, cx - 22, cy + 38, 44, 8, skinSh); rect(ctx, cx - 44, cy + 6, 10, 24, skinSh);
+      // brows (white, bushy wizard; finer if female)
+      const bw = female ? 20 : 26; const bh = female ? 5 : 7;
+      if (female) {
+        rect(ctx, cx - 42, cy - 27, 6, bh, beard); rect(ctx, cx - 36, cy - 29, 13, bh, beard); rect(ctx, cx - 23, cy - 27, 5, bh, beard);
+        rect(ctx, cx + 18, cy - 27, 5, bh, beard); rect(ctx, cx + 23, cy - 29, 13, bh, beard); rect(ctx, cx + 36, cy - 27, 6, bh, beard);
+      } else {
+        rect(ctx, cx - 44, cy - 29, bw, bh, beard); rect(ctx, cx + 18, cy - 29, bw, bh, beard);
+        rect(ctx, cx - 46, cy - 26, 7, bh + 4, beard); rect(ctx, cx + 38, cy - 26, 7, bh + 4, beard);
+      }
+      // eyes
+      drawEye(cx - 38, cy - 20, 26, 28); drawEye(cx + 12, cy - 20, 26, 28);
+      if (female) {
+        rect(ctx, cx - 42, cy - 22, 8, 4, '#2b1d14'); rect(ctx, cx + 34, cy - 22, 8, 4, '#2b1d14');
+        rect(ctx, cx - 43, cy - 25, 4, 3, '#2b1d14'); rect(ctx, cx + 39, cy - 25, 4, 3, '#2b1d14');
+      }
+      // nose + cheeks
+      rect(ctx, cx - 3, cy + 6, 12, 16, skinSh); rect(ctx, cx - 8, cy + 20, 18, 6, skinSh); rect(ctx, cx - 6, cy + 6, 4, 12, skinHi);
+      rect(ctx, cx - 9, cy + 22, 6, 3, skinDeep); rect(ctx, cx + 2, cy + 22, 6, 3, skinDeep);
+      rect(ctx, cx - 48, cy + 5, 14, 10, SP.rgba('#e26a6a', female ? 0.32 : 0.18)); rect(ctx, cx + 34, cy + 5, 14, 10, SP.rgba('#e26a6a', female ? 0.32 : 0.18));
+      if ((a.seed || 0) % 4 === 0) { const fr = SP.shade(skin, -0.24); for (const [fx, fy] of [[-44, 9], [-34, 13], [32, 9], [40, 13], [-4, 11]]) rect(ctx, cx + fx, cy + fy, 5, 4, fr); }
+      // mouth partially visible in beard
+      rect(ctx, cx - 16, cy + 30, 32, 8, olive);
+      if (female) { rect(ctx, cx - 13, cy + 31, 26, 8, '#b84556'); rect(ctx, cx - 10, cy + 33, 20, 4, '#c45a68'); rect(ctx, cx - 8, cy + 35, 16, 2, '#ef9aa4'); }
+      else { rect(ctx, cx - 13, cy + 32, 26, 4, '#6b3a30'); rect(ctx, cx - 8, cy + 33, 16, 2, '#8b5a4c'); }
+      // white beard (mustache + full beard layers)
+      rect(ctx, cx - 62, cy + 2, 22, 60, olive); rect(ctx, cx + 40, cy + 2, 22, 60, olive);
+      rect(ctx, cx - 59, cy + 4, 17, 56, beard); rect(ctx, cx + 42, cy + 4, 17, 56, beard);
+      rect(ctx, cx - 59, cy + 4, 6, 40, beardHi); rect(ctx, cx + 54, cy + 10, 5, 46, beardSh);
+      rect(ctx, cx - 50, cy + 14, 100, 60, olive); rect(ctx, cx - 46, cy + 16, 92, 56, beard);
+      rect(ctx, cx - 36, cy + 68, 72, 30, olive); rect(ctx, cx - 32, cy + 70, 64, 26, beard);
+      rect(ctx, cx - 20, cy + 92, 40, 24, olive); rect(ctx, cx - 16, cy + 94, 32, 20, beard);
+      rect(ctx, cx - 14, cy + 110, 22, 8, beardSh);
+      // moustache over mouth top
+      rect(ctx, cx - 42, cy + 20, 84, 14, olive); rect(ctx, cx - 38, cy + 22, 76, 10, beard);
+      rect(ctx, cx - 32, cy + 22, 26, 4, beardHi); rect(ctx, cx + 8, cy + 28, 24, 4, beardSh);
+      // visible mouth opening inside the beard (rose lips for female wizard)
+      rect(ctx, cx - 15, cy + 34, 30, 9, '#3a201b');
+      if (female) { rect(ctx, cx - 12, cy + 35, 24, 8, '#b84556'); rect(ctx, cx - 10, cy + 37, 20, 4, '#c45a68'); rect(ctx, cx - 7, cy + 39, 14, 2, '#ef9aa4'); }
+      else { rect(ctx, cx - 12, cy + 36, 24, 5, '#6b3a30'); rect(ctx, cx - 8, cy + 37, 16, 2, '#8b5a4c'); }
+      for (const [fx, fy, fw, fh] of [[-28, 44, 4, 18], [-8, 52, 4, 22], [14, 46, 4, 22], [28, 40, 4, 20], [-38, 58, 4, 16], [20, 70, 4, 18]]) rect(ctx, cx + fx, cy + fy, fw, fh, beardSh);
+      rect(ctx, cx - 58, cy + 22, 4, 30, beardHi); rect(ctx, cx - 44, cy + 34, 5, 26, beardHi);
+      // pointed starry hat
+      rect(ctx, cx - 88, cy - 62, 176, 16, olive); rect(ctx, cx - 84, cy - 58, 168, 9, hat); rect(ctx, cx - 80, cy - 58, 130, 3, hatHi);
+      rect(ctx, cx - 56, cy - 92, 112, 38, olive); rect(ctx, cx - 52, cy - 88, 104, 32, hat); rect(ctx, cx - 52, cy - 88, 28, 22, hatHi);
+      rect(ctx, cx - 36, cy - 108, 72, 24, olive); rect(ctx, cx - 32, cy - 104, 64, 18, hat); rect(ctx, cx - 32, cy - 104, 18, 12, hatHi);
+      rect(ctx, cx - 10, cy - 116, 24, 16, olive); rect(ctx, cx - 6, cy - 112, 16, 10, hat);
+      rect(ctx, cx + 8, cy - 120, 20, 12, olive); rect(ctx, cx + 10, cy - 116, 14, 6, hat);
+      // hat band + stars
+      rect(ctx, cx - 84, cy - 60, 168, 8, olive); rect(ctx, cx - 80, cy - 58, 160, 4, gold); rect(ctx, cx - 80, cy - 58, 80, 2, '#fff0a8');
+      for (const [sx, sy, sw, sh] of [[-40, -86, 10, 4], [-37, -89, 4, 10], [-6, -78, 12, 4], [-2, -82, 4, 12], [26, -92, 10, 4], [29, -95, 4, 10], [6, -100, 8, 3], [8, -102, 3, 8], [-22, -68, 8, 3], [-20, -70, 3, 8], [42, -70, 8, 3], [44, -72, 3, 8]]) {
+        rect(ctx, cx + sx, cy + sy, sw, sh, '#ffe06a');
+      }
+      rect(ctx, cx - 74, cy - 42, 8, 8, '#fff0a8'); rect(ctx, cx + 70, cy - 54, 8, 8, '#ffe06a'); rect(ctx, cx + 58, cy - 112, 8, 8, '#ffffff'); rect(ctx, cx - 80, cy - 100, 6, 6, '#ffe06a');
+    } else if (special === 'astronauta') {
+      const suit = '#e7edf4'; const suitHi = '#ffffff'; const suitSh = '#b3c1d4'; const visor = '#163a5c'; const visorHi = '#4f9ac4'; const orange = '#e06a4a'; const grey = '#7f8ea3';
+      // suit shoulders + chest panel
+      rect(ctx, cx - 72, cy + 66, 144, 70, olive); rect(ctx, cx - 69, cy + 68, 138, 66, suit);
+      rect(ctx, cx - 69, cy + 68, 18, 66, suitHi); rect(ctx, cx + 53, cy + 68, 16, 66, suitSh);
+      rect(ctx, cx - 69, cy + 82, 42, 8, orange); rect(ctx, cx + 28, cy + 82, 41, 8, orange);
+      rect(ctx, cx - 69, cy + 82, 42, 3, '#ff9a7a'); rect(ctx, cx + 28, cy + 82, 41, 3, '#ff9a7a');
+      rect(ctx, cx - 28, cy + 76, 56, 52, olive); rect(ctx, cx - 24, cy + 80, 48, 44, '#4b5a70');
+      rect(ctx, cx - 20, cy + 84, 16, 10, '#67d17a'); rect(ctx, cx + 4, cy + 84, 16, 10, '#e0645a');
+      rect(ctx, cx - 20, cy + 100, 16, 10, '#f2c14e'); rect(ctx, cx + 4, cy + 100, 16, 10, '#5fe3ff');
+      rect(ctx, cx - 12, cy + 112, 24, 6, '#c5d0de');
+      // helmet collar ring
+      rect(ctx, cx - 52, cy + 54, 104, 20, olive); rect(ctx, cx - 48, cy + 57, 96, 14, grey);
+      rect(ctx, cx - 48, cy + 57, 96, 5, '#c5d0de'); rect(ctx, cx - 12, cy + 57, 24, 14, orange); rect(ctx, cx - 6, cy + 60, 12, 8, '#ff9a7a');
+      // bubble helmet (layered bands)
+      const hb = [[-80, 16, 34], [-66, 20, 48], [-50, 20, 62], [-34, 20, 70], [-18, 20, 74], [-2, 20, 72], [14, 20, 64], [30, 20, 54], [44, 14, 40], [56, 6, 26]];
+      for (const [by, bh, half] of hb) rect(ctx, cx - half - 5, cy + by - 4, (half + 5) * 2, bh + 8, olive);
+      for (const [by, bh, half] of hb) rect(ctx, cx - half, cy + by, half * 2, bh, suit);
+      rect(ctx, cx - 50, cy - 68, 28, 46, suitHi); rect(ctx, cx + 48, cy - 40, 18, 52, suitSh);
+      // dark visor
+      const vb = [[-58, 16, 38], [-44, 18, 48], [-28, 18, 54], [-12, 18, 58], [4, 18, 56], [20, 16, 50], [34, 10, 40]];
+      for (const [by, bh, half] of vb) rect(ctx, cx - half - 3, cy + by - 3, (half + 3) * 2, bh + 6, '#0e2a42');
+      for (const [by, bh, half] of vb) rect(ctx, cx - half, cy + by, half * 2, bh, visor);
+      for (const [by, bh, half] of [[-38, 12, 36], [-24, 12, 40], [-10, 12, 44], [4, 10, 42], [16, 8, 34]]) rect(ctx, cx - half, cy + by, half * 2, bh, '#1d4a72');
+      // visor glints + star reflection
+      rect(ctx, cx - 44, cy - 32, 24, 10, visorHi); rect(ctx, cx - 48, cy - 20, 12, 14, visorHi);
+      rect(ctx, cx - 40, cy - 42, 10, 6, '#9fe0ff'); rect(ctx, cx + 30, cy + 8, 14, 6, '#9fe0ff'); rect(ctx, cx + 38, cy - 2, 6, 12, '#9fe0ff');
+      rect(ctx, cx - 8, cy - 8, 5, 5, '#ffe06a'); rect(ctx, cx + 14, cy - 26, 4, 4, '#ffffff'); rect(ctx, cx - 20, cy + 12, 4, 4, '#ffffff');
+      // suit highlights + antenna
+      rect(ctx, cx - 66, cy + 92, 6, 34, suitHi); rect(ctx, cx + 58, cy + 94, 5, 30, suitSh);
+      rect(ctx, cx + 68, cy - 86, 8, 40, grey); rect(ctx, cx + 68, cy - 92, 22, 10, olive); rect(ctx, cx + 70, cy - 90, 18, 6, '#e0645a');
+      rect(ctx, cx + 72, cy - 88, 6, 2, '#ffb0a6');
+    } else if (special === 'detective') {
+      const coat = '#a07b54'; const coatHi = '#c49d70'; const coatSh = '#6f5338'; const hat = '#6b4d35'; const hatHi = '#8a6a4a';
+      const shirt = '#f2e6d0'; const tie = '#8c3c45';
+      // trench coat shoulders + lapels
+      rect(ctx, cx - 72, cy + 66, 144, 70, olive); rect(ctx, cx - 69, cy + 68, 138, 66, coat);
+      rect(ctx, cx - 69, cy + 68, 18, 66, coatHi); rect(ctx, cx + 53, cy + 68, 16, 66, coatSh);
+      rect(ctx, cx - 34, cy + 66, 68, 70, olive); rect(ctx, cx - 30, cy + 68, 60, 68, shirt);
+      rect(ctx, cx - 5, cy + 82, 10, 54, tie); rect(ctx, cx - 10, cy + 82, 20, 10, tie);
+      rect(ctx, cx - 60, cy + 68, 28, 66, olive); rect(ctx, cx - 56, cy + 70, 22, 62, coatHi);
+      rect(ctx, cx + 32, cy + 68, 28, 66, olive); rect(ctx, cx + 36, cy + 70, 22, 62, coatSh);
+      rect(ctx, cx - 38, cy + 68, 16, 48, coat); rect(ctx, cx + 22, cy + 68, 16, 48, coatSh);
+      rect(ctx, cx - 30, cy + 88, 6, 6, '#4a3a2c'); rect(ctx, cx + 24, cy + 88, 6, 6, '#4a3a2c');
+      rect(ctx, cx - 30, cy + 108, 6, 6, '#4a3a2c'); rect(ctx, cx + 24, cy + 108, 6, 6, '#4a3a2c');
+      rect(ctx, cx - 69, cy + 122, 138, 8, coatSh);
+      // magnifying glass at right chest
+      rect(ctx, cx + 46, cy + 72, 34, 34, olive); rect(ctx, cx + 50, cy + 76, 26, 26, '#cfe8f5');
+      rect(ctx, cx + 56, cy + 82, 10, 8, '#ffffff'); rect(ctx, cx + 66, cy + 92, 8, 6, '#9fc2d8');
+      rect(ctx, cx + 78, cy + 104, 8, 8, '#b9842c'); rect(ctx, cx + 84, cy + 112, 8, 22, olive); rect(ctx, cx + 86, cy + 114, 4, 18, '#6b4d35');
+      // neck
+      rect(ctx, cx - 20, cy + 42, 40, 28, olive); rect(ctx, cx - 17, cy + 44, 34, 24, skinSh); rect(ctx, cx - 17, cy + 44, 34, 7, skinDeep);
+      // hair + face
+      rect(ctx, cx - 62, cy - 48, 124, 46, olive); rect(ctx, cx - 58, cy - 44, 116, 40, '#5a3d2b');
+      rect(ctx, cx - 62, cy - 22, 16, 44, olive); rect(ctx, cx - 58, cy - 20, 12, 40, '#5a3d2b'); rect(ctx, cx + 46, cy - 22, 16, 44, olive); rect(ctx, cx + 48, cy - 20, 12, 40, '#4a3324');
+      const bands = [[-58, 64, 56], [6, 26, 54], [32, 12, 48], [44, 8, 42], [52, 4, 32]];
+      for (const [by, bh, half] of bands) rect(ctx, cx - half - 2, cy + by - 2, (half + 2) * 2, bh + 4, olive);
+      for (const [by, bh, half] of bands) rect(ctx, cx - half, cy + by, half * 2, bh, skin);
+      rect(ctx, cx - 42, cy - 54, 84, 8, skinHi); rect(ctx, cx - 44, cy + 6, 10, 24, skinSh); rect(ctx, cx + 34, cy + 6, 10, 28, skinSh);
+      // brows + eyes + nose + mouth
+      const bw = female ? 20 : 26; const bh = female ? 4 : 6;
+      if (female) { rect(ctx, cx - 42, cy - 28, 5, bh, '#3b2416'); rect(ctx, cx - 37, cy - 30, 14, bh, '#3b2416'); rect(ctx, cx - 23, cy - 28, 5, bh, '#3b2416'); rect(ctx, cx + 18, cy - 28, 5, bh, '#3b2416'); rect(ctx, cx + 23, cy - 30, 14, bh, '#3b2416'); rect(ctx, cx + 37, cy - 28, 5, bh, '#3b2416'); }
+      else { rect(ctx, cx - 44, cy - 30, bw, bh, '#3b2416'); rect(ctx, cx + 18, cy - 30, bw, bh, '#3b2416'); }
+      drawEye(cx - 38, cy - 20, 26, 28); drawEye(cx + 12, cy - 20, 26, 28);
+      if (female) { rect(ctx, cx - 42, cy - 22, 8, 4, '#2b1d14'); rect(ctx, cx + 34, cy - 22, 8, 4, '#2b1d14'); rect(ctx, cx - 43, cy - 25, 4, 3, '#2b1d14'); rect(ctx, cx + 39, cy - 25, 4, 3, '#2b1d14'); }
+      rect(ctx, cx - 3, cy + 6, 12, 16, skinSh); rect(ctx, cx - 8, cy + 20, 18, 6, skinSh); rect(ctx, cx - 6, cy + 6, 4, 12, skinHi);
+      rect(ctx, cx - 9, cy + 22, 6, 3, skinDeep); rect(ctx, cx + 2, cy + 22, 6, 3, skinDeep);
+      rect(ctx, cx - 48, cy + 5, 14, 10, SP.rgba('#e26a6a', female ? 0.32 : 0.16)); rect(ctx, cx + 34, cy + 5, 14, 10, SP.rgba('#e26a6a', female ? 0.32 : 0.16));
+      if ((a.seed || 0) % 4 === 0) { const fr = SP.shade(skin, -0.24); for (const [fx, fy] of [[-44, 9], [-34, 13], [32, 9], [40, 13], [-4, 11]]) rect(ctx, cx + fx, cy + fy, 5, 4, fr); }
+      if (female) { drawLips(cx, cy + 31, 36, 8); } else { drawLips(cx, cy + 30, 34, 6); rect(ctx, cx - 34, cy + 26, 8, 6, '#5a3d2b'); rect(ctx, cx + 26, cy + 26, 8, 6, '#5a3d2b'); rect(ctx, cx - 20, cy + 32, 14, 4, SP.rgba('#3b2416', 0.25)); rect(ctx, cx + 6, cy + 32, 14, 4, SP.rgba('#3b2416', 0.25)); }
+      // fedora
+      rect(ctx, cx - 88, cy - 64, 176, 18, olive); rect(ctx, cx - 84, cy - 60, 168, 10, hat); rect(ctx, cx - 80, cy - 60, 130, 3, hatHi);
+      rect(ctx, cx - 54, cy - 98, 108, 38, olive); rect(ctx, cx - 50, cy - 94, 100, 32, hat); rect(ctx, cx - 50, cy - 94, 30, 24, hatHi);
+      rect(ctx, cx + 28, cy - 86, 22, 24, SP.shade(hat, -0.28));
+      rect(ctx, cx - 50, cy - 70, 100, 10, '#7a3038'); rect(ctx, cx - 50, cy - 70, 40, 4, '#b4535a'); rect(ctx, cx + 26, cy - 70, 14, 10, '#f2c14e');
+      rect(ctx, cx - 28, cy - 98, 56, 8, SP.shade(hat, -0.2)); rect(ctx, cx - 22, cy - 96, 44, 4, SP.shade(hat, 0.1));
+    }
+  }
+
   function drawBigFace(ctx, cx, cy, app, opts) {
     const a = app || {}; const t = opts.t || 0; const role = opts.role || a.role || 'employee';
     const reduced = SP.isReducedMotion ? SP.isReducedMotion() : false;
     const blink = !reduced && Math.floor(t / 150 + 3) % 46 === 0;
     const talking = Boolean(opts.talking) && !blink;
+    const special = (SP.SPECIALS || []).includes(a.special) ? a.special : null;
+    if (special) { drawSpecialBigFace(ctx, cx, cy, a, { t, talking, mood: opts.mood || 'calm', look: opts.look || 0, blink }, special); return; }
     const skin = a.skin || '#eab88f'; const skinHi = SP.shade(skin, 0.18); const skinSh = SP.shade(skin, -0.2);
     const skinDeep = SP.shade(skin, -0.34); const skinWarm = SP.shade(skin, 0.34);
+    const female = Boolean(a.female);
+    const faceShapes = (SP.FACE_SHAPES && SP.FACE_SHAPES.length) ? SP.FACE_SHAPES : ['oval', 'round', 'square', 'soft', 'heart', 'long'];
+    const faceShape = faceShapes.includes(a.face) ? a.face : 'oval';
     const hair = a.hairColor || '#3b2416'; const hairHi = SP.shade(hair, 0.28); const hairSh = SP.shade(hair, -0.22);
     const shirt = a.shirt || '#3f7cac'; const suit = Boolean(a.suit);
     const jacket = role === 'librarian' ? '#7c4b5f' : role === 'intern' ? SP.shade(shirt, 0.08) : suit ? SP.shade(shirt, -0.38) : shirt;
@@ -51,6 +286,15 @@
       } else if (a.shirtPattern === 'placket') {
         rect(ctx, cx - 4, cy + 82, 8, 48, jLo);
         rect(ctx, cx, cy + 92, 4, 4, '#fff7e6'); rect(ctx, cx, cy + 108, 4, 4, '#fff7e6'); rect(ctx, cx, cy + 122, 4, 4, '#fff7e6');
+      } else if (a.shirtPattern === 'plaid') {
+        for (const yy of [90, 104, 118]) rect(ctx, cx - 68, cy + yy, 136, 4, jHi);
+        for (const xx of [-42, -14, 14, 42]) rect(ctx, cx + xx, cy + 82, 6, 50, jLo);
+        for (const yy of [90, 104, 118]) rect(ctx, cx - 68, cy + yy + 2, 136, 1, jLo);
+      } else if (a.shirtPattern === 'vstripe') {
+        for (let xx = -62; xx < 64; xx += 18) {
+          rect(ctx, cx + xx, cy + 82, 8, 52, jHi);
+          rect(ctx, cx + xx + 6, cy + 82, 2, 52, jLo);
+        }
       }
     }
     // suit collar / tie / shirt
@@ -101,31 +345,75 @@
       rect(ctx, cx - 3, cy + 65, 6, 8, SP.shade(accCol, -0.25));
     } else if (acc === 'badge') {
       rect(ctx, cx + 26, cy + 92, 16, 16, olive); rect(ctx, cx + 29, cy + 95, 10, 10, '#f2c14e'); rect(ctx, cx + 31, cy + 97, 4, 4, '#fff3c4');
+    } else if (acc === 'lanyard') {
+      rect(ctx, cx - 18, cy + 66, 6, 26, accCol); rect(ctx, cx + 12, cy + 66, 6, 26, accCol);
+      rect(ctx, cx - 12, cy + 90, 26, 6, accCol); rect(ctx, cx - 2, cy + 92, 6, 12, accCol);
+      rect(ctx, cx - 14, cy + 102, 28, 30, olive); rect(ctx, cx - 11, cy + 105, 22, 24, '#fff7e6');
+      rect(ctx, cx - 11, cy + 105, 22, 6, accCol); rect(ctx, cx - 6, cy + 115, 12, 8, '#6f7f8f'); rect(ctx, cx - 3, cy + 117, 6, 4, skin);
+    } else if (acc === 'cardigan') {
+      const cch = SP.shade(accCol, 0.28); const ccs = SP.shade(accCol, -0.26); const ccd = SP.shade(accCol, -0.4);
+      rect(ctx, cx - 68, cy + 68, 40, 64, olive); rect(ctx, cx + 28, cy + 68, 40, 64, olive);
+      rect(ctx, cx - 65, cy + 68, 34, 62, accCol); rect(ctx, cx + 31, cy + 68, 34, 62, accCol);
+      rect(ctx, cx - 65, cy + 68, 10, 62, cch); rect(ctx, cx + 55, cy + 68, 10, 62, ccs);
+      rect(ctx, cx - 31, cy + 68, 8, 64, ccd); rect(ctx, cx + 23, cy + 68, 8, 64, ccd);
+      for (const yy of [92, 108, 124]) { rect(ctx, cx + 12, cy + yy, 8, 8, olive); rect(ctx, cx + 14, cy + yy + 2, 4, 4, '#f2c14e'); }
+    } else if (acc === 'bomber') {
+      const bch = SP.shade(accCol, 0.24); const bcs = SP.shade(accCol, -0.3);
+      rect(ctx, cx - 72, cy + 64, 144, 72, olive); rect(ctx, cx - 69, cy + 66, 138, 68, accCol);
+      rect(ctx, cx - 69, cy + 66, 18, 66, bch); rect(ctx, cx + 53, cy + 66, 16, 66, bcs);
+      rect(ctx, cx - 69, cy + 66, 138, 8, bch); rect(ctx, cx - 69, cy + 126, 138, 8, bcs);
+      rect(ctx, cx - 5, cy + 74, 10, 52, '#d9c27a'); rect(ctx, cx - 3, cy + 78, 6, 6, '#fff0a8');
+      rect(ctx, cx - 52, cy + 108, 36, 10, bcs); rect(ctx, cx - 54, cy + 74, 30, 4, bch);
     }
     // neck
     rect(ctx, cx - 22, cy + 42, 44, 30, olive); rect(ctx, cx - 19, cy + 44, 38, 26, skinSh);
     rect(ctx, cx - 19, cy + 44, 38, 7, skinDeep);
     rect(ctx, cx - 17, cy + 52, 8, 12, SP.shade(skin, -0.12));
     rect(ctx, cx + 8, cy + 60, 9, 6, SP.shade(skin, -0.28));
-    // ears
-    rect(ctx, cx - 66, cy - 10, 12, 26, olive); rect(ctx, cx + 54, cy - 10, 12, 26, olive);
-    rect(ctx, cx - 63, cy - 7, 8, 20, skin); rect(ctx, cx + 55, cy - 7, 8, 20, skin);
-    rect(ctx, cx - 62, cy - 4, 3, 12, skinSh); rect(ctx, cx + 58, cy - 4, 3, 12, skinSh);
-    rect(ctx, cx - 63, cy - 7, 2, 4, skinWarm); rect(ctx, cx + 55, cy - 7, 2, 4, skinHi);
-    // head base + three-tone facial planes (top-left key light)
-    rect(ctx, cx - 56, cy - 58, 112, 108, olive);
-    rect(ctx, cx - 53, cy - 55, 106, 102, skin);
-    rect(ctx, cx - 53, cy - 55, 106, 10, skinHi);
-    rect(ctx, cx - 53, cy + 36, 106, 11, skinSh);
+    // ears (v14: smaller on female faces)
+    if (female) {
+      rect(ctx, cx - 64, cy - 8, 10, 22, olive); rect(ctx, cx + 54, cy - 8, 10, 22, olive);
+      rect(ctx, cx - 61, cy - 5, 7, 17, skin); rect(ctx, cx + 55, cy - 5, 7, 17, skin);
+      rect(ctx, cx - 60, cy - 2, 3, 10, skinSh); rect(ctx, cx + 58, cy - 2, 3, 10, skinSh);
+      rect(ctx, cx - 61, cy - 5, 2, 4, skinWarm); rect(ctx, cx + 55, cy - 5, 2, 4, skinHi);
+    } else {
+      rect(ctx, cx - 66, cy - 10, 12, 26, olive); rect(ctx, cx + 54, cy - 10, 12, 26, olive);
+      rect(ctx, cx - 63, cy - 7, 8, 20, skin); rect(ctx, cx + 55, cy - 7, 8, 20, skin);
+      rect(ctx, cx - 62, cy - 4, 3, 12, skinSh); rect(ctx, cx + 58, cy - 4, 3, 12, skinSh);
+      rect(ctx, cx - 63, cy - 7, 2, 4, skinWarm); rect(ctx, cx + 55, cy - 7, 2, 4, skinHi);
+    }
+    // head shape + three-tone facial planes (v14: silhouette by gender + face variant)
+    const faceBands = female
+      ? ({
+        oval: [[-58, 68, 56], [10, 26, 54], [36, 12, 48], [48, 8, 42], [56, 2, 30]],
+        square: [[-58, 68, 56], [10, 26, 55], [36, 12, 52], [48, 8, 46], [56, 2, 32]],
+        round: [[-58, 64, 56], [6, 26, 56], [32, 12, 52], [44, 8, 44], [52, 6, 32]],
+        soft: [[-58, 68, 56], [10, 24, 53], [34, 12, 47], [46, 8, 40], [54, 4, 28]],
+        heart: [[-58, 64, 57], [6, 24, 56], [30, 12, 50], [42, 8, 42], [50, 6, 30], [56, 2, 18]],
+        long: [[-58, 66, 55], [8, 26, 52], [34, 12, 48], [46, 8, 42], [54, 4, 30]]
+      }[faceShape] || [[-58, 68, 56], [10, 26, 54], [36, 12, 48], [48, 8, 42], [56, 2, 30]])
+      : ({
+        oval: [[-58, 68, 56], [10, 28, 56], [38, 14, 52], [52, 6, 46]],
+        square: [[-58, 68, 56], [10, 28, 56], [38, 16, 56], [54, 4, 54]],
+        round: [[-58, 64, 56], [6, 28, 58], [34, 14, 54], [48, 8, 46], [56, 2, 32]],
+        soft: [[-58, 68, 56], [10, 26, 55], [36, 14, 50], [50, 8, 42]],
+        heart: [[-58, 64, 56], [6, 26, 56], [32, 14, 52], [46, 8, 44], [54, 4, 34]],
+        long: [[-58, 68, 55], [10, 30, 54], [40, 12, 50], [52, 8, 44]]
+      }[faceShape] || [[-58, 68, 56], [10, 28, 56], [38, 14, 52], [52, 6, 46]]);
+    for (const [by, bh, half] of faceBands) rect(ctx, cx - half - 2, cy + by - 2, (half + 2) * 2, bh + 4, olive);
+    for (const [by, bh, half] of faceBands) rect(ctx, cx - half, cy + by, half * 2, bh, skin);
+    rect(ctx, cx - 45, cy - 56, 90, 9, skinHi);
+    rect(ctx, cx - 30, cy + 40, 60, 9, skinSh);
+    rect(ctx, cx - 22, cy + 49, 44, 4, skinSh);
     rect(ctx, cx - 40, cy - 52, 76, 8, skinWarm);
-    rect(ctx, cx - 50, cy - 42, 9, 46, SP.shade(skin, -0.12));
-    rect(ctx, cx + 38, cy - 40, 14, 52, skinSh);
-    rect(ctx, cx - 43, cy + 14, 10, 26, SP.shade(skin, -0.14));
-    rect(ctx, cx + 26, cy + 18, 20, 28, SP.shade(skin, -0.24));
-    rect(ctx, cx - 22, cy + 38, 40, 8, skinSh);
+    rect(ctx, cx - 48, cy - 40, 8, 40, SP.shade(skin, -0.12));
+    rect(ctx, cx + 40, cy - 36, 9, 42, skinSh);
+    rect(ctx, cx - 44, cy + 14, 8, 20, SP.shade(skin, -0.14));
+    rect(ctx, cx + 34, cy + 18, 12, 20, SP.shade(skin, -0.24));
     rect(ctx, cx - 8, cy + 40, 16, 5, skinHi);
     rect(ctx, cx - 46, cy - 46, 18, 4, SP.shade(skin, 0.32));
-    rect(ctx, cx - 46, cy + 12, 6, 24, skinSh);
+    rect(ctx, cx - 46, cy + 12, 6, 20, skinSh);
+    if (!female) { rect(ctx, cx - 18, cy + 34, 32, 3, SP.rgba(skinSh, 0.5)); rect(ctx, cx - 30, cy + 24, 6, 4, SP.rgba('#3a241d', 0.1)); }
     // hair / hats (v12: full catalog, coherent with sprite)
     const style = a.hairStyle || 'short';
     if (a.hat === 'cap') {
@@ -136,6 +424,14 @@
       rect(ctx, cx - 68, cy - 46, 136, 12, olive);
       rect(ctx, cx - 64, cy - 44, 128, 7, SP.shade(a.capColor || '#b33a3a', -0.3));
       rect(ctx, cx - 8, cy - 68, 16, 12, '#f2c14e');
+    } else if (a.hat === 'capback') {
+      const cc = a.capColor || a.hatColor || '#b33a3a';
+      rect(ctx, cx - 62, cy - 76, 124, 36, olive); rect(ctx, cx - 58, cy - 72, 116, 28, cc);
+      rect(ctx, cx - 58, cy - 72, 116, 9, SP.shade(cc, 0.28)); rect(ctx, cx - 58, cy - 52, 116, 8, SP.shade(cc, -0.25));
+      rect(ctx, cx - 16, cy - 60, 32, 20, olive); rect(ctx, cx - 12, cy - 56, 24, 14, SP.shade(cc, -0.12));
+      rect(ctx, cx - 6, cy - 60, 12, 6, '#f2c14e');
+      rect(ctx, cx - 118, cy - 42, 62, 14, olive); rect(ctx, cx - 114, cy - 39, 56, 8, SP.shade(cc, -0.32));
+      rect(ctx, cx - 114, cy - 39, 56, 3, SP.shade(cc, 0.05));
     } else if (a.hat === 'crown' || a.hat === 'tophat') {
       // hair under hat
       rect(ctx, cx - 58, cy - 66, 116, 26, olive);
@@ -319,22 +615,48 @@
         rect(ctx, cx - 72, cy - 34, 22, 40, olive); rect(ctx, cx + 50, cy - 34, 22, 40, olive);
         rect(ctx, cx - 68, cy - 30, 14, 32, '#2f3442'); rect(ctx, cx + 54, cy - 30, 14, 32, '#2f3442');
         rect(ctx, cx - 64, cy - 22, 6, 12, '#e0645a'); rect(ctx, cx + 58, cy - 22, 6, 12, '#e0645a');
+      } else if (a.hat === 'glasseshead') {
+        rect(ctx, cx - 44, cy - 84, 40, 26, olive); rect(ctx, cx - 40, cy - 80, 32, 18, '#26324a');
+        rect(ctx, cx + 4, cy - 84, 40, 26, olive); rect(ctx, cx + 8, cy - 80, 32, 18, '#26324a');
+        rect(ctx, cx - 8, cy - 74, 16, 8, '#f2c14e'); rect(ctx, cx - 66, cy - 74, 22, 8, '#f2c14e'); rect(ctx, cx + 44, cy - 74, 22, 8, '#f2c14e');
+        rect(ctx, cx - 32, cy - 74, 12, 5, 'rgba(255,255,255,0.45)'); rect(ctx, cx + 16, cy - 74, 12, 5, 'rgba(255,255,255,0.45)');
+      } else if (a.hat === 'headband') {
+        const hc = a.capColor || a.hatColor || '#b33a3a';
+        rect(ctx, cx - 64, cy - 66, 128, 16, olive); rect(ctx, cx - 60, cy - 62, 120, 9, hc);
+        rect(ctx, cx - 60, cy - 62, 54, 4, SP.shade(hc, 0.32)); rect(ctx, cx - 60, cy - 55, 120, 2, SP.shade(hc, -0.24));
+        rect(ctx, cx + 50, cy - 76, 24, 20, olive); rect(ctx, cx + 54, cy - 72, 16, 12, hc);
+        rect(ctx, cx + 66, cy - 60, 12, 34, olive); rect(ctx, cx + 69, cy - 58, 7, 29, hc);
+        rect(ctx, cx + 70, cy - 38, 6, 6, SP.shade(hc, -0.22));
       }
     }
-    // eyebrows / expression
+    // eyebrows / expression (v14: thick masculine vs thin arched feminine)
     const mood = opts.mood || 'calm';
+    const bw = female ? 20 : 26;
+    const bh = female ? 4 : 6;
+    const browOuter = (left, y) => {
+      if (female) {
+        const x0 = left ? cx - 40 : cx + 14;
+        rect(ctx, x0, y + 2, 4, bh - 1, hair);
+        rect(ctx, x0 + 4, y, 12, bh, hair);
+        rect(ctx, x0 + 14, y + 1, 4, bh - 2, hair);
+      } else {
+        const x0 = left ? cx - 40 : cx + 14;
+        rect(ctx, x0, y, bw, bh, hair);
+        rect(ctx, left ? cx - 40 : cx + 36, y - 1, 4, bh, hair);
+      }
+    };
     if (mood === 'think') {
-      rect(ctx, cx - 38, cy - 28, 18, 6, hair); rect(ctx, cx - 24, cy - 23, 12, 5, hair);
-      rect(ctx, cx + 12, cy - 23, 12, 5, hair); rect(ctx, cx + 22, cy - 28, 18, 6, hair);
+      browOuter(true, cy - 29); browOuter(false, cy - 24);
+      rect(ctx, cx - 24, cy - 23, 10, bh - 1, hair); rect(ctx, cx + 14, cy - 23, 10, bh - 1, hair);
     } else if (mood === 'worry') {
-      rect(ctx, cx - 38, cy - 32, 22, 5, hair); rect(ctx, cx + 16, cy - 32, 22, 5, hair);
-      rect(ctx, cx - 38, cy - 27, 10, 4, hair); rect(ctx, cx + 28, cy - 27, 10, 4, hair);
+      browOuter(true, cy - 33); browOuter(false, cy - 33);
+      rect(ctx, cx - 34, cy - 28, 10, bh - 1, hair); rect(ctx, cx + 24, cy - 28, 10, bh - 1, hair);
     } else if (mood === 'focus') {
-      rect(ctx, cx - 38, cy - 27, 24, 5, hair); rect(ctx, cx + 14, cy - 27, 24, 5, hair);
+      browOuter(true, cy - 28); browOuter(false, cy - 28);
     } else if (mood === 'talk') {
-      rect(ctx, cx - 38, cy - 29, 24, 5, hair); rect(ctx, cx + 14, cy - 29, 24, 5, hair);
+      browOuter(true, cy - 30); browOuter(false, cy - 30);
     } else {
-      rect(ctx, cx - 38, cy - 26, 26, 6, hair); rect(ctx, cx + 12, cy - 26, 26, 6, hair);
+      browOuter(true, cy - 28); browOuter(false, cy - 28);
     }
     // eyes
     if (blink) {
@@ -351,6 +673,15 @@
       rect(ctx, cx - 38, cy - 20, 26, 5, SP.shade(skin, -0.16)); rect(ctx, cx + 12, cy - 20, 26, 5, SP.shade(skin, -0.16));
       rect(ctx, cx - 38, cy + 3, 26, 4, SP.shade(skin, -0.1)); rect(ctx, cx + 12, cy + 3, 26, 4, SP.shade(skin, -0.1));
       if (!reduced && Math.floor(t / 900) % 4 === 0) { rect(ctx, cx - 38, cy - 20, 26, 6, skin); rect(ctx, cx + 12, cy - 20, 26, 6, skin); }
+      // v15: lower-lid sock shadow + second catchlight
+      rect(ctx, cx - 34, cy + 8, 18, 2, SP.shade(skin, -0.1)); rect(ctx, cx + 16, cy + 8, 18, 2, SP.shade(skin, -0.1));
+    }
+    if (female) {
+      // v14: eyeliner + lashes on female faces
+      rect(ctx, cx - 42, cy - 22, 8, 4, '#2b1d14'); rect(ctx, cx + 34, cy - 22, 8, 4, '#2b1d14');
+      rect(ctx, cx - 43, cy - 25, 4, 3, '#2b1d14'); rect(ctx, cx + 39, cy - 25, 4, 3, '#2b1d14');
+      rect(ctx, cx - 40, cy - 19, 3, 3, '#2b1d14'); rect(ctx, cx + 37, cy - 19, 3, 3, '#2b1d14');
+      rect(ctx, cx - 41, cy - 26, 3, 2, hair); rect(ctx, cx + 38, cy - 26, 3, 2, hair);
     }
     // glasses (v12: 6 styles coherent with sprite)
     if (a.glasses) {
@@ -416,26 +747,59 @@
         rect(ctx, cx - 38, cy - 20, 6, 4, 'rgba(255,255,255,0.7)');
       }
     }
-    // nose + cheeks (bridge highlight, nostril shade, warm blush)
-    rect(ctx, cx - 3, cy + 6, 12, 16, skinSh); rect(ctx, cx - 8, cy + 20, 18, 6, skinSh);
-    rect(ctx, cx - 6, cy + 6, 4, 12, skinHi);
-    rect(ctx, cx - 9, cy + 22, 6, 3, skinDeep); rect(ctx, cx + 2, cy + 22, 6, 3, skinDeep);
-    rect(ctx, cx - 48, cy + 6, 12, 9, SP.rgba('#e26a6a', 0.22)); rect(ctx, cx + 36, cy + 6, 12, 9, SP.rgba('#e26a6a', 0.22));
-    rect(ctx, cx - 46, cy + 8, 5, 4, SP.rgba('#ffb7a6', 0.25)); rect(ctx, cx + 38, cy + 8, 5, 4, SP.rgba('#ffb7a6', 0.25));
-    // mouth / beard (lip highlight + corner shadows)
+    // nose + cheeks (v14: gender-aware plane + blush)
+    if (female) {
+      rect(ctx, cx - 2, cy + 7, 8, 15, skinSh); rect(ctx, cx - 6, cy + 20, 13, 5, skinSh);
+      rect(ctx, cx - 4, cy + 7, 3, 11, skinHi);
+      rect(ctx, cx - 6, cy + 22, 4, 2, skinDeep); rect(ctx, cx + 2, cy + 22, 4, 2, skinDeep);
+      rect(ctx, cx - 48, cy + 6, 14, 10, SP.rgba('#e26a6a', 0.32)); rect(ctx, cx + 34, cy + 6, 14, 10, SP.rgba('#e26a6a', 0.32));
+      rect(ctx, cx - 46, cy + 8, 6, 4, SP.rgba('#ffb7a6', 0.38)); rect(ctx, cx + 38, cy + 8, 6, 4, SP.rgba('#ffb7a6', 0.38));
+      rect(ctx, cx - 46, cy + 20, 10, 3, SP.rgba('#e26a6a', 0.16)); rect(ctx, cx + 36, cy + 20, 10, 3, SP.rgba('#e26a6a', 0.16));
+    } else {
+      rect(ctx, cx - 3, cy + 6, 12, 16, skinSh); rect(ctx, cx - 8, cy + 20, 18, 6, skinSh);
+      rect(ctx, cx - 6, cy + 6, 4, 12, skinHi);
+      rect(ctx, cx - 9, cy + 22, 6, 3, skinDeep); rect(ctx, cx + 2, cy + 22, 6, 3, skinDeep);
+      rect(ctx, cx - 48, cy + 6, 12, 9, SP.rgba('#e26a6a', 0.16)); rect(ctx, cx + 36, cy + 6, 12, 9, SP.rgba('#e26a6a', 0.16));
+      rect(ctx, cx - 46, cy + 8, 5, 4, SP.rgba('#ffb7a6', 0.18)); rect(ctx, cx + 38, cy + 8, 5, 4, SP.rgba('#ffb7a6', 0.18));
+    }
+    // v15: deterministic freckles across nose bridge and cheeks
+    if ((a.seed || 0) % 4 === 0) {
+      const fr = SP.shade(skin, -0.24);
+      for (const [fx, fy, fw, fh] of [[-50, 10, 4, 3], [-42, 15, 4, 4], [-32, 8, 3, 3], [34, 10, 4, 3], [40, 16, 4, 3], [30, 20, 3, 3], [-4, 12, 3, 3], [4, 15, 3, 3]]) {
+        rect(ctx, cx + fx, cy + fy, fw, fh, fr);
+      }
+    }
+    // mouth / lips (v14: fuller rose lips for female, neutral for male)
+    const lipDark = female ? '#7a2d3a' : '#5a2a26';
+    const lipMid = female ? '#c45a68' : '#8b5a4c';
+    const lipHi = female ? '#ec9aa4' : '#8b5a4c';
     if (talking) {
       const open = !reduced && Math.floor(t / 140) % 2 === 0;
-      rect(ctx, cx - 18, cy + 30, 36, open ? 16 : 6, '#5a2a26');
-      if (open) { rect(ctx, cx - 12, cy + 34, 24, 7, '#b85a54'); rect(ctx, cx - 10, cy + 30, 20, 4, '#fff7e6'); rect(ctx, cx - 12, cy + 42, 24, 2, '#e08d86'); }
-      else { rect(ctx, cx - 14, cy + 31, 28, 2, '#7a4036'); rect(ctx, cx - 16, cy + 34, 32, 2, '#4a211e'); }
+      rect(ctx, cx - (female ? 18 : 18), cy + 30, female ? 36 : 36, open ? 16 : 6, lipDark);
+      if (open) {
+        rect(ctx, cx - 12, cy + 34, 24, 7, female ? '#c45a68' : '#b85a54');
+        rect(ctx, cx - 10, cy + 30, 20, 4, '#fff7e6');
+        rect(ctx, cx - 12, cy + 42, 24, 2, female ? '#ec9aa4' : '#e08d86');
+      } else {
+        rect(ctx, cx - 14, cy + 31, 28, female ? 3 : 2, female ? '#c45a68' : '#7a4036');
+        rect(ctx, cx - 16, cy + 34, 32, 2, female ? '#a84f5e' : '#4a211e');
+      }
     } else if (mood === 'worry') {
-      rect(ctx, cx - 14, cy + 32, 28, 8, '#5a2a26');
-      rect(ctx, cx - 4, cy + 34, 8, 4, '#b85a54');
+      rect(ctx, cx - 14, cy + 32, 28, 8, lipDark);
+      rect(ctx, cx - 4, cy + 34, 8, 4, lipMid);
       rect(ctx, cx - 15, cy + 31, 4, 3, SP.shade(skin, -0.28)); rect(ctx, cx + 12, cy + 31, 4, 3, SP.shade(skin, -0.28));
     } else if (mood === 'think') {
-      rect(ctx, cx - 14, cy + 34, 28, 4, '#6b3a30');
-      rect(ctx, cx + 10, cy + 31, 7, 4, '#6b3a30');
-      rect(ctx, cx - 12, cy + 35, 18, 2, '#8b5a4c');
+      rect(ctx, cx - 14, cy + 34, 28, female ? 6 : 4, lipMid);
+      rect(ctx, cx + 10, cy + 31, 7, 4, lipMid);
+      rect(ctx, cx - 12, cy + 35, 18, 2, lipHi);
+    } else if (female) {
+      rect(ctx, cx - 16, cy + 31, 32, 9, '#b84556');
+      rect(ctx, cx - 13, cy + 31, 26, 3, '#d97886');
+      rect(ctx, cx - 11, cy + 36, 22, 4, '#c45a68');
+      rect(ctx, cx - 7, cy + 37, 14, 2, '#ef9aa4');
+      rect(ctx, cx - 22, cy + 29, 6, 5, '#b84556'); rect(ctx, cx + 16, cy + 29, 6, 5, '#b84556');
+      rect(ctx, cx - 22, cy + 29, 2, 2, '#d97886'); rect(ctx, cx + 20, cy + 29, 2, 2, '#d97886');
+      rect(ctx, cx - 15, cy + 29, 30, 2, SP.shade(skin, -0.24));
     } else {
       rect(ctx, cx - 16, cy + 33, 32, 5, '#6b3a30');
       rect(ctx, cx - 12, cy + 34, 24, 2, '#8b5a4c');
@@ -611,7 +975,7 @@
   }
 
   function sceneTitle(ctx, text, x, y, th, color) {
-    SP.drawBadge(ctx, text, x, y, { align: 'left', bg: '#1b2330', border: th.goldDark, color: '#fff3e0', accent: color || th.gold, scale: 2, maxChars: 16, padX: 4, padY: 2, shadow: false });
+    SP.drawBadge(ctx, text, x, y, { align: 'left', bg: '#1b2330', border: th.goldDark, color: '#fff3e0', accent: color || th.gold, scale: 2, maxChars: 22, padX: 4, padY: 2, shadow: false });
   }
 
   // ------------------------------------------------- first-person hands/props
@@ -1990,6 +2354,13 @@
       const pname = PF.truncate(String(info.partner.firstName || info.partner.name || 'COLEGA').toUpperCase(), 12);
       sceneTitle(ctx, 'CHARLA CON ' + pname, x + 12, y + 12, th, '#63b3ed');
       visitPOV(ctx, sc, info, th, t);
+      return;
+    }
+
+    if (info.partner && info.partner.reason === 'team') {
+      const pname = PF.truncate(String(info.partner.firstName || info.partner.name || 'COLEGA').toUpperCase(), 12);
+      sceneTitle(ctx, 'EN EQUIPO CON ' + pname, x + 12, y + 12, th, '#63b3ed');
+      meetPOV(ctx, sc, app, t, th, 'meet', info.partner);
       return;
     }
 
